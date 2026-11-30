@@ -62,7 +62,7 @@
       pickDates: "Alege data sosirii și a plecării în calendar.", pickOut: "Alege acum data plecării.",
       nights: (n) => (n === 1 ? "1 noapte" : `${n} nopți`), cleaning: "Curățenie", total: "Total", club: (l, p) => `Reducere ${l} (${p}%)`,
       joinHint: "Cu un cont Green Future Club, rezervarea îți aduce reduceri la sejururile viitoare.", join: "Creează cont",
-      perNight: "lei / noapte", from: "de la", viewTitle: "Calendar", viewSub: "Rezervarea directă pe site va fi disponibilă în curând.", viewOnly: "Rezervările direct pe site nu sunt încă active pentru acest apartament. Până atunci, verificați disponibilitatea și rezervați pe Booking.", onBooking: "Verifică disponibilitatea pe Booking", minStay: (n) => `Sejur minim: ${n} nopți`,
+      perNight: "lei / noapte", from: "de la", viewTitle: "Calendar", viewSub: "Rezervarea directă pe site va fi disponibilă în curând.", viewOnly: "Pentru disponibilitate și rezervare, scrieți-i proprietarului pe email. Vă răspunde direct.", mailOwner: "Trimite email proprietarului", mailSubject: (n) => `Cerere rezervare: ${n}`, onBooking: "Verifică disponibilitatea pe Booking", minStay: (n) => `Sejur minim: ${n} nopți`,
       next: "Continuă", bookNow: "Rezervă acum", request: "Trimite cererea de rezervare", back: "Înapoi",
       name: "Nume și prenume", email: "Email", phone: "Telefon", note: "Mesaj pentru gazdă (opțional)",
       payNote: "Nu plătești nimic acum. Plata se face la proprietate.",
@@ -94,7 +94,7 @@
       pickDates: "Select your check-in and check-out dates in the calendar.", pickOut: "Now select your check-out date.",
       nights: (n) => (n === 1 ? "1 night" : `${n} nights`), cleaning: "Cleaning", total: "Total", club: (l, p) => `${l} discount (${p}%)`,
       joinHint: "With a Green Future Club account, this booking earns you discounts on future stays.", join: "Create account",
-      perNight: "lei / night", from: "from", viewTitle: "Calendar", viewSub: "Direct booking on this site is coming soon.", viewOnly: "Direct booking on this site is not active yet for this apartment. Until then, please check availability and book on Booking.com.", onBooking: "Check availability on Booking", minStay: (n) => `Minimum stay: ${n} nights`,
+      perNight: "lei / night", from: "from", viewTitle: "Calendar", viewSub: "Direct booking on this site is coming soon.", viewOnly: "For availability and booking, email the owner. They will reply to you directly.", mailOwner: "Email the owner", mailSubject: (n) => `Booking request: ${n}`, onBooking: "Check availability on Booking", minStay: (n) => `Minimum stay: ${n} nights`,
       next: "Continue", bookNow: "Book now", request: "Send booking request", back: "Back",
       name: "Full name", email: "Email", phone: "Phone", note: "Message for the host (optional)",
       payNote: "You pay nothing now. Payment is made at the property.",
@@ -448,7 +448,8 @@
     sideEl.replaceChildren(...[
       d?.basePrice ? h("div", { class: "bk-from" }, T.from, " ", h("b", null, String(d.basePrice)), " ", T.perNight) : null,
       h("p", { class: "bk-hint" }, T.viewOnly),
-      d?.booking?.url ? h("a", { class: "btn btn-primary btn-lg bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking) : null,
+      d?.ownerEmail ? h("a", { class: "btn btn-primary btn-lg bk-go", href: `mailto:${d.ownerEmail}?subject=${encodeURIComponent(T.mailSubject(d.name))}` }, T.mailOwner) : null,
+      d?.booking?.url ? h("a", { class: d?.ownerEmail ? "btn btn-ghost bk-go" : "btn btn-primary btn-lg bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking) : null,
     ].filter(Boolean));
   }
 
