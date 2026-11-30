@@ -15,6 +15,11 @@
     $("ap-name").textContent = p.name;
     $("ap-sub").textContent = [lang === "en" ? `${p.capacity} guests` : `${p.capacity} persoane`, p.roomType].filter(Boolean).join(" · ");
     $("ap-tagline").textContent = p.tagline || "";
+    // cand rezervarile de pe site sunt oprite, calendarul nu apare; pretul de pornire se vede totusi
+    if (p.basePrice && !p.bookable) {
+      $("ap-price").textContent = lang === "en" ? `From ${p.basePrice} lei / night` : `De la ${p.basePrice} lei / noapte`;
+      $("ap-price").hidden = false;
+    }
     if (p.story) {
       $("ap-story").append(...p.story.split(/\n+/).filter(Boolean).map((t) => { const e = document.createElement("p"); e.textContent = t; return e; }));
       $("ap-story").hidden = false;

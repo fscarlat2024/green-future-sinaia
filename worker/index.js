@@ -2116,6 +2116,7 @@ async function api(req, env, ctx, url) {
       return json({
         slug: p.slug, name: p.name, capacity: p.capacity, roomType: tx.roomType, tagline: tx.tagline, description: tx.description, story: tx.story,
         amenities: withComplex(tx.amenities, url.searchParams.get("lang") === "en" ? "en" : "ro"), photos: (await photoIds(env, p.slug)).map(photoUrl), booking: bookingOf(p),
+        basePrice: p.base_price > 0 ? p.base_price : null, bookable: isBookable(p),
         bookingReviews: (() => { try { return (JSON.parse(p.booking_reviews || "[]") || []).slice(0, 12); } catch { return []; } })(),
       });
     }

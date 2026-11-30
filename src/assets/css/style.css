@@ -1311,3 +1311,6 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 .adm-tick:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .adm-tick input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); margin: 0; flex: none; }
 .adm-sub { display: block; font-size: .85rem; color: var(--ink-soft); margin-top: .2rem; }
+
+/* pretul de pornire cand rezervarile directe sunt oprite */
+.ap-price { margin: .35rem 0 0; font-family: "Cormorant Garamond", serif; font-size: 1.4rem; font-weight: 600; color: var(--accent); }
