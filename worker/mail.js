@@ -162,6 +162,15 @@ export function mailChat(env, to, title, text, link, lang) {
   return send(env, to, title, wrap(esc(title), body));
 }
 
+// cerere trimisa din formularul de pe pagina apartamentului (fara cont); raspunsul merge direct oaspetelui
+export function mailInquiry(env, to, p, q, link) {
+  const rows = [["Nume", q.name], ["Email", q.email], ["Telefon", q.phone], ["Sosire", q.checkin], ["Plecare", q.checkout], ["Persoane", q.guests]].filter(([, v]) => v);
+  const body = `<table style="border-collapse:collapse;margin-bottom:14px">${rows.map(([k, v]) => `<tr><td style="padding:3px 14px 3px 0;color:#B9B2A3">${k}</td><td style="padding:3px 0">${esc(String(v))}</td></tr>`).join("")}</table>
+    <p style="white-space:pre-wrap">${esc(q.message)}</p>
+    <p style="margin-top:18px;color:#B9B2A3">Răspundeți direct la acest email: răspunsul ajunge la ${esc(q.email)}.</p>`;
+  return send(env, to, `Cerere de rezervare: ${p.name} (${q.name})`, wrap(esc(`Cerere nouă pentru ${p.name}`), body), q.email);
+}
+
 export function mailReview(env, p, b, token) {
   const en = b.lang === "en";
   const brand = brandOf(p);

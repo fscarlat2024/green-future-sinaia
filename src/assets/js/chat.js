@@ -24,8 +24,37 @@
   if (!slug) { root.replaceChildren(h("p", { class: "chat-note" }, T.missing)); return; }
   if (!token) {
     const next = encodeURIComponent(location.pathname + location.search);
-    root.replaceChildren(h("header", { class: "chat-head" }, backBtn(), h("b", null, T.title)),
-      h("div", { class: "chat-gate" }, h("p", null, T.login), h("a", { class: "btn btn-primary btn-lg", href: `${T.account}?next=${next}` }, T.enter)));
+    const F = lang === "en"
+      ? { intro: "Send the owner a message. They will reply to your email.", name: "Name", email: "Email", phone: "Phone (optional)", in: "Arrival", out: "Departure", guests: "Guests", msg: "Message", ph: "Hi, is the apartment free on these dates?", send: "Send to the owner", ok: "Sent. The owner will reply to your email.", or: "Have an account? Sign in to chat here and get notifications.", bad: "Please fill in your name, a valid email and a message." }
+      : { intro: "Trimite-i un mesaj proprietarului. Îți răspunde pe email.", name: "Nume", email: "Email", phone: "Telefon (opțional)", in: "Sosire", out: "Plecare", guests: "Persoane", msg: "Mesaj", ph: "Bună ziua, este liber apartamentul în perioada aceasta?", send: "Trimite proprietarului", ok: "Trimis. Proprietarul îți răspunde pe email.", or: "Ai cont? Intră ca să vorbiți aici și să primești notificări.", bad: "Completează numele, un email valid și mesajul." };
+    const today = new Date().toISOString().slice(0, 10);
+    const fld = (label, attrs) => h("label", { class: "bk-field" }, h("span", null, label), h(attrs.rows ? "textarea" : "input", attrs));
+    const status = h("p", { role: "status" });
+    const form = h("form", { class: "adm-card adm-login chat-form" },
+      h("p", null, F.intro),
+      fld(F.name, { name: "name", required: true, maxlength: 80, autocomplete: "name" }),
+      fld(F.email, { name: "email", type: "email", required: true, maxlength: 120, autocomplete: "email" }),
+      fld(F.phone, { name: "phone", type: "tel", maxlength: 30, autocomplete: "tel" }),
+      h("div", { class: "chat-row" }, fld(F.in, { name: "checkin", type: "date", min: today }), fld(F.out, { name: "checkout", type: "date", min: today }), fld(F.guests, { name: "guests", type: "number", min: 1, max: 30, value: 2 })),
+      fld(F.msg, { name: "message", rows: 4, required: true, maxlength: 2000, placeholder: F.ph }),
+      h("input", { name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", style: "position:absolute;left:-9999px" }),
+      status,
+      h("button", { type: "submit", class: "btn btn-primary btn-lg" }, F.send));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = Object.fromEntries(new FormData(form));
+      const btn = form.querySelector("[type=submit]");
+      btn.disabled = true;
+      status.textContent = "";
+      try {
+        const r = await fetch(`/api/properties/${encodeURIComponent(slug)}/inquiry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+        if (r.ok) { form.replaceChildren(h("p", { class: "chat-ok" }, F.ok)); return; }
+        status.textContent = r.status === 429 ? T.limit : r.status === 400 ? F.bad : T.failed;
+      } catch { status.textContent = T.failed; }
+      btn.disabled = false;
+    });
+    root.replaceChildren(h("header", { class: "chat-head" }, backBtn(), h("b", null, T.title)), form,
+      h("p", { class: "chat-or" }, h("a", { href: `${T.account}?next=${next}` }, F.or)));
     return;
   }
 

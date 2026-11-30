@@ -2,7 +2,7 @@
 // Auth panou: parola PBKDF2 + token Bearer (merge si in site, si in viitoarea aplicatie mobila).
 // Disponibilitatea e verificata in aceeasi instructiune SQL cu rezervarea, ca doi oaspeti
 // sa nu poata prinde aceeasi perioada.
-import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailReview, brevoKeepAlive } from "./mail.js";
+import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
 import { parseIcal, buildIcal } from "./ical.js";
@@ -2108,6 +2108,24 @@ async function api(req, env, ctx, url) {
     }
   }
 
+  // formularul "Scrie proprietarului" pentru vizitatorii fara cont: cererea merge pe emailul proprietarului
+  if (first === "properties" && second && third === "inquiry" && req.method === "POST") {
+    await rateLimit(env, `inquiry:${clientIp(req)}`, 5, 3600000);
+    const p = await getProperty(env, second);
+    if (!p || p.status !== "published") fail(404, "not_found");
+    const b = await readJson(req);
+    if (b.website) return json({ ok: true }); // capcana pentru roboti
+    const s = (v, n) => String(v || "").trim().slice(0, n);
+    const q = { name: s(b.name, 80), email: s(b.email, 120).toLowerCase(), phone: s(b.phone, 30), checkin: s(b.checkin, 10), checkout: s(b.checkout, 10), guests: s(b.guests, 3), message: s(b.message, 2000) };
+    if (q.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.email) || q.message.length < 5) fail(400, "invalid_value");
+    const ok = await mailInquiry(env, p.owner_email || env.MAIL_FROM, p, q, `${env.SITE_URL}${aptPath(p.slug, "ro")}`);
+    ctx.waitUntil(telegram(env, `✉️ Cerere prin formular · ${p.name}
+De la: ${q.name} <${q.email}>${q.phone ? ` · ${q.phone}` : ""}${q.checkin ? `
+${q.checkin} → ${q.checkout} · ${q.guests} pers.` : ""}
+${q.message.slice(0, 600)}`));
+    if (!ok) fail(502, "mail_failed");
+    return json({ ok: true });
+  }
   if (first === "properties" && req.method === "GET") {
     if (third === "details") {
       const p = await getProperty(env, second);
@@ -2117,8 +2135,6 @@ async function api(req, env, ctx, url) {
         slug: p.slug, name: p.name, capacity: p.capacity, roomType: tx.roomType, tagline: tx.tagline, description: tx.description, story: tx.story,
         amenities: withComplex(tx.amenities, url.searchParams.get("lang") === "en" ? "en" : "ro"), photos: (await photoIds(env, p.slug)).map(photoUrl), booking: bookingOf(p),
         basePrice: p.base_price > 0 ? p.base_price : null, bookable: isBookable(p),
-        // cand rezervarile directe sunt oprite, oaspetele ii scrie proprietarului pe email
-        ownerEmail: isBookable(p) ? null : p.owner_email || null,
         bookingReviews: (() => { try { return (JSON.parse(p.booking_reviews || "[]") || []).slice(0, 12); } catch { return []; } })(),
       });
     }

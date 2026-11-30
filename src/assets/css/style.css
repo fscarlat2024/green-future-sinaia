@@ -1317,3 +1317,11 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 
 /* calendar doar de privit, cand rezervarile directe sunt oprite */
 .bk-view .bk-day:disabled { opacity: .35; }
+
+/* formular "Scrie proprietarului" pentru vizitatorii fara cont */
+.chat-form { max-width: 560px; margin: 1.5rem auto 0; display: grid; gap: .8rem; }
+.chat-row { display: grid; grid-template-columns: 1fr 1fr 90px; gap: .6rem; }
+@media (max-width: 520px) { .chat-row { grid-template-columns: 1fr 1fr; } .chat-row > :last-child { grid-column: 1 / -1; } }
+.chat-ok { text-align: center; padding: 1rem 0; }
+.chat-or { text-align: center; margin: 1rem auto 2rem; font-size: .9rem; }
+.chat-or a { color: var(--ink-soft); }
