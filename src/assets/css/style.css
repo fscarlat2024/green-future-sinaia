@@ -1325,3 +1325,7 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 .chat-ok { text-align: center; padding: 1rem 0; }
 .chat-or { text-align: center; margin: 1rem auto 2rem; font-size: .9rem; }
 .chat-or a { color: var(--ink-soft); }
+
+/* pagina apartamentului: subsolul (cu harta) nu apare cat timp se incarca datele */
+body:has(main[data-apartment][hidden]):not(.ap-is-missing) footer { visibility: hidden; }
+body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] { display: block; min-height: 100vh; visibility: hidden; }

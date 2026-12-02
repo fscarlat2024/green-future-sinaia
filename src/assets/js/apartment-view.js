@@ -7,7 +7,7 @@
   const $ = (id) => document.getElementById(id);
   $("bk").dataset.slug = slug;
   $("direct-reviews").dataset.slug = slug;
-  const missing = () => { $("ap-missing").hidden = false; };
+  const missing = () => { $("ap-missing").hidden = false; document.body.classList.add("ap-is-missing"); };
   if (!slug) { missing(); return; }
   fetch(`/api/properties/${encodeURIComponent(slug)}/details?lang=${lang}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((p) => {
     // titlul complet (pentru Google) il pune serverul; aici doar daca lipseste
