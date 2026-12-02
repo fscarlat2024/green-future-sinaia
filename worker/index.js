@@ -1464,7 +1464,7 @@ async function purgeCheckins(env) {
 }
 
 // nota de pe Booking: se afiseaza doar daca are si nota si numarul de evaluari
-const bookingOf = (p) => (p.booking_score > 0 && p.booking_count > 0 ? { score: p.booking_score, count: p.booking_count, url: p.booking_url || null } : null);
+const bookingOf = (p) => (p.booking_score > 0 && p.booking_count > 0 ? { score: p.booking_score, count: p.booking_count, url: p.booking_url || null, source: /airbnb\./i.test(p.booking_url || "") ? "Airbnb" : "Booking" } : null);
 function cleanBooking(b) {
   const score = b.bookingScore === "" || b.bookingScore == null ? null : Number(String(b.bookingScore).replace(",", "."));
   const count = b.bookingCount === "" || b.bookingCount == null ? null : Number(b.bookingCount);

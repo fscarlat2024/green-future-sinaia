@@ -3,7 +3,7 @@
 // Pagina statica (Studio Dandelion) are datele in atribute; paginile din panou apeleaza window.gfPhotoGrid.
 (function () {
   const lang = document.documentElement.lang === "en" ? "en" : "ro";
-  const T = lang === "en"
+  const T0 = lang === "en"
     ? { more: (n) => `+${n} photos`, all: "Show all photos", close: "Close", prev: "Previous photo", next: "Next photo", on: (n) => `${n} reviews on Booking`, read: "All reviews", onBooking: "See reviews on Booking", moreTxt: "more", lessTxt: "less", guest: "Booking guest", map: "Show on map", addr: "Str. Walter Mărăcineanu 20, Sinaia", liked: "Guests who stayed here loved" }
     : { more: (n) => `+${n} fotografii`, all: "Vezi toate fotografiile", close: "Închide", prev: "Poza anterioară", next: "Poza următoare", on: (n) => `${n} evaluări pe Booking`, read: "Toate recenziile", onBooking: "Vezi recenziile pe Booking", moreTxt: "mai mult", lessTxt: "mai puțin", guest: "Oaspete pe Booking", map: "Arată pe hartă", addr: "Str. Walter Mărăcineanu 20, Sinaia", liked: "Oaspeții cazați aici au apreciat" };
   const MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Strada Walter Mărăcineanu 20, Sinaia");
@@ -32,8 +32,8 @@
     const show = () => { pic.src = photos[i]; pic.alt = `${name} ${i + 1}`; count.textContent = `${i + 1} / ${photos.length}`; };
     const go = (d) => { i = (i + d + photos.length) % photos.length; show(); };
     const btn = (cls, label, txt, fn) => { const b = el("button", cls, txt); b.type = "button"; b.setAttribute("aria-label", label); b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); return b; };
-    const box = el("div", "pg-lb", el("div", "pg-lb-bar", count, btn("pg-lb-x", T.close, "×", () => close())),
-      btn("pg-lb-nav pg-lb-prev", T.prev, "‹", () => go(-1)), pic, btn("pg-lb-nav pg-lb-next", T.next, "›", () => go(1)));
+    const box = el("div", "pg-lb", el("div", "pg-lb-bar", count, btn("pg-lb-x", T0.close, "×", () => close())),
+      btn("pg-lb-nav pg-lb-prev", T0.prev, "‹", () => go(-1)), pic, btn("pg-lb-nav pg-lb-next", T0.next, "›", () => go(1)));
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
     box.setAttribute("aria-label", name);
@@ -52,6 +52,8 @@
 
   // box: elementul in care se deseneaza; o: { photos, name, score, count, url, quote, author, reviewsHref }
   function build(box, o) {
+    const src = o.source || "Booking";
+    const T = Object.fromEntries(Object.entries(T0).map(([k, v]) => [k, typeof v === "function" ? (n) => v(n).replace(/Booking/g, src) : String(v).replace(/Booking/g, src)]));
     const photos = (o.photos || []).filter(Boolean);
     if (!photos.length) return;
     const tile = (k, cls, eager) => {

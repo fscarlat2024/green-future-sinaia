@@ -449,7 +449,7 @@
       d?.basePrice ? h("div", { class: "bk-from" }, T.from, " ", h("b", null, String(d.basePrice)), " ", T.perNight) : null,
       h("p", { class: "bk-hint" }, T.viewOnly),
       h("a", { class: "btn btn-primary btn-lg bk-go", href: `${lang === "en" ? "/en/messages/" : "/mesaje/"}?p=${encodeURIComponent(root.dataset.slug)}` }, T.mailOwner),
-      d?.booking?.url ? h("a", { class: "btn btn-ghost bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking) : null,
+      d?.booking?.url ? h("a", { class: "btn btn-ghost bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking.replace("Booking", d.booking.source || "Booking")) : null,
     ].filter(Boolean));
   }
 

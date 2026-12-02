@@ -70,7 +70,7 @@
     const rev = el(k?.url ? "a" : "span", k ? "apt-rev" : "apt-rev apt-rev-new");
     if (k?.url) { rev.href = k.url; rev.target = "_blank"; rev.rel = "noopener"; }
     const rt = el("span", "apt-rev-t");
-    if (k) rt.append(el("b", null, word), el("small", null, `${k.count} ${en ? "reviews on Booking" : "recenzii pe Booking"}`));
+    if (k) rt.append(el("b", null, word), el("small", null, `${k.count} ${en ? "reviews on" : "recenzii pe"} ${k.source || "Booking"}`));
     else rt.append(el("b", null, T.reviewsEmpty), el("small", null, en ? "No reviews yet" : "Încă fără recenzii"));
     rev.append(el("span", "apt-score", k ? (Math.round(k.score * 10) / 10).toFixed(1) : "★"), rt);
     side.append(el("div", "price"), rev, el("span", "btn btn-primary apt-go", T.book));
