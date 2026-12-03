@@ -30,7 +30,7 @@
     const today = new Date().toISOString().slice(0, 10);
     const fld = (label, attrs) => h("label", { class: "bk-field" }, h("span", null, label), h(attrs.rows ? "textarea" : "input", attrs));
     const status = h("p", { role: "status" });
-    const form = h("form", { class: "adm-card adm-login chat-form" },
+    const form = h("form", { class: "adm-card adm-login owner-form" },
       h("p", null, F.intro),
       fld(F.name, { name: "name", required: true, maxlength: 80, autocomplete: "name" }),
       fld(F.email, { name: "email", type: "email", required: true, maxlength: 120, autocomplete: "email" }),
@@ -53,6 +53,7 @@
       } catch { status.textContent = T.failed; }
       btn.disabled = false;
     });
+    root.classList.add("chat-is-form");
     root.replaceChildren(h("header", { class: "chat-head" }, backBtn(), h("b", null, T.title)), form,
       h("p", { class: "chat-or" }, h("a", { href: `${T.account}?next=${next}` }, F.or)));
     return;

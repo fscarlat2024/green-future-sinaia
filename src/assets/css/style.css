@@ -1319,7 +1319,11 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 .bk-view .bk-day:disabled { opacity: .35; }
 
 /* formular "Scrie proprietarului" pentru vizitatorii fara cont */
-.chat-form { max-width: 560px; margin: 1.5rem auto 0; display: grid; gap: .8rem; }
+/* formularul pentru vizitatorii fara cont: pagina creste cu formularul, nu are inaltimea fixa a conversatiei */
+.chat.chat-is-form { height: auto; min-height: 0; }
+.owner-form { width: calc(100% - 2rem); max-width: 560px; margin: 1.5rem auto 0; display: grid; gap: .8rem; box-sizing: border-box; }
+.owner-form .bk-field { min-width: 0; }
+.owner-form input, .owner-form textarea { width: 100%; min-width: 0; box-sizing: border-box; }
 .chat-row { display: grid; grid-template-columns: 1fr 1fr 90px; gap: .6rem; }
 @media (max-width: 520px) { .chat-row { grid-template-columns: 1fr 1fr; } .chat-row > :last-child { grid-column: 1 / -1; } }
 .chat-ok { text-align: center; padding: 1rem 0; }
