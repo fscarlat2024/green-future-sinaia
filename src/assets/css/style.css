@@ -1329,3 +1329,5 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 /* pagina apartamentului: subsolul (cu harta) nu apare cat timp se incarca datele */
 body:has(main[data-apartment][hidden]):not(.ap-is-missing) footer { visibility: hidden; }
 body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] { display: block; min-height: 100vh; visibility: hidden; }
+.chat-tick { width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; background: var(--accent); color: #fff; }
+.chat-ok h2 { margin: 0 0 .4rem; }

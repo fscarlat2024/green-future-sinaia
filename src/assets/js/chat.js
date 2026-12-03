@@ -48,7 +48,7 @@
       status.textContent = "";
       try {
         const r = await fetch(`/api/properties/${encodeURIComponent(slug)}/inquiry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
-        if (r.ok) { form.replaceChildren(h("p", { class: "chat-ok" }, F.ok)); return; }
+        if (r.ok) { form.replaceChildren(h("div", { class: "chat-ok" }, h("div", { class: "chat-tick", "aria-hidden": "true" }, "✓"), h("h2", null, lang === "en" ? "Message sent" : "Mesaj trimis"), h("p", null, F.ok))); form.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
         status.textContent = r.status === 429 ? T.limit : r.status === 400 ? F.bad : T.failed;
       } catch { status.textContent = T.failed; }
       btn.disabled = false;
