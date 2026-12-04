@@ -2518,7 +2518,7 @@ async function handleStripeWebhook(req, env, ctx) {
 }
 
 // ---------- plata aplicatiei de catre proprietari (abonament lunar Stripe) ----------
-const OWNER_APP_PRICE_EUR = 10; // pe luna
+const OWNER_APP_PRICE_EUR = 6; // pe luna
 async function stripeApi(env, path, params) {
   if (!env.STRIPE_SECRET_KEY) fail(500, "stripe_not_configured");
   const resp = await fetch(`https://api.stripe.com/v1/${path}`, {
