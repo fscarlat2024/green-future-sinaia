@@ -1439,3 +1439,7 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .pay-qr img { width: 100%; height: 100%; object-fit: contain; }
 .adm-paid { margin-left: .4rem; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; border: 1px solid #c08a2b; color: #c08a2b; }
 .adm-paid.is-paid { border-color: #3c8a52; color: #3c8a52; }
+
+/* in aplicatie, formularul pentru vizitatori fara cont se deruleaza, ca butonul Trimite sa fie vizibil */
+html.gf-app .chat.chat-is-form { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2; }

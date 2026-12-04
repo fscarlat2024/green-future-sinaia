@@ -44,6 +44,13 @@
       e.preventDefault();
       const b = Object.fromEntries(new FormData(form));
       const btn = form.querySelector("[type=submit]");
+      // verificare inainte de trimitere, cu mesaj pe campul gresit (pe unele telefoane browserul nu o face)
+      const miss = String(b.name || "").trim().length < 2 ? "name" : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || "").trim()) ? "email" : String(b.message || "").trim().length < 5 ? "message" : null;
+      if (miss) {
+        status.textContent = { name: lang === "en" ? "Please write your name." : "Scrie-ți numele.", email: lang === "en" ? "Please check your email address." : "Verifică adresa de email.", message: lang === "en" ? "Please write a slightly longer message." : "Scrie un mesaj puțin mai lung." }[miss];
+        form.elements[miss].focus();
+        return;
+      }
       btn.disabled = true;
       status.textContent = "";
       try {
@@ -53,6 +60,7 @@
       } catch { status.textContent = T.failed; }
       btn.disabled = false;
     });
+    form.addEventListener("input", () => { status.textContent = ""; });
     root.classList.add("chat-is-form");
     root.replaceChildren(h("header", { class: "chat-head" }, backBtn(), h("b", null, T.title)), form,
       h("p", { class: "chat-or" }, h("a", { href: `${T.account}?next=${next}` }, F.or)));
