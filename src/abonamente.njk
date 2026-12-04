@@ -13,13 +13,8 @@ eleventyComputed:
   urlEn: "/en/passes/"
 ---
 {% set p = passes[lang] %}
-<main class="page-hero">
-  <div class="wrap">
-    <span class="eyebrow">{{ p.eyebrow }}</span>
-    <h1>{{ p.title }}</h1>
-    <p class="lead">{{ p.lead }}</p>
-  </div>
-</main>
+{# titlul paginii ramane doar pentru Google si cititoarele de ecran; pagina incepe direct cu piscina #}
+<h1 class="sr-only">{{ p.title }}</h1>
 
 {% for g in passes.groups %}
 <section class="block pass-group" id="{{ g.id }}">
