@@ -31,6 +31,9 @@ eleventyComputed:
       <li><strong>Date rezervare:</strong> perioada, număr oaspeți, observații.</li>
       <li><strong>Date card:</strong> procesate direct de Stripe, Inc. - noi NU stocăm numărul cardului sau CVV.</li>
       <li><strong>Date tehnice:</strong> adresa IP, browser, cookie-uri funcționale.</li>
+      <li><strong>Contul din aplicație:</strong> email și parolă (păstrată doar criptată ireversibil), iar pentru proprietari numele afișat, telefonul și fotografia de profil, dacă le completați.</li>
+      <li><strong>Fotografii:</strong> pozele apartamentelor și de profil, încărcate de proprietari. Aplicația folosește camera sau galeria doar când alegeți o fotografie.</li>
+      <li><strong>Notificări:</strong> un identificator al telefonului, folosit doar pentru a vă trimite notificări despre rezervări și mesaje. Îl puteți opri oricând din setările telefonului.</li>
     </ul>
 
     <h2>3. Scopul prelucrării</h2>
@@ -47,6 +50,7 @@ eleventyComputed:
       <li><strong>Stripe, Inc.</strong> - procesator plăți (<a href="https://stripe.com/privacy" target="_blank" rel="noopener">politica Stripe</a>)</li>
       <li><strong>Cloudflare, Inc.</strong> - hosting și securitate (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">politica Cloudflare</a>)</li>
       <li><strong>Brevo</strong> - trimitere emailuri tranzacționale</li>
+      <li><strong>Apple și Google (Firebase Cloud Messaging)</strong> - livrarea notificărilor pe telefon</li>
       <li><strong>Autorități</strong> - la cerere legală (poliție, fisc)</li>
     </ul>
 
@@ -66,7 +70,7 @@ eleventyComputed:
     <ul>
       <li>Acces la datele personale</li>
       <li>Rectificare date incorecte</li>
-      <li>Ștergere ("dreptul de a fi uitat"), cu excepția obligațiilor legale</li>
+      <li>Ștergere ("dreptul de a fi uitat"), cu excepția obligațiilor legale. Contul se poate șterge direct din aplicație sau de pe site: <strong>Cont → Șterge contul</strong>.</li>
       <li>Restricționarea prelucrării</li>
       <li>Portabilitatea datelor</li>
       <li>Opoziție la prelucrare</li>
@@ -92,6 +96,9 @@ eleventyComputed:
       <li><strong>Booking data:</strong> dates, number of guests, notes.</li>
       <li><strong>Card data:</strong> processed directly by Stripe, Inc. - we do NOT store the card number or CVV.</li>
       <li><strong>Technical data:</strong> IP address, browser, functional cookies.</li>
+      <li><strong>App account:</strong> email and password (stored only as a one-way hash), and for owners the display name, phone and profile photo, if you fill them in.</li>
+      <li><strong>Photos:</strong> apartment and profile photos uploaded by owners. The app uses the camera or photo library only when you choose a photo.</li>
+      <li><strong>Notifications:</strong> a device identifier used only to send you notifications about bookings and messages. You can turn it off at any time in your phone settings.</li>
     </ul>
 
     <h2>3. Purpose of processing</h2>
@@ -108,6 +115,7 @@ eleventyComputed:
       <li><strong>Stripe, Inc.</strong> - payment processor (<a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe privacy</a>)</li>
       <li><strong>Cloudflare, Inc.</strong> - hosting and security (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare privacy</a>)</li>
       <li><strong>Brevo</strong> - transactional email delivery</li>
+      <li><strong>Apple and Google (Firebase Cloud Messaging)</strong> - delivering notifications to your phone</li>
       <li><strong>Authorities</strong> - upon legal request (police, tax)</li>
     </ul>
 
@@ -127,7 +135,7 @@ eleventyComputed:
     <ul>
       <li>Access to your personal data</li>
       <li>Rectification of incorrect data</li>
-      <li>Erasure ("right to be forgotten"), except legal obligations</li>
+      <li>Erasure ("right to be forgotten"), except legal obligations. You can delete your account directly in the app or on the website: <strong>Account → Delete account</strong>.</li>
       <li>Restriction of processing</li>
       <li>Data portability</li>
       <li>Object to processing</li>
