@@ -495,10 +495,16 @@ async function adminRoutes(req, env, ctx, parts) {
     } else if (third === "cancel") {
       if (b.status !== "pending" && b.status !== "confirmed") fail(409, "wrong_status");
       updated = await setStatus(env, b, "cancelled");
+    } else if (third === "paid") {
+      // proprietarul a primit plata (transfer bancar / Revolut): oaspetele primeste confirmarea
+      if (b.status !== "confirmed" || b.payment_status === "paid") fail(409, "wrong_status");
+      await env.DB.prepare("UPDATE bookings SET payment_status = 'paid', updated_at = ? WHERE id = ?").bind(Date.now(), b.id).run();
+      updated = { ...b, payment_status: "paid" };
     } else fail(404, "not_found");
+    const kind = third === "paid" ? "paid" : updated.status;
     ctx.waitUntil(Promise.allSettled([
-      mailGuest(env, p, updated, updated.status),
-      pushTo(env, [b.push_token], guestBookingMessage(p, updated, updated.status)),
+      mailGuest(env, p, updated, kind),
+      pushTo(env, [b.push_token], guestBookingMessage(p, updated, kind)),
     ]));
     return json({ ok: true, status: updated.status });
   }

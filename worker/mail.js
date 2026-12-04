@@ -70,6 +70,10 @@ const COPY = {
     ro: ["Rezervarea ta este confirmată", "Te așteptăm la __BRAND__!"],
     en: ["Your booking is confirmed", "We look forward to welcoming you at __BRAND__!"],
   },
+  paid: {
+    ro: ["Plata a fost primită", "Proprietarul a primit plata pentru rezervarea ta. Totul este în regulă, te așteptăm la __BRAND__!"],
+    en: ["Payment received", "The host has received your payment. Everything is in order, we look forward to welcoming you at __BRAND__!"],
+  },
   declined: {
     ro: ["Rezervarea nu a putut fi confirmată", "Ne pare rău, perioada aleasă nu mai este disponibilă. Nu ți s-a reținut nicio sumă."],
     en: ["Your booking could not be confirmed", "Sorry, the selected dates are no longer available. You have not been charged."],
@@ -116,6 +120,8 @@ export async function mailGuest(env, p, b, kind, token) {
   if (kind === "confirmed" && !isTest && b.payment_status !== "paid") {
     const d = await ownerPayment(env, p.slug);
     if (d) pay = paymentHtml(d, b, lang, site);
+  } else if (kind === "received" && !isTest && b.payment_status !== "paid" && await ownerPayment(env, p.slug)) {
+    pay = `<p style="margin-top:16px">${lang === "en" ? "After the host confirms the booking, you will receive by email how to pay: bank transfer or Revolut. Once the host receives the payment, you will get a final confirmation email." : "După ce proprietarul confirmă rezervarea, primești pe email cum faci plata: transfer bancar sau Revolut. Când proprietarul primește plata, primești un ultim email de confirmare."}</p>`;
   }
   return send(env, b.guest_email, `${isTest ? "[TEST] " : ""}${title} - ${b.code}`, wrap(esc(title), `${testBanner}<p>${esc(text)}</p>${details(p, b, lang, brand)}${pay}${isTest ? "" : manage}${isTest ? "" : checkin}`, brand), p.owner_email, brand.name);
 }
@@ -125,7 +131,7 @@ function paymentHtml(d, b, lang, site) {
   const row = (k, v) => v ? `<tr><td style="padding:3px 14px 3px 0;color:#B9B2A3">${esc(k)}</td><td style="padding:3px 0"><b>${esc(v)}</b></td></tr>` : "";
   return `<div style="margin-top:20px;padding:14px 16px;border:1px solid #3a4a3a;border-radius:10px">
     <p style="margin:0 0 8px"><b>${en ? "Paying for your stay" : "Plata cazării"}</b></p>
-    <p style="margin:0 0 10px">${en ? `You pay ${esc(b.total)} lei directly to the host. In the transfer details, write the booking code <b>${esc(b.code)}</b>.` : `Plătiți ${esc(b.total)} lei direct proprietarului. La detaliile plății scrieți codul rezervării <b>${esc(b.code)}</b>.`}</p>
+    <p style="margin:0 0 10px">${en ? `You pay ${esc(b.total)} lei directly to the host. In the transfer details, write the booking code <b>${esc(b.code)}</b>. When the host receives the payment, you will get a confirmation email.` : `Plătiți ${esc(b.total)} lei direct proprietarului. La detaliile plății scrieți codul rezervării <b>${esc(b.code)}</b>. Când proprietarul primește plata, primiți un email de confirmare.`}</p>
     <table style="border-collapse:collapse;font-size:15px">${row(en ? "Account holder" : "Titular", d.holder)}${row("IBAN", d.iban)}${row(en ? "Bank" : "Banca", d.bank)}</table>
     ${d.revolut ? `<p style="margin:12px 0 0">${en ? "Or with Revolut:" : "Sau cu Revolut:"} <a href="${esc(d.revolut)}" style="color:#C8A45D">${esc(d.revolut.replace("https://", ""))}</a></p>` : ""}
     ${d.qr ? `<p style="margin:12px 0 0"><img src="${esc(site)}${esc(d.qr)}" alt="${en ? "Payment QR code" : "Cod QR pentru plată"}" width="180" style="border-radius:8px;background:#fff"></p>` : ""}

@@ -14,6 +14,14 @@ export const OWNER_HELP = `
 <h3>Datele de plată pentru oaspeți</h3>
 <p>Tot în <strong>Profilul meu</strong>, la <strong>Plata de la oaspeți</strong>, scrii titularul contului, IBAN-ul și banca și, dacă folosești Revolut, linkul tău <strong>revolut.me</strong> (din el facem automat codul QR) sau o captură cu codul QR din Revolut. Oaspeții care rezervă pe site și nu plătesc online văd aceste date după ce confirmi rezervarea, pe pagina rezervării și în emailul de confirmare, și îți plătesc direct ție, cu codul rezervării la detalii.</p>
 
+<h3>Cum merge o rezervare pe site</h3>
+<ol>
+  <li>Oaspetele rezervă și primește pe email că cererea a ajuns la tine.</li>
+  <li>Tu o aprobi la <strong>Rezervări</strong> → <strong>Confirmă</strong>, în cel mult 24 de ore.</li>
+  <li>Oaspetele primește emailul de confirmare cu datele tale de plată (IBAN, Revolut cu cod QR) și îți plătește direct, cu codul rezervării la detalii.</li>
+  <li>Când primești banii, apeși la rezervare <strong>Am primit plata</strong>. Rezervarea apare <strong>Plătită</strong>, iar oaspetele primește un email că totul este în regulă.</li>
+</ol>
+
 <h2>2. Mesajele de la oaspeți</h2>
 <p>Mesajele oaspeților cu cont sunt la <strong>Mesaje</strong>. Un punct lângă Mesaje îți arată că ai mesaje necitite. Răspunzi tot de acolo. Oaspetele primește răspunsul ca notificare în aplicație sau, dacă nu are aplicația, pe email.</p>
 <p>Când îți scrie cineva primești:</p>

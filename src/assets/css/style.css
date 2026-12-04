@@ -1437,3 +1437,5 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .mg-pay-note { margin: .8rem 0 0; color: var(--ink-soft); font-size: .92rem; }
 .pay-qr { width: 110px; height: 110px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background: #fff; color: #777; font-size: .8rem; text-align: center; }
 .pay-qr img { width: 100%; height: 100%; object-fit: contain; }
+.adm-paid { margin-left: .4rem; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; border: 1px solid #c08a2b; color: #c08a2b; }
+.adm-paid.is-paid { border-color: #3c8a52; color: #3c8a52; }

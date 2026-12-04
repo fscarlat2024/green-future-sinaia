@@ -119,8 +119,8 @@ export async function pushToStaff(env, slug, msg) {
 export function guestBookingMessage(p, b, status) {
   const en = b.lang === "en";
   const T = en
-    ? { confirmed: "Booking confirmed", declined: "Booking not confirmed", cancelled: "Booking cancelled", expired: "Booking request expired" }
-    : { confirmed: "Rezervare confirmată", declined: "Rezervare neconfirmată", cancelled: "Rezervare anulată", expired: "Cerere de rezervare expirată" };
+    ? { paid: "Payment received, all set", confirmed: "Booking confirmed", declined: "Booking not confirmed", cancelled: "Booking cancelled", expired: "Booking request expired" }
+    : { paid: "Plata a fost primită, totul e în regulă", confirmed: "Rezervare confirmată", declined: "Rezervare neconfirmată", cancelled: "Rezervare anulată", expired: "Cerere de rezervare expirată" };
   const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(en ? "en-GB" : "ro-RO", { day: "numeric", month: "short", timeZone: "UTC" });
   return {
     title: T[status] || T.cancelled,
