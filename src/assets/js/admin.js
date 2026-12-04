@@ -9,7 +9,7 @@
   const ERR = {
     invalid_phone: "Numărul de telefon nu pare corect.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză JPEG.",
     owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
-    bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
+    bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", invalid_iban: "IBAN-ul nu pare corect. Verifică cifrele.", invalid_revolut: "Linkul Revolut nu pare corect. Scrie de exemplu revolut.me/numele-tau.", holder_required: "Scrie titularul contului.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
     invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
     invalid_phone: "Numărul de telefon nu pare corect.", invalid_dates: "Verifică datele: sfârșitul trebuie să fie după început, iar oferta valabilă cel puțin azi.", invalid_value: "Verifică valorile introduse.",
@@ -1014,10 +1014,59 @@ Contact gazdă: `;
         h("label", { class: "bk-field" }, h("span", null, "Telefon (WhatsApp)"), h("input", { name: "phone", type: "tel", maxlength: 30, value: d.phone, placeholder: "Ex.: 0740 123 456" })),
         h("p", { class: "adm-sub" }, "Cu telefonul completat, pe pagina apartamentelor tale apare butonul „Scrie pe WhatsApp”. Emailul contului: " + d.email + "."),
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează"), say),
+      payCard(d.payment || {}),
       await billingCard(),
       h("div", { class: "adm-card prof-nav" },
         h("a", { class: "btn btn-outline", href: "/" }, "‹ Înapoi la aplicație"),
         h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, "Ieși din cont")));
+  }
+  // datele de plata pentru oaspeti: oaspetele plateste cazarea direct proprietarului
+  function payCard(pay) {
+    const say = h("p", { role: "status" });
+    const qrBox = h("div", { class: "pay-qr" });
+    const del = h("button", { type: "button", class: "btn btn-ghost", hidden: !pay.qr, on: { click: guarded(async () => {
+      await api("profile/payqr", "DELETE"); drawQr(null); del.hidden = true; say.textContent = "Codul QR a fost șters.";
+    }) } }, "Șterge codul QR");
+    const drawQr = (src) => qrBox.replaceChildren(src ? h("img", { src, alt: "Codul QR pentru plată" }) : h("span", null, "Fără cod QR"));
+    drawQr(pay.qr);
+    const file = h("input", { type: "file", accept: "image/*", "aria-label": "Alege poza codului QR", on: { change: guarded(async (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      say.textContent = "Se încarcă codul QR...";
+      const blob = await fitImage(f, 900);
+      const r = await fetch("/api/admin/profile/payqr", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "image/jpeg" }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(ERR[j.error] || "Poza nu a putut fi încărcată.");
+      drawQr(j.qr); del.hidden = false; say.textContent = "Codul QR a fost salvat.";
+      ev.target.value = "";
+    }) } });
+    const inp = (label, name, attrs, hint) => h("label", { class: "bk-field" }, h("span", null, label), hint ? h("small", null, hint) : null, h("input", { name, value: pay[name] || "", ...attrs }));
+    return h("form", { class: "adm-card adm-form pay-card", on: { submit: guarded(async (ev) => {
+      ev.preventDefault();
+      const f = ev.currentTarget;
+      await api("profile/payment", "PUT", { holder: f.holder.value, iban: f.iban.value, bank: f.bank.value, revolut: f.revolut.value, note: f.note.value });
+      say.textContent = "Datele de plată au fost salvate.";
+    }) } },
+      h("h2", null, "Plata de la oaspeți"),
+      h("p", { class: "adm-sub" }, "Oaspeții care rezervă pe site și nu plătesc online văd aceste date după ce confirmi rezervarea: pe pagina rezervării și în emailul de confirmare. Îți plătesc direct ție, prin transfer bancar sau Revolut, cu codul rezervării la detalii. Completează ce folosești; poți lăsa goale câmpurile de care nu ai nevoie."),
+      inp("Titularul contului", "holder", { maxlength: 100, autocomplete: "name", placeholder: "Ex.: Popescu Andrei sau SC Exemplu SRL" }),
+      inp("IBAN", "iban", { maxlength: 42, autocomplete: "off", spellcheck: "false", placeholder: "RO49 AAAA 1B31 0075 9384 0000" }),
+      inp("Banca", "bank", { maxlength: 80, placeholder: "Ex.: Banca Transilvania" }),
+      inp("Revolut", "revolut", { maxlength: 80, autocomplete: "off", spellcheck: "false", placeholder: "revolut.me/numele-tau" }, "Linkul tău de plată din Revolut: în aplicație, la profil, apasă pe numele tău și copiază linkul revolut.me. Din el facem automat codul QR pentru oaspeți."),
+      h("div", { class: "bk-field" }, h("span", null, "Codul QR Revolut (opțional)"), h("small", null, "Dacă preferi, încarcă o captură de ecran cu codul QR din Revolut. Îl vedem în locul celui făcut din link."),
+        h("div", { class: "prof-row" }, qrBox, h("div", { class: "prof-actions" }, h("label", { class: "btn btn-outline prof-up" }, "Alege poza", file), del))),
+      h("label", { class: "bk-field" }, h("span", null, "Mențiuni pentru oaspeți (opțional)"), h("textarea", { name: "note", maxlength: 400, rows: 3, placeholder: "Ex.: Plata se face cu cel puțin 3 zile înainte de sosire." }, pay.note || "")),
+      h("button", { class: "btn btn-primary", type: "submit" }, "Salvează datele de plată"), say);
+  }
+  // imagine micsorata pastrand proportiile (pentru codul QR, sa ramana lizibil)
+  async function fitImage(file, max) {
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.92));
   }
   // plata aplicatiei: abonament lunar cu cardul, prin Stripe. Activ doar la conturile pornite din server.
   async function billingCard() {

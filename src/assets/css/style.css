@@ -1428,3 +1428,12 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .ci-qr-img { width: 150px; height: 150px; flex: none; border-radius: 6px; image-rendering: pixelated; }
 .ci-qr h2 { margin: 0 0 .35rem; font-size: 1.05rem; }
 .ci-qr p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+.mg-pay { margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; }
+.mg-pay h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.mg-copy { margin-left: .4rem; padding: .15rem .6rem; font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.mg-rev { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: .9rem; }
+.mg-rev p { margin: 0 0 .6rem; }
+.mg-qr { width: 160px; height: auto; border-radius: 8px; background: #fff; image-rendering: pixelated; }
+.mg-pay-note { margin: .8rem 0 0; color: var(--ink-soft); font-size: .92rem; }
+.pay-qr { width: 110px; height: 110px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background: #fff; color: #777; font-size: .8rem; text-align: center; }
+.pay-qr img { width: 100%; height: 100%; object-fit: contain; }

@@ -1,3 +1,4 @@
+import { ownerPayment } from "./payment.js";
 // Emailuri tranzactionale prin Brevo (secretul BREVO_API_KEY, expeditor MAIL_FROM autentificat in Brevo).
 // Fara cheie nu pleaca nimic; rezervarile raman vizibile in panou.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -83,7 +84,7 @@ const COPY = {
   },
 };
 
-export function mailGuest(env, p, b, kind, token) {
+export async function mailGuest(env, p, b, kind, token) {
   const lang = b.lang === "en" ? "en" : "ro";
   const brand = brandOf(p);
   const isTest = b.status === "test";
@@ -110,7 +111,26 @@ export function mailGuest(env, p, b, kind, token) {
   const checkin = (kind === "confirmed" || kind === "received") && checkinHref
     ? `<p style="margin-top:18px">${lang === "en" ? "Save time on arrival: send a photo of your ID and confirm the house rules online." : "Câștigi timp la sosire: trimite poza buletinului și confirmă regulamentul online."}</p><p><a href="${esc(checkinHref)}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${lang === "en" ? "Online check-in" : "Check-in online"}</a></p>`
     : "";
-  return send(env, b.guest_email, `${isTest ? "[TEST] " : ""}${title} - ${b.code}`, wrap(esc(title), `${testBanner}<p>${esc(text)}</p>${details(p, b, lang, brand)}${isTest ? "" : manage}${isTest ? "" : checkin}`, brand), p.owner_email, brand.name);
+  // plata cazarii direct la proprietar (transfer bancar / Revolut), doar la rezervarea confirmata si neplatita online
+  let pay = "";
+  if (kind === "confirmed" && !isTest && b.payment_status !== "paid") {
+    const d = await ownerPayment(env, p.slug);
+    if (d) pay = paymentHtml(d, b, lang, site);
+  }
+  return send(env, b.guest_email, `${isTest ? "[TEST] " : ""}${title} - ${b.code}`, wrap(esc(title), `${testBanner}<p>${esc(text)}</p>${details(p, b, lang, brand)}${pay}${isTest ? "" : manage}${isTest ? "" : checkin}`, brand), p.owner_email, brand.name);
+}
+
+function paymentHtml(d, b, lang, site) {
+  const en = lang === "en";
+  const row = (k, v) => v ? `<tr><td style="padding:3px 14px 3px 0;color:#B9B2A3">${esc(k)}</td><td style="padding:3px 0"><b>${esc(v)}</b></td></tr>` : "";
+  return `<div style="margin-top:20px;padding:14px 16px;border:1px solid #3a4a3a;border-radius:10px">
+    <p style="margin:0 0 8px"><b>${en ? "Paying for your stay" : "Plata cazării"}</b></p>
+    <p style="margin:0 0 10px">${en ? `You pay ${esc(b.total)} lei directly to the host. In the transfer details, write the booking code <b>${esc(b.code)}</b>.` : `Plătiți ${esc(b.total)} lei direct proprietarului. La detaliile plății scrieți codul rezervării <b>${esc(b.code)}</b>.`}</p>
+    <table style="border-collapse:collapse;font-size:15px">${row(en ? "Account holder" : "Titular", d.holder)}${row("IBAN", d.iban)}${row(en ? "Bank" : "Banca", d.bank)}</table>
+    ${d.revolut ? `<p style="margin:12px 0 0">${en ? "Or with Revolut:" : "Sau cu Revolut:"} <a href="${esc(d.revolut)}" style="color:#C8A45D">${esc(d.revolut.replace("https://", ""))}</a></p>` : ""}
+    ${d.qr ? `<p style="margin:12px 0 0"><img src="${esc(site)}${esc(d.qr)}" alt="${en ? "Payment QR code" : "Cod QR pentru plată"}" width="180" style="border-radius:8px;background:#fff"></p>` : ""}
+    ${d.note ? `<p style="margin:10px 0 0">${esc(d.note)}</p>` : ""}
+  </div>`;
 }
 
 export function mailOwnerNew(env, p, b, cancelled = false) {

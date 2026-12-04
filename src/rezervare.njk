@@ -6,7 +6,7 @@ pagination:
 permalink: "{{ '/rezervare/index.html' if lang == 'ro' else '/en/booking/index.html' }}"
 layout: base.njk
 noindex: true
-scripts: ["/assets/js/manage.js"]
+scripts: ["/assets/js/qrcode.js", "/assets/js/manage.js"]
 eleventyComputed:
   title: "{{ 'Rezervarea ta' if lang == 'ro' else 'Your booking' }} - {{ site.name }}"
   urlRo: "/rezervare/"

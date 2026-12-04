@@ -11,6 +11,9 @@ export const OWNER_HELP = `
 <p>Deschide <strong>Profilul meu</strong> și completează <strong>Telefon (WhatsApp)</strong>, numele și, dacă vrei, o poză. Apasă <strong>Salvează</strong>. Oaspeții îți văd numele și poza pe pagina apartamentului.</p>
 <p>Numărul e folosit la toate apartamentele tale. Dacă vrei alt număr pentru un anumit apartament, îl pui la <strong>Apartamente</strong>, în câmpul <strong>Telefon proprietar</strong>. Fără niciun număr, butonul de WhatsApp nu apare.</p>
 
+<h3>Datele de plată pentru oaspeți</h3>
+<p>Tot în <strong>Profilul meu</strong>, la <strong>Plata de la oaspeți</strong>, scrii titularul contului, IBAN-ul și banca și, dacă folosești Revolut, linkul tău <strong>revolut.me</strong> (din el facem automat codul QR) sau o captură cu codul QR din Revolut. Oaspeții care rezervă pe site și nu plătesc online văd aceste date după ce confirmi rezervarea, pe pagina rezervării și în emailul de confirmare, și îți plătesc direct ție, cu codul rezervării la detalii.</p>
+
 <h2>2. Mesajele de la oaspeți</h2>
 <p>Mesajele oaspeților cu cont sunt la <strong>Mesaje</strong>. Un punct lângă Mesaje îți arată că ai mesaje necitite. Răspunzi tot de acolo. Oaspetele primește răspunsul ca notificare în aplicație sau, dacă nu are aplicația, pe email.</p>
 <p>Când îți scrie cineva primești:</p>

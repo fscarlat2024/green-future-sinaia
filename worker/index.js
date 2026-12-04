@@ -4,6 +4,7 @@
 // sa nu poata prinde aceeasi perioada.
 import { OWNER_HELP } from "./help.js";
 import { DEFAULT_HOUSE_RULES } from "./house-rules.js";
+import { cleanIban, cleanRevolut, ibanPretty, ownerPayment } from "./payment.js";
 import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
@@ -389,8 +390,10 @@ async function adminRoutes(req, env, ctx, parts) {
   // profilul proprietarului: numele afisat oaspetilor, telefonul (WhatsApp) si poza
   if (first === "profile") {
     if (!second && req.method === "GET") {
-      const r = await env.DB.prepare("SELECT email, display_name, phone, photo_at FROM admins WHERE id = ?").bind(a.id).first();
-      return json({ email: r.email, name: r.display_name || "", phone: r.phone || "", photo: r.photo_at ? `/api/hosts/${a.id}/photo?v=${r.photo_at}` : null });
+      const r = await env.DB.prepare("SELECT email, display_name, phone, photo_at, pay_holder, pay_iban, pay_bank, pay_revolut, pay_note, pay_qr_at FROM admins WHERE id = ?").bind(a.id).first();
+      return json({ email: r.email, name: r.display_name || "", phone: r.phone || "", photo: r.photo_at ? `/api/hosts/${a.id}/photo?v=${r.photo_at}` : null,
+        payment: { holder: r.pay_holder || "", iban: ibanPretty(r.pay_iban || ""), bank: r.pay_bank || "", revolut: r.pay_revolut ? `revolut.me/${r.pay_revolut}` : "", note: r.pay_note || "",
+          qr: r.pay_qr_at ? `/api/hosts/${a.id}/payqr?v=${r.pay_qr_at}` : null } });
     }
     if (!second && req.method === "PUT") {
       const b = await readJson(req);
@@ -407,6 +410,33 @@ async function adminRoutes(req, env, ctx, parts) {
       const at = Date.now();
       await env.DB.prepare("UPDATE admins SET photo = ?, photo_at = ? WHERE id = ?").bind(data, at, a.id).run();
       return json({ photo: `/api/hosts/${a.id}/photo?v=${at}` });
+    }
+    // datele de plata pentru oaspeti: transfer bancar si/sau Revolut
+    if (second === "payment" && req.method === "PUT") {
+      const b = await readJson(req);
+      const iban = cleanIban(b.iban);
+      if (iban === false) fail(400, "invalid_iban");
+      const revolut = cleanRevolut(b.revolut);
+      if (revolut === false) fail(400, "invalid_revolut");
+      const holder = String(b.holder || "").trim().slice(0, 100) || null;
+      if (iban && !holder) fail(400, "holder_required");
+      const bank = String(b.bank || "").trim().slice(0, 80) || null;
+      const note = String(b.note || "").trim().slice(0, 400) || null;
+      await env.DB.prepare("UPDATE admins SET pay_holder = ?, pay_iban = ?, pay_bank = ?, pay_revolut = ?, pay_note = ? WHERE id = ?")
+        .bind(holder, iban, bank, revolut, note, a.id).run();
+      return json({ ok: true });
+    }
+    if (second === "payqr" && req.method === "POST") {
+      const data = new Uint8Array(await req.arrayBuffer());
+      if (data.length > 600000) fail(413, "photo_too_large");
+      if (data.length < 500 || data[0] !== 0xff || data[1] !== 0xd8 || data[2] !== 0xff) fail(400, "invalid_photo");
+      const at = Date.now();
+      await env.DB.prepare("UPDATE admins SET pay_qr = ?, pay_qr_at = ? WHERE id = ?").bind(data, at, a.id).run();
+      return json({ qr: `/api/hosts/${a.id}/payqr?v=${at}` });
+    }
+    if (second === "payqr" && req.method === "DELETE") {
+      await env.DB.prepare("UPDATE admins SET pay_qr = NULL, pay_qr_at = NULL WHERE id = ?").bind(a.id).run();
+      return json({ ok: true });
     }
     if (second === "photo" && req.method === "DELETE") {
       await env.DB.prepare("UPDATE admins SET photo = NULL, photo_at = NULL WHERE id = ?").bind(a.id).run();
@@ -2147,6 +2177,11 @@ async function api(req, env, ctx, url) {
     return new Response(new Uint8Array(row.data), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
   }
   // poza de profil a proprietarului, pentru pagina apartamentului
+  if (first === "hosts" && second && third === "payqr" && req.method === "GET") {
+    const row = await env.DB.prepare("SELECT pay_qr FROM admins WHERE id = ? AND pay_qr IS NOT NULL").bind(Number(second)).first();
+    if (!row) return new Response("Not found", { status: 404, headers: CORS });
+    return new Response(new Uint8Array(row.pay_qr), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
+  }
   if (first === "hosts" && second && third === "photo" && req.method === "GET") {
     const row = await env.DB.prepare("SELECT photo FROM admins WHERE id = ? AND photo IS NOT NULL").bind(Number(second)).first();
     if (!row) return new Response("Not found", { status: 404, headers: CORS });
@@ -2344,7 +2379,8 @@ ${q.message.slice(0, 600)}`));
         await rateLimit(env, `lookup:${clientIp(req)}`, 60, 3600000);
         const b = await guestBooking(env, second, token);
         const p = await getProperty(env, b.property_slug);
-        return json({ ...publicBooking(b, p), orders: await stayOrders(env, b, p) });
+        const payment = b.status === "confirmed" && b.payment_status !== "paid" ? await ownerPayment(env, b.property_slug) : null;
+        return json({ ...publicBooking(b, p), orders: await stayOrders(env, b, p), payment });
       }
       if (third === "cancel" && req.method === "POST") {
         await rateLimit(env, `lookup:${clientIp(req)}`, 60, 3600000);

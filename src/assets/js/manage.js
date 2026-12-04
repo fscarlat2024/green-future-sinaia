@@ -42,6 +42,54 @@
     return box;
   }
 
+  // plata cazarii direct la proprietar: transfer bancar si/sau Revolut (cu cod QR)
+  function payBox(b) {
+    const en = root.dataset.lang === "en";
+    const d = b.payment;
+    const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const box = mk("section", "mg-pay");
+    box.append(mk("h2", null, en ? "Paying for your stay" : "Plata cazării"),
+      mk("p", null, en ? `You pay ${b.total} lei directly to the host. In the transfer details, write the booking code ${b.code}.` : `Plătiți ${b.total} lei direct proprietarului. La detaliile plății scrieți codul rezervării ${b.code}.`));
+    if (d.iban) {
+      const dl = mk("dl", "mg-list");
+      for (const [k, v] of [[en ? "Account holder" : "Titular", d.holder], ["IBAN", d.iban], [en ? "Bank" : "Banca", d.bank]]) {
+        if (!v) continue;
+        const dd = mk("dd", null, v);
+        if (k === "IBAN" && navigator.clipboard) {
+          const c = mk("button", "mg-copy", en ? "Copy" : "Copiază");
+          c.type = "button";
+          c.addEventListener("click", () => navigator.clipboard.writeText(v.replace(/\s/g, "")).then(() => { c.textContent = en ? "Copied" : "Copiat"; }));
+          dd.append(" ", c);
+        }
+        dl.append(mk("dt", null, k), dd);
+      }
+      box.append(dl);
+    }
+    if (d.revolut || d.qr) {
+      const rev = mk("div", "mg-rev");
+      let img = null;
+      if (d.qr) { img = mk("img", "mg-qr"); img.src = d.qr; img.alt = en ? "Revolut QR code" : "Cod QR Revolut"; }
+      else if (typeof qrcode === "function") {
+        try {
+          const qr = qrcode(0, "M"); qr.addData(d.revolut); qr.make();
+          const n = qr.getModuleCount(), cell = 5, size = (n + 8) * cell;
+          img = mk("canvas", "mg-qr"); img.width = img.height = size;
+          img.setAttribute("role", "img"); img.setAttribute("aria-label", en ? "Revolut QR code" : "Cod QR Revolut");
+          const g = img.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#000";
+          for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+        } catch { img = null; }
+      }
+      const txt = mk("div");
+      txt.append(mk("p", null, en ? "Or pay with Revolut: scan the code or open the link." : "Sau plătiți cu Revolut: scanați codul sau deschideți linkul."));
+      if (d.revolut) { const a = mk("a", "btn btn-outline", en ? "Pay with Revolut" : "Plătește cu Revolut"); a.href = d.revolut; a.target = "_blank"; a.rel = "noopener"; txt.append(a); }
+      if (img) rev.append(img);
+      rev.append(txt);
+      box.append(rev);
+    }
+    if (d.note) box.append(mk("p", "mg-pay-note", d.note));
+    return box;
+  }
+
   function render(b) {
     const list = document.createElement("dl");
     list.className = "mg-list";
@@ -57,6 +105,7 @@
     badge.className = `mg-status is-${b.status}`;
     badge.textContent = T.status[b.status] || b.status;
     root.replaceChildren(badge, list);
+    if (b.payment) root.append(payBox(b));
     // check-in online: poza buletinului + regulamentul
     if (b.status === "pending" || b.status === "confirmed") {
       const en = root.dataset.lang === "en";
