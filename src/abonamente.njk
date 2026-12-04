@@ -30,6 +30,7 @@ eleventyComputed:
         <h2>{{ g[lang].name }}</h2>
         <p data-pass-desc>{{ g[lang].desc }}</p>
         <p class="status-note" data-pass-status{% if not g[lang].status %} hidden{% endif %}>{{ g[lang].status }}</p>
+        {% if g.id == "spa" or g.id == "sala" %}<div class="spa-actions"><a class="btn btn-ghost spa-call" href="tel:{{ passes.phoneTel }}" aria-label="{{ p.contact }} {{ passes.phone }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span>{{ "Sună" if lang == "ro" else "Call" }}</span><b>{{ passes.phone }}</b></a></div>{% endif %}
       </div>
     </div>
     <div class="plans" data-pass-plans="{{ g.id }}" data-second="{{ g.second }}">
@@ -59,6 +60,5 @@ eleventyComputed:
     <ul class="extras-list" data-pass-extras>
       {% for e in passes.extras %}<li><span>{{ e[lang] }}</span><b>{{ e.price }} {{ p.unit }}</b></li>{% endfor %}
     </ul>
-    <p class="extras-cta"><a class="btn btn-ghost" href="tel:{{ passes.phoneTel }}">{{ p.contact }} · {{ passes.phone }}</a></p>
   </div>
 </section>

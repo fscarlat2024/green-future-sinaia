@@ -112,7 +112,8 @@
     if (head && !head.querySelector(".spa-jump")) {
       const jump = el("button", { type: "button", class: "btn btn-primary spa-jump" }, T.title);
       jump.addEventListener("click", () => box.scrollIntoView({ behavior: "smooth", block: "start" }));
-      head.append(jump);
+      const actions = head.querySelector(".spa-actions");
+      if (actions) actions.prepend(jump); else head.append(jump);
     }
     draw(d);
   }

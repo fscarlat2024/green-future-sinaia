@@ -537,6 +537,14 @@ footer { margin-top: 0; }
 .spa-book[hidden] { display: none; }
 .spa-book { scroll-margin-top: 140px; }
 .spa-jump { margin-top: .9rem; }
+/* "Programeaza-te online" + "Suna la Attitude Wellness", unul langa altul sus in sectiunea spa */
+.spa-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.1rem; }
+.spa-actions .btn { margin: 0; min-height: 3.1rem; }
+.spa-call { gap: .6rem; border-color: var(--line); white-space: nowrap; }
+.spa-call svg { color: var(--accent); flex: none; }
+.spa-call b { font-weight: 600; color: var(--accent); letter-spacing: .04em; }
+.spa-call:hover b { color: var(--accent-strong); }
+@media (max-width: 560px) { .spa-actions .btn { width: 100%; } }
 .spa-book-head h3, .spa-done h3 { font-size: 1.7rem; font-weight: 500; margin: 0 0 .3rem; }
 .spa-book-head p, .spa-done p { margin: 0; color: var(--ink-soft); }
 .spa-note { margin-top: .5rem !important; color: var(--accent-strong) !important; }
