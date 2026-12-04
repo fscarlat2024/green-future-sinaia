@@ -784,7 +784,7 @@
     }
     // check-in online: regulamentul apartamentului + linkul pentru oaspetii de pe Booking / Airbnb
     const rulesSay = h("p", { role: "status" });
-    const rulesText = h("textarea", { name: "text", rows: 8, maxlength: 8000, placeholder: "Ex.: Fumatul interzis în apartament. Liniște după ora 22. Animalele de companie doar cu acordul gazdei." });
+    const rulesText = h("textarea", { name: "text", rows: 8, maxlength: 8000, placeholder: "Lăsat gol, oaspeții bifează regulamentul standard de mai jos. Scrie aici doar dacă vrei un regulament al tău." });
     rulesText.value = p.houseRules || "";
     const checkin = h("section", { class: "adm-card" }, h("h2", null, "Check-in online"),
       h("p", null, "Oaspetele trimite poza buletinului și bifează regulamentul. Rezervările de pe site primesc linkul automat. Pentru oaspeții de pe Booking sau Airbnb, trimite-le acest link pe WhatsApp:"),
@@ -795,7 +795,8 @@
         await api(`properties/${slug}/rules`, "PUT", { text: rulesText.value });
         rulesSay.textContent = "Regulamentul apartamentului a fost salvat.";
       }) } },
-        h("label", { class: "bk-field" }, h("span", null, "Regulamentul apartamentului (opțional; dacă îl scrii, oaspetele trebuie să-l bifeze)"), rulesText),
+        h("label", { class: "bk-field" }, h("span", null, "Regulamentul apartamentului (dacă îl scrii, îl înlocuiește pe cel standard)"), rulesText),
+        h("details", { class: "rules-default" }, h("summary", null, p.houseRules ? "Vezi regulamentul standard" : "Regulamentul standard, pe care îl bifează acum oaspeții"), h("pre", null, p.houseRulesDefault || "")),
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează regulamentul"), rulesSay));
 
     const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };

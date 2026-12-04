@@ -3,6 +3,7 @@
 // Disponibilitatea e verificata in aceeasi instructiune SQL cu rezervarea, ca doi oaspeti
 // sa nu poata prinde aceeasi perioada.
 import { OWNER_HELP } from "./help.js";
+import { DEFAULT_HOUSE_RULES } from "./house-rules.js";
 import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
@@ -333,7 +334,7 @@ async function login(req, env) {
 const adminProperty = (p, env) => ({
   ...publicProperty(p), active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
   bookingUrl: p.booking_url, bookingScore: p.booking_score, bookingCount: p.booking_count,
-  houseRules: p.house_rules || "", checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
+  houseRules: p.house_rules || "", houseRulesDefault: DEFAULT_HOUSE_RULES.ro, checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
   icalImportUrl: p.ical_import_url, icalExportUrl: `${env.SITE_URL}/ical/${p.ical_token}.ics`,
   icalSyncedAt: p.ical_synced_at, icalError: p.ical_error, icalPaused: !!p.ical_paused,
   dynamic: !!p.dynamic, status: p.status, roomType: p.room_type, tagline: p.tagline, description: p.description, story: p.story, amenities: JSON.parse(p.amenities || "[]"),
@@ -1429,7 +1430,9 @@ async function checkinRoutes(req, env, ctx, url) {
   await rateLimit(env, `checkin:${clientIp(req)}`, 40, 3600000);
   const { p, booking } = await checkinContext(env, url);
   const condoRules = await siteText(env, "condo_rules");
-  const houseRules = p.house_rules || "";
+  // fara regulament propriu, oaspetele bifeaza regulamentul standard, in limba lui
+  const ruleLang = url.searchParams.get("lang") === "en" ? "en" : "ro";
+  const houseRules = p.house_rules || DEFAULT_HOUSE_RULES[ruleLang];
   if (req.method === "GET") {
     const done = booking ? await env.DB.prepare("SELECT created_at FROM checkins WHERE booking_code = ? ORDER BY id DESC LIMIT 1").bind(booking.code).first() : null;
     return json({

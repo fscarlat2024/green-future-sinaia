@@ -33,6 +33,7 @@
   const q = new URLSearchParams(location.search);
   const params = new URLSearchParams();
   for (const k of ["b", "t", "p", "k"]) if (q.get(k)) params.set(k, q.get(k));
+  params.set("lang", en ? "en" : "ro");
   const api = `/api/checkin?${params}`;
   const el = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
