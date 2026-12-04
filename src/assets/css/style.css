@@ -751,8 +751,9 @@ html.gf-app .acc-page { padding-top: 1.5rem; }
 .apt-soon { display: grid; place-items: center; background: radial-gradient(120% 90% at 20% 10%, #2a3a2a 0%, #0f1610 70%); color: #E2C88F; font-family: "Cormorant Garamond", serif; font-size: 1.2rem; }
 .apts .apt:not([data-slug]) { opacity: .75; grid-template-columns: 240px minmax(0, 1fr); }
 @media (max-width: 720px) {
-  .apts .apt { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "ph body" "ph side"; }
-  .apts .apt .ph { grid-area: ph; min-height: 100%; }
+  .apts .apt { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "ph body" "ph side"; align-items: start; }
+  /* pe telefon toate pozele au aceeasi marime, oricat de lung e textul din dreapta */
+  .apts .apt .ph { grid-area: ph; min-height: 0; height: 150px; align-self: start; margin: .75rem 0 .75rem .75rem; border-radius: 10px; }
   .apts .apt .body { grid-area: body; padding: .8rem .9rem .3rem; gap: .25rem; }
   .apts .apt h3 { font-size: 1.2rem; }
   .apts .apt .meta { font-size: .78rem; }
