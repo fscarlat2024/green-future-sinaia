@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Cum funcționează rezervările - Green Future Sinaia</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2a20; font-size: 9.7pt; line-height: 1.42; margin: 0; }
+  .cover { background: #0C110D; color: #F1EDE3; border-radius: 14px; padding: 16px 22px 18px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .cover::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; border: 1px solid rgba(200,164,93,.35); }
+  .cover .brand { display: flex; align-items: center; gap: 10px; color: #C8A45D; font-weight: 700; letter-spacing: .16em; font-size: 8.6pt; text-transform: uppercase; }
+  .cover h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 23pt; margin: 8px 0 3px; }
+  .cover p { margin: 0; color: #C4C2B5; }
+  .cover .ed { margin-top: 8px; font-size: 8.4pt; color: #9c9a8e; letter-spacing: .04em; }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; margin: 0 0 12px; padding: 9px 14px; background: #f6f2e8; border: 1px solid #e6dfcd; border-radius: 10px; font-size: 9pt; }
+  .toc b { color: #8a6a2a; margin-right: 6px; }
+  h2 { font-family: Georgia, serif; font-weight: 500; font-size: 14.5pt; color: #0C110D; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #C8A45D; display: flex; align-items: baseline; gap: 9px; page-break-after: avoid; }
+  h2 .no { font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; font-weight: 700; color: #fff; background: #C8A45D; border-radius: 999px; padding: 1px 8px; position: relative; top: -2px; }
+  section { page-break-inside: avoid; }
+  .step { display: grid; grid-template-columns: 28px 1fr; gap: 9px; margin: 0 0 7px; page-break-inside: avoid; }
+  .n { width: 24px; height: 24px; border-radius: 50%; background: #0C110D; color: #C8A45D; font-weight: 700; display: grid; place-items: center; font-size: 9.4pt; }
+  .step h3 { margin: 1px 0 2px; font-size: 10.2pt; }
+  .step p, .step ul { margin: 0 0 3px; }
+  ul { padding-left: 17px; margin: 0 0 5px; }
+  li { margin: 1px 0; }
+  p { margin: 0 0 5px; }
+  .path { background: #f3efe4; border: 1px solid #e3dccb; border-radius: 6px; padding: 0 6px; font-weight: 600; white-space: nowrap; }
+  .tip { background: #eef6f0; border-left: 4px solid #2E6B47; border-radius: 0 8px 8px 0; padding: 7px 11px; margin: 8px 0; page-break-inside: avoid; }
+  .tip b { color: #2E6B47; }
+  .warn { background: #fbf3e2; border-left: 4px solid #C8A45D; border-radius: 0 8px 8px 0; padding: 7px 11px; margin: 8px 0; page-break-inside: avoid; }
+  .warn b { color: #8a6a2a; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1px solid #e3dccb; border-radius: 10px; padding: 9px 12px; page-break-inside: avoid; }
+  .box h3 { margin: 0 0 4px; font-size: 10.2pt; }
+  .price { display: flex; align-items: center; gap: 16px; background: #0C110D; color: #F1EDE3; border-radius: 12px; padding: 11px 16px; margin: 6px 0 8px; page-break-inside: avoid; }
+  .price .big { font-family: Georgia, serif; font-size: 22pt; color: #C8A45D; line-height: 1; white-space: nowrap; }
+  .price .big small { font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; color: #C4C2B5; }
+  .price p { margin: 0; color: #dcd8cc; }
+  .rules { columns: 2; column-gap: 18px; font-size: 9pt; margin: 4px 0 6px; padding-left: 17px; }
+  .rules li { break-inside: avoid; margin: 0 0 3px; }
+  .model { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; background: #faf8f2; border: 1px dashed #d8cfb8; border-radius: 8px; padding: 7px 10px; white-space: pre-wrap; margin: 4px 0 6px; line-height: 1.35; }
+  .lang { page-break-before: always; }
+  .foot { margin-top: 10px; font-size: 8.6pt; color: #6b6f66; border-top: 1px solid #e3dccb; padding-top: 8px; }
+  .pb { page-break-before: always; }
+
+  .flow { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9pt; }
+  .flow th { background: #0C110D; color: #C8A45D; text-align: left; padding: 6px 8px; font-size: 8.6pt; letter-spacing: .03em; }
+  .flow th:first-child { border-radius: 8px 0 0 0; } .flow th:last-child { border-radius: 0 8px 0 0; }
+  .flow td { border-bottom: 1px solid #e6dfcd; padding: 6px 8px; vertical-align: top; }
+  .flow tr { page-break-inside: avoid; }
+  .flow td:first-child { width: 24%; font-weight: 600; }
+  .flow .who { display: block; font-size: 7.8pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a6a2a; margin-bottom: 2px; }
+  .mail { display: inline-block; background: #f3efe4; border: 1px solid #e3dccb; border-radius: 6px; padding: 0 5px; font-size: 8.4pt; font-style: italic; }
+  .do { color: #2E6B47; font-weight: 600; }
+  .check { columns: 2; column-gap: 18px; padding-left: 17px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7 8 6 13 8 17c1.2 2.4 3 3.5 4 4 1-.5 2.8-1.6 4-4 2-4 1-9-4-15Z" fill="#C8A45D"/></svg>Green Future Sinaia</div>
+  <h1>Cum funcționează rezervările</h1>
+  <p>De la rezervare până la recenzie: ce primește oaspetele, ce primiți dumneavoastră și ce aveți de făcut la fiecare pas.</p>
+  <div class="ed">Decembrie 2026 · <i>English version at the end</i></div>
+</div>
+
+<section>
+<h2><span class="no">1</span>Pe scurt</h2>
+<div class="step"><div class="n">1</div><div><p><b>Oaspetele rezervă</b> pe site sau în aplicație. Primiți email și notificare pe telefon.</p></div></div>
+<div class="step"><div class="n">2</div><div><p><b>Confirmați rezervarea</b> în panou, la <span class="path">Rezervări</span>, în cel mult 24 de ore.</p></div></div>
+<div class="step"><div class="n">3</div><div><p><b>Oaspetele primește confirmarea cu datele dumneavoastră de plată</b> și vă plătește direct, prin transfer bancar sau Revolut.</p></div></div>
+<div class="step"><div class="n">4</div><div><p><b>Când primiți banii</b>, apăsați <b>Am primit plata</b>. Oaspetele primește confirmarea că totul e în regulă.</p></div></div>
+<div class="step"><div class="n">5</div><div><p><b>Cu 2 zile înainte de sosire</b>, oaspetele face check-in-ul online: poza buletinului și regulamentul. Primiți email, iar el primește Wi-Fi-ul și instrucțiunile de acces.</p></div></div>
+<div class="step"><div class="n">6</div><div><p><b>După plecare</b>, oaspetele e rugat să lase o recenzie. Primiți email când o lasă.</p></div></div>
+<div class="tip"><b>Rezervarea directă e fără comision.</b> Toate emailurile către oaspete pleacă automat de pe rezervari@greenfuturesinaia.com. Dacă oaspetele răspunde la un astfel de email, răspunsul vă vine direct dumneavoastră.</div>
+</section>
+
+<section style="page-break-inside:auto">
+<h2><span class="no">2</span>Pas cu pas: ce se trimite și când</h2>
+<table class="flow">
+<tr><th>Momentul</th><th>Oaspetele primește</th><th>Dumneavoastră primiți / faceți</th></tr>
+<tr><td>Oaspetele trimite rezervarea</td>
+<td>Email <span class="mail">Am primit cererea ta de rezervare</span>: perioada e reținută pentru el, iar răspunsul vine în cel mult 24 de ore. Dacă ați completat datele de plată, află că instrucțiunile de plată vin după confirmare.</td>
+<td>Email <span class="mail">Rezervare nouă</span> cu datele oaspetelui și notificare pe telefon.<br><span class="do">De făcut: Confirmă sau Refuză în panou, în 24 de ore.</span></td></tr>
+<tr><td>Confirmați rezervarea</td>
+<td>Email <span class="mail">Rezervarea ta este confirmată</span> și notificare în aplicație, cu: detaliile sejurului, <b>datele de plată</b> (titular, IBAN, bancă, Revolut cu cod QR), butonul de anulare și linkul de check-in online.</td>
+<td>Rezervarea apare <b>Confirmată</b> și <b>Neplătită</b>. Zilele se închid automat și în calendarul pe care îl dați Booking și Airbnb.</td></tr>
+<tr><td>Refuzați rezervarea</td>
+<td>Email <span class="mail">Rezervarea nu a putut fi confirmată</span>. Nu i s-a reținut nicio sumă.</td>
+<td>Perioada se eliberează pe site.</td></tr>
+<tr><td>Nu răspundeți în 24 de ore</td>
+<td>Email <span class="mail">Cererea de rezervare a expirat</span>.</td>
+<td>Cererea expiră singură și perioada se eliberează. Vă recomandăm să nu lăsați cererile să expire.</td></tr>
+<tr><td>Oaspetele plătește</td>
+<td>Plătește direct în contul dumneavoastră, cu codul rezervării la detalii.</td>
+<td><span class="do">De făcut: când vedeți banii în cont, apăsați Am primit plata la rezervare.</span></td></tr>
+<tr><td>Apăsați „Am primit plata”</td>
+<td>Email <span class="mail">Plata a fost primită</span>: totul este în regulă, îl așteptați.</td>
+<td>Rezervarea apare <b>Plătită</b>.</td></tr>
+<tr><td>Cu 2 zile înainte de sosire</td>
+<td>Email și notificare <span class="mail">Check-in online</span> cu linkul, doar dacă nu a făcut deja check-in-ul.</td>
+<td>Nimic de făcut.</td></tr>
+<tr><td>Oaspetele face check-in online</td>
+<td>Vede pe ecran și primește pe email <b>Informațiile pentru sejur</b> (Wi-Fi, acces, parcare), dacă le-ați completat.</td>
+<td>Email <span class="mail">Check-in nou</span> și notificare. Poza buletinului și acordul pentru regulament sunt în panou, la <span class="path">Check-in</span>. Poza se șterge automat la 30 de zile după plecare.</td></tr>
+<tr><td>Oaspetele anulează</td>
+<td>Email <span class="mail">Rezervarea a fost anulată</span>. Poate anula singur doar în perioada de anulare gratuită setată de dumneavoastră.</td>
+<td>Email <span class="mail">Rezervare anulată de oaspete</span>. Perioada se eliberează.</td></tr>
+<tr><td>Anulați dumneavoastră</td>
+<td>Email <span class="mail">Rezervarea a fost anulată</span>.</td>
+<td>Banii primiți deja îi returnați direct oaspetelui.</td></tr>
+<tr><td>A doua zi după plecare</td>
+<td>Email și notificare <span class="mail">Cum a fost sejurul?</span> cu rugămintea de a lăsa o recenzie.</td>
+<td>Email <span class="mail">Recenzie nouă</span> când oaspetele o lasă.</td></tr>
+</table>
+<div class="warn"><b>Rezervare instantă:</b> dacă ați bifat-o în setările apartamentului, rezervarea se confirmă singură. Oaspetele primește direct emailul de confirmare cu datele de plată, iar dumneavoastră primiți emailul <span class="mail">Rezervare nouă</span>.</div>
+</section>
+
+<section>
+<h2><span class="no">3</span>Mesaje, întrebări și calendar</h2>
+<ul>
+  <li><b>Mesaje de la oaspeți cu cont:</b> notificare pe telefon la fiecare mesaj și email la primul mesaj necitit. Răspundeți din panou, la <span class="path">Mesaje</span>; oaspetele primește răspunsul ca notificare sau pe email.</li>
+  <li><b>Oaspeți fără cont:</b> vă scriu pe WhatsApp, la numărul din <span class="path">Profilul meu</span>.</li>
+  <li><b>Întrebări de pe pagina apartamentului:</b> vin pe email, cu adresa oaspetelui, ca să-i puteți răspunde direct.</li>
+  <li><b>Suprapunere în calendar:</b> dacă Booking sau Airbnb arată ocupată o perioadă care se suprapune cu o rezervare de pe site, primiți email <span class="mail">Suprapunere în calendar</span> și o rezolvați manual.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="no">4</span>Rezervările de pe Booking și Airbnb</h2>
+<p>Pentru oaspeții veniți de pe Booking sau Airbnb nu trimitem noi emailuri, pentru că nu le avem adresa. Ca să facă și ei check-in online:</p>
+<div class="step"><div class="n">1</div><div><p>La <span class="path">Apartamente → Check-in online</span> apăsați <b>Copiază linkul</b>.</p></div></div>
+<div class="step"><div class="n">2</div><div><p>Trimiteți-l oaspetelui pe WhatsApp sau prin mesajele Booking. Oaspetele completează datele, trimite poza buletinului, bifează regulamentul și își lasă emailul, ca să primească informațiile pentru sejur.</p></div></div>
+<p>Plata, în cazul lor, rămâne cea stabilită pe Booking sau Airbnb.</p>
+</section>
+
+<section>
+<h2><span class="no">5</span>Ce trebuie să aveți completat</h2>
+<ul class="check">
+  <li><b>Telefon WhatsApp și nume</b>, în <span class="path">Profilul meu</span>.</li>
+  <li><b>Datele de plată</b> (IBAN și/sau Revolut), în <span class="path">Profilul meu → Plata de la oaspeți</span>.</li>
+  <li><b>Regulamentul</b>, la <span class="path">Apartamente → Check-in online</span>; dacă nu îl schimbați, se folosește cel standard.</li>
+  <li><b>Informațiile pentru oaspeți</b> (Wi-Fi, acces, parcare), la <span class="path">Apartamente</span>.</li>
+  <li><b>Calendarul iCal de pe Booking/Airbnb</b>, ca să nu apară rezervări duble.</li>
+  <li><b>Notificările pornite</b> în aplicația Green Future, cu contul de proprietar.</li>
+</ul>
+<p class="foot">Întrebări? Scrieți-ne la <b>rezervari@greenfuturesinaia.com</b>.</p>
+</section>
+
+<div class="lang">
+<div class="cover">
+  <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7 8 6 13 8 17c1.2 2.4 3 3.5 4 4 1-.5 2.8-1.6 4-4 2-4 1-9-4-15Z" fill="#C8A45D"/></svg>Green Future Sinaia</div>
+  <h1>How bookings work</h1>
+  <p>From booking to review: what the guest receives, what you receive and what you need to do at each step.</p>
+  <div class="ed">December 2026</div>
+</div>
+<section style="page-break-inside:auto">
+<h2><span class="no">1</span>Step by step</h2>
+<table class="flow">
+<tr><th>When</th><th>The guest receives</th><th>You receive / do</th></tr>
+<tr><td>The guest books</td><td>Email <span class="mail">We received your booking request</span>; the dates are held and an answer comes within 24 hours.</td><td>Email <span class="mail">New booking</span> and a phone notification.<br><span class="do">To do: Confirm or Decline in the panel within 24 hours.</span></td></tr>
+<tr><td>You confirm</td><td>Email <span class="mail">Your booking is confirmed</span> with the stay details, <b>your payment details</b> (holder, IBAN, bank, Revolut with QR code), a cancel button and the online check-in link.</td><td>The booking shows <b>Confirmed</b> and <b>Unpaid</b>. The dates close in the calendar Booking and Airbnb read.</td></tr>
+<tr><td>You decline / no answer in 24 h</td><td>Email <span class="mail">Your booking could not be confirmed</span> or <span class="mail">Your booking request expired</span>.</td><td>The dates are released.</td></tr>
+<tr><td>The guest pays</td><td>Pays directly into your account, with the booking code in the details.</td><td><span class="do">To do: when the money arrives, tap Payment received on the booking.</span></td></tr>
+<tr><td>You tap “Payment received”</td><td>Email <span class="mail">Payment received</span>: everything is in order.</td><td>The booking shows <b>Paid</b>.</td></tr>
+<tr><td>2 days before arrival</td><td>Email and notification with the online check-in link, if not done yet.</td><td>Nothing to do.</td></tr>
+<tr><td>Online check-in</td><td>Sees and gets by email your <b>stay information</b> (Wi-Fi, access, parking).</td><td>Email <span class="mail">New check-in</span> and a notification; the ID photo and rules consent are in the panel and the photo is deleted 30 days after check-out.</td></tr>
+<tr><td>Cancellation</td><td>Email <span class="mail">Your booking was cancelled</span>. Guests can cancel on their own only within your free-cancellation period.</td><td>Email if the guest cancels. If you cancel, refund any payment directly.</td></tr>
+<tr><td>Day after check-out</td><td>Email and notification asking for a review.</td><td>Email <span class="mail">New review</span> when it arrives.</td></tr>
+</table>
+<p>With <b>instant booking</b> on, bookings confirm themselves and the guest gets the confirmation with your payment details right away. All guest emails go from rezervari@greenfuturesinaia.com; replies come straight to you.</p>
+</section>
+<section>
+<h2><span class="no">2</span>Booking.com and Airbnb guests</h2>
+<p>We do not email them, since we do not have their address. Copy the link under <span class="path">Apartments → Online check-in</span> and send it to them on WhatsApp or through Booking messages; they leave their email in the form to get the stay information. Payment stays as agreed on Booking or Airbnb.</p>
+</section>
+<section>
+<h2><span class="no">3</span>What to have filled in</h2>
+<p>WhatsApp phone and name and <b>payment details</b> (My profile → Payments from guests), house rules and guest information (Apartments), the iCal calendar from Booking/Airbnb, and notifications on in the Green Future app. Questions: <b>rezervari@greenfuturesinaia.com</b>.</p>
+</section>
+</div>
+
+</body>
+</html>
