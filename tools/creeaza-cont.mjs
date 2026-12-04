@@ -18,7 +18,9 @@ if (!email || !["admin", "owner", "bistro"].includes(role)) {
 }
 
 const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const password = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => abc[b % abc.length]).join("");
+let password;
+do password = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => abc[b % abc.length]).join("");
+while (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password));
 const salt = crypto.getRandomValues(new Uint8Array(16));
 const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
 const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);

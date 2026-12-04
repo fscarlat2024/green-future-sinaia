@@ -6,7 +6,7 @@ pagination:
 permalink: "{{ '/checkin/index.html' if lang == 'ro' else '/en/checkin/index.html' }}"
 layout: base.njk
 noindex: true
-scripts: ["/assets/js/checkin.js"]
+scripts: ["/assets/js/qrcode.js", "/assets/js/checkin.js"]
 eleventyComputed:
   title: "{{ 'Check-in online' if lang == 'ro' else 'Online check-in' }} - {{ site.name }}"
   urlRo: "/checkin/"

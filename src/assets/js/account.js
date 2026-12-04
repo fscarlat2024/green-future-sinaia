@@ -7,7 +7,7 @@
     ro: {
       loginTitle: "Intră în cont", loginSub: "Reduceri la sejururi și la bistro, cu Green Future Club.", email: "Email", password: "Parolă", login: "Intră",
       noAccount: "Creează cont", forgot: "Am uitat parola",
-      registerTitle: "Cont nou", registerSub: "Primești reduceri după primele sejururi.", name: "Nume și prenume", phone: "Telefon", newPassword: "Parolă (minimum 8 caractere)",
+      registerTitle: "Cont nou", registerSub: "Primești reduceri după primele sejururi.", name: "Nume și prenume", phone: "Telefon", newPassword: "Parolă (minimum 8 caractere, literă mare, literă mică și cifră)",
       accept: "Sunt de acord ca datele mele să fie folosite pentru cont și rezervări.", register: "Creează contul", haveAccount: "Am deja cont",
       forgotTitle: "Parolă uitată", forgotSub: "Îți trimitem pe email un link pentru o parolă nouă.", sendLink: "Trimite linkul", back: "Înapoi",
       sent: "Dacă există un cont cu această adresă, emailul ajunge în câteva minute. Verifică și folderul Spam.",
@@ -28,13 +28,13 @@
       status: { pending: "De confirmat", confirmed: "Confirmată", declined: "Refuzată", cancelled: "Anulată", expired: "Expirată" },
       logout: "Ieșire din cont", deleteOpen: "Șterge contul", deleteTitle: "Ștergi contul?",
       deleteText: "Contul și nivelul tău dispar definitiv. Rezervările rămân la proprietar, fără legătură cu contul.", deleteConfirm: "Șterge definitiv", cancel: "Renunță",
-      errors: { code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", bad_login: "Email sau parolă greșită.", too_many_requests: "Prea multe încercări. Revino puțin mai târziu.", email_taken: "Există deja un cont cu acest email.", invalid_email: "Adresa de email nu pare corectă.", invalid_name: "Scrie numele complet.", invalid_phone: "Numărul de telefon nu pare corect.", weak_password: "Parola trebuie să aibă cel puțin 8 caractere.", accept_required: "Bifează acordul pentru a continua.", reset_expired: "Linkul a expirat. Cere altul." },
+      errors: { code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", bad_login: "Email sau parolă greșită.", too_many_requests: "Prea multe încercări. Revino puțin mai târziu.", email_taken: "Există deja un cont cu acest email.", invalid_email: "Adresa de email nu pare corectă.", invalid_name: "Scrie numele complet.", invalid_phone: "Numărul de telefon nu pare corect.", weak_password: "Parola trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", accept_required: "Bifează acordul pentru a continua.", reset_expired: "Linkul a expirat. Cere altul." },
       generic: "Nu am putut finaliza. Încearcă din nou.",
     },
     en: {
       loginTitle: "Sign in", loginSub: "Discounts on stays and at the bistro, with Green Future Club.", email: "Email", password: "Password", login: "Sign in",
       noAccount: "Create account", forgot: "Forgot password",
-      registerTitle: "New account", registerSub: "Earn discounts after your first stays.", name: "Full name", phone: "Phone", newPassword: "Password (at least 8 characters)",
+      registerTitle: "New account", registerSub: "Earn discounts after your first stays.", name: "Full name", phone: "Phone", newPassword: "Password (8+ characters, upper and lower case, a digit)",
       accept: "I agree that my details are used for my account and bookings.", register: "Create account", haveAccount: "I already have an account",
       forgotTitle: "Forgot password", forgotSub: "We will email you a link to choose a new password.", sendLink: "Send link", back: "Back",
       sent: "If an account exists for this address, the email arrives within minutes. Check your Spam folder too.",
@@ -55,7 +55,7 @@
       status: { pending: "Pending", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled", expired: "Expired" },
       logout: "Sign out", deleteOpen: "Delete account", deleteTitle: "Delete your account?",
       deleteText: "Your account and level are permanently removed. Bookings stay with the owner, no longer linked to the account.", deleteConfirm: "Delete permanently", cancel: "Cancel",
-      errors: { code_invalid: "This code is not correct.", code_expired: "This code has expired. Please ask for another one.", bad_login: "Wrong email or password.", too_many_requests: "Too many attempts. Please come back a little later.", email_taken: "An account with this email already exists.", invalid_email: "This email address does not look right.", invalid_name: "Please enter your full name.", invalid_phone: "This phone number does not look right.", weak_password: "The password needs at least 8 characters.", accept_required: "Please tick the consent box to continue.", reset_expired: "This link has expired. Please ask for a new one." },
+      errors: { code_invalid: "This code is not correct.", code_expired: "This code has expired. Please ask for another one.", bad_login: "Wrong email or password.", too_many_requests: "Too many attempts. Please come back a little later.", email_taken: "An account with this email already exists.", invalid_email: "This email address does not look right.", invalid_name: "Please enter your full name.", invalid_phone: "This phone number does not look right.", weak_password: "The password needs at least 8 characters, with at least one uppercase letter, one lowercase letter and one digit.", accept_required: "Please tick the consent box to continue.", reset_expired: "This link has expired. Please ask for a new one." },
       generic: "We could not complete this. Please try again.",
     },
   }[lang];

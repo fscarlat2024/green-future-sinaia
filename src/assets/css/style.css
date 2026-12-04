@@ -1424,3 +1424,7 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .ci-info h2 { margin: 0 0 .6rem; font-size: 1.4rem; }
 .ci-info-text { white-space: pre-wrap; line-height: 1.6; }
 .ci-info-note { margin: .8rem 0 0; color: var(--ink-soft); font-size: .9rem; }
+.ci-qr { display: flex; gap: 1.2rem; align-items: center; padding: 1rem; margin: 0 0 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.ci-qr-img { width: 150px; height: 150px; flex: none; border-radius: 6px; image-rendering: pixelated; }
+.ci-qr h2 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.ci-qr p { margin: 0; color: var(--ink-soft); font-size: .92rem; }

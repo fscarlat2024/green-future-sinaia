@@ -9,7 +9,7 @@
   const ERR = {
     invalid_phone: "Numărul de telefon nu pare corect.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză JPEG.",
     owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
-    bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
+    bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
     invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
     invalid_phone: "Numărul de telefon nu pare corect.", invalid_dates: "Verifică datele: sfârșitul trebuie să fie după început, iar oferta valabilă cel puțin azi.", invalid_value: "Verifică valorile introduse.",
@@ -1078,7 +1078,7 @@ Contact gazdă: `;
         f.reset();
         say.textContent = "Parola a fost schimbată. Pe celelalte telefoane și calculatoare trebuie să intri din nou cu parola nouă.";
       }) } },
-        h("p", null, "Parola nouă trebuie să aibă cel puțin 8 caractere."),
+        h("p", null, "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră."),
         field("Parola actuală", "current", "current-password"),
         field("Parola nouă", "password", "new-password"),
         field("Repetă parola nouă", "again", "new-password"),

@@ -1859,7 +1859,7 @@ const cleanEmail = (v) => {
 };
 const cleanPassword = (v) => {
   const pw = String(v || "");
-  if (pw.length < 8 || pw.length > 200) fail(400, "weak_password");
+  if (pw.length < 8 || pw.length > 200 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw)) fail(400, "weak_password");
   return pw;
 };
 

@@ -16,6 +16,7 @@
     send: "Send check-in", sending: "Sending...", done: "Thank you! Your check-in has reached the owner. See you soon!",
     already: "You already sent the check-in for this booking. You can send it again if something changed.",
     noPhoto: "Add the photo of the ID.", badPhoto: "The photo could not be read. Try a JPG or PNG photo.",
+    qrTitle: "On a computer? Continue on your phone", qrText: "Scan the code with your phone camera. The check-in opens on your phone, where you can take the photo of the ID directly.",
     errors: { invalid_name: "Write your full name.", invalid_dates: "Check the dates: check-out must be after check-in.", rules_required: "Tick that you accept the rules.", photo_too_large: "The photo is too large.", invalid_photo: "The file is not a valid photo.", photo_required: "Add the photo of the ID.", too_many_requests: "Too many attempts. Try again later.", invalid_email: "Check the email address." },
   } : {
     missing: "Linkul de check-in nu este valid. Cere-i gazdei linkul corect.",
@@ -30,6 +31,7 @@
     send: "Trimite check-in-ul", sending: "Se trimite...", done: "Mulțumim! Check-in-ul a ajuns la proprietar. Te așteptăm!",
     already: "Ai trimis deja check-in-ul pentru această rezervare. Îl poți trimite din nou dacă s-a schimbat ceva.",
     noPhoto: "Adaugă poza buletinului.", badPhoto: "Poza nu a putut fi citită. Încearcă o poză JPG sau PNG.",
+    qrTitle: "Ești pe calculator? Continuă pe telefon", qrText: "Scanează codul cu camera telefonului. Check-in-ul se deschide pe telefon, de unde faci direct poza buletinului.",
     errors: { invalid_name: "Scrie numele complet.", invalid_dates: "Verifică datele: plecarea trebuie să fie după sosire.", rules_required: "Bifează că accepți regulamentul.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză validă.", photo_required: "Adaugă poza buletinului.", too_many_requests: "Prea multe încercări. Încearcă mai târziu.", invalid_email: "Verifică adresa de email." },
   };
   const q = new URLSearchParams(location.search);
@@ -63,6 +65,23 @@
     el("h2", null, title), el("div", { class: "ci-rules-text", tabindex: "0" }, text),
     el("label", { class: "bk-check" }, el("input", { type: "checkbox", name, required: true }), el("span", null, agree)));
 
+  // pe calculator: cod QR cu acelasi link, ca oaspetele sa continue pe telefon (poza buletinului)
+  function qrBox() {
+    const wide = matchMedia("(min-width: 760px) and (pointer: fine)").matches;
+    if (!wide || window.Capacitor || typeof qrcode !== "function") return null;
+    try {
+      const qr = qrcode(0, "M");
+      qr.addData(location.href);
+      qr.make();
+      const n = qr.getModuleCount(), cell = 5, quiet = 4, size = (n + quiet * 2) * cell;
+      const c = el("canvas", { width: size, height: size, class: "ci-qr-img", role: "img", "aria-label": T.qrTitle });
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#000";
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+      return el("aside", { class: "ci-qr" }, c, el("div", null, el("h2", null, T.qrTitle), el("p", null, T.qrText)));
+    } catch { return null; }
+  }
+
   function render(d) {
     document.getElementById("ci-apt").textContent = d.propertyName;
     const pre = d.prefill;
@@ -90,6 +109,7 @@
         el("label", { class: "bk-field" }, el("span", null, T.out), el("input", { type: "date", name: "checkout", required: true })));
     const form = el("form", { class: "ci-form", novalidate: true },
       d.doneAt ? el("p", { class: "ci-done" }, T.already) : null,
+      qrBox(),
       el("p", null, T.intro),
       el("label", { class: "bk-field" }, el("span", null, T.name), el("input", { name: "name", required: true, maxlength: "100", autocomplete: "name", value: pre?.name || "" })),
       el("label", { class: "bk-field" }, el("span", null, T.phone), el("input", { name: "phone", type: "tel", maxlength: "30", autocomplete: "tel", value: pre?.phone || "" })),
