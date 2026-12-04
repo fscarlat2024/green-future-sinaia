@@ -293,6 +293,8 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .bk-total { border-top: 1px solid var(--line); padding-top: .5rem; margin-top: .2rem; font-weight: 600; }
 .bk-total b { font-size: 1.15rem; }
 .bk-go { width: 100%; }
+/* butoanele din dreapta calendarului: aceeasi inaltime si text centrat */
+.bk-side a.bk-go { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 4.2rem; line-height: 1.35; }
 .bk-go:disabled { opacity: .5; cursor: default; transform: none; }
 .bk-notes { margin: 0; padding-left: 1.1rem; font-size: .82rem; color: var(--ink-soft); display: grid; gap: .2rem; }
 .bk-form { display: grid; gap: .7rem; }

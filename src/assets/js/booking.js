@@ -467,7 +467,7 @@
       h("p", { class: "bk-hint" }, T.viewOnly),
       h("a", { class: "btn btn-primary btn-lg bk-go", href: `${lang === "en" ? "/en/messages/" : "/mesaje/"}?p=${encodeURIComponent(root.dataset.slug)}` }, T.mailOwner),
       h("span", { class: "bk-wa-slot" }),
-      d?.booking?.url ? h("a", { class: "btn btn-ghost bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking.replace("Booking", d.booking.source || "Booking")) : null,
+      d?.booking?.url ? h("a", { class: "btn btn-ghost btn-lg bk-go", href: d.booking.url, target: "_blank", rel: "noopener" }, T.onBooking.replace("Booking", d.booking.source || "Booking")) : null,
     ].filter(Boolean));
     const slot = sideEl.querySelector(".bk-wa-slot");
     window.gfWhatsApp?.(root.dataset.slug, d?.name, (a) => slot.replaceWith(a), "btn btn-ghost bk-go bk-wa");
