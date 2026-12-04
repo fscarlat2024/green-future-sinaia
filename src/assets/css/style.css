@@ -1353,3 +1353,11 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .pg-host-pic { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); font-weight: 700; }
 .pg-host-t { display: grid; line-height: 1.2; }
 .pg-host-t small { color: var(--ink-soft); font-size: .75rem; }
+
+/* panou: inapoi la aplicatie si iesire din cont, vizibile pe telefon */
+.pn-back { display: flex; align-items: center; gap: .45rem; }
+.pn-back > span:last-child { display: grid; line-height: 1.15; }
+.pn-arrow { font-size: 1.9rem; line-height: 1; color: var(--accent); margin-top: -.15rem; }
+.pn-exit { color: var(--ink); border-color: var(--accent); }
+@media (min-width: 960px) { .pn-back { visibility: visible; } .pn-back b { font-size: 1.05rem; } }
+.prof-nav { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }

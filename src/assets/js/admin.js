@@ -126,8 +126,8 @@
     const extra = TAB_LIST().filter((t) => !t.main);
     fill(h("div", { class: "adm-head" }, h("h1", null, "Mai mult")),
       h("div", { class: "pn-hub" }, extra.map((t) => h("button", { type: "button", on: { click: () => openTab(t.tab) } }, h("b", null, t.label), h("span", null, t.hint))),
-        h("a", { href: "/" }, h("b", null, "Site-ul"), h("span", null, "Înapoi la Green Future")),
-        h("button", { type: "button", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, h("b", null, "Ieșire"), h("span", null, "Din panou"))));
+        h("a", { href: "/" }, h("b", null, "Înapoi la aplicație"), h("span", null, "Apartamente, bistro, spa")),
+        h("button", { type: "button", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, h("b", null, "Ieși din cont"), h("span", null, "Te deconectezi de pe acest telefon"))));
   }
 
   // ---------- recenzii ----------
@@ -964,7 +964,10 @@
         h("label", { class: "bk-field" }, h("span", null, "Numele afișat oaspeților"), h("input", { name: "name", maxlength: 60, value: d.name, placeholder: "Ex.: Andrei" })),
         h("label", { class: "bk-field" }, h("span", null, "Telefon (WhatsApp)"), h("input", { name: "phone", type: "tel", maxlength: 30, value: d.phone, placeholder: "Ex.: 0740 123 456" })),
         h("p", { class: "adm-sub" }, "Cu telefonul completat, pe pagina apartamentelor tale apare butonul „Scrie pe WhatsApp”. Emailul contului: " + d.email + "."),
-        h("button", { class: "btn btn-primary", type: "submit" }, "Salvează"), say));
+        h("button", { class: "btn btn-primary", type: "submit" }, "Salvează"), say),
+      h("div", { class: "adm-card prof-nav" },
+        h("a", { class: "btn btn-outline", href: "/" }, "‹ Înapoi la aplicație"),
+        h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, "Ieși din cont")));
   }
   // poza mica, patrata, pentru profil
   async function shrinkTo(file, size) {

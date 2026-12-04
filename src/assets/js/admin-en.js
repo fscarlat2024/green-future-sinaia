@@ -21,7 +21,7 @@
   document.documentElement.lang = "en";
 
   const D = {
-    "Panou": "Panel", "Ieșire": "Log out", "Meniu panou": "Panel menu", "Panou - Green Future Sinaia": "Panel - Green Future Sinaia",
+    "Panou": "Panel", "Ieșire": "Log out", "Ieși din cont": "Log out", "Înapoi la aplicație": "Back to the app", "‹ Înapoi la aplicație": "‹ Back to the app", "Apartamente, bistro, spa": "Apartments, bistro, spa", "Te deconectezi de pe acest telefon": "Sign out on this phone", "Profilul meu": "My profile", "Nume, telefon, poză": "Name, phone, photo", "Numele afișat oaspeților": "Name shown to guests", "Telefon (WhatsApp)": "Phone (WhatsApp)", "Alege o poză": "Choose a photo", "Șterge poza": "Delete photo", "Salvează": "Save", "Meniu panou": "Panel menu", "Panou - Green Future Sinaia": "Panel - Green Future Sinaia",
     "Email sau parolă greșită.": "Wrong email or password.", "Parola actuală nu e corectă.": "The current password is not correct.",
     "Parola nouă trebuie să aibă cel puțin 8 caractere.": "The new password must have at least 8 characters.",
     "Parola nouă trebuie să fie diferită de cea actuală.": "The new password must be different from the current one.",
