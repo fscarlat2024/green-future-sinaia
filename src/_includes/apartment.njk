@@ -5,7 +5,7 @@ layout: base.njk
 <main id="top" class="ap-top">
   {% set gp = [hero] %}{% for g in gallery %}{% set gp = (gp.push(g.src), gp) %}{% endfor %}
   {% set qs = [] %}{% for r in reviews %}{% set qs = (qs.push({ text: r["text_" ~ lang], author: r.author }), qs) %}{% endfor %}
-  {% set gdata = { photos: gp, name: name, score: reviewScore, count: reviewCount, url: bookingUrl, reviewsHref: "#recenzii", quotes: qs, ownerHref: ("/mesaje/" if lang == "ro" else "/en/messages/") ~ "?p=" ~ page.fileSlug } %}
+  {% set gdata = { photos: gp, name: name, score: reviewScore, count: reviewCount, url: bookingUrl, reviewsHref: "#recenzii", quotes: qs, slug: page.fileSlug, ownerHref: ("/mesaje/" if lang == "ro" else "/en/messages/") ~ "?p=" ~ page.fileSlug } %}
   <div class="wrap ap-title">
     <span class="loc-tag">{{ site.name }} · Sinaia</span>
     <h1>{{ name }}</h1>

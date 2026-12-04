@@ -154,10 +154,24 @@
     // harta e acum jos, in subsolul paginii
     // "Scrie proprietarului" sta in coloana din dreapta, chiar deasupra capatului randului de miniaturi
     if (owner) side.append(owner);
+    if (o.slug) window.gfWhatsApp?.(o.slug, o.name, (a) => side.append(a), "btn btn-outline pg-owner pg-wa");
     box.replaceChildren(grid, side, bottom || "");
     box.hidden = false;
   }
   window.gfPhotoGrid = build;
+  window.gfWhatsApp = (slug, name, put, cls) => {
+    fetch(`/api/properties/${encodeURIComponent(slug)}/contact`).then((r) => (r.ok ? r.json() : null)).then((c) => {
+      if (!c || !c.whatsapp) return;
+      const apt = name || c.name;
+      const text = lang === "en"
+        ? `Hello, I found ${apt} on greenfuturesinaia.com. Is it available on these dates: `
+        : `Bună ziua, am găsit ${apt} pe greenfuturesinaia.com. Este liber în perioada: `;
+      const a = el("a", cls, lang === "en" ? "Message on WhatsApp" : "Scrie pe WhatsApp");
+      a.href = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`;
+      a.target = "_blank"; a.rel = "noopener";
+      put(a);
+    }).catch(() => {});
+  };
 
   // pagina statica: datele sunt in atributele elementului
   document.querySelectorAll("[data-photo-grid][data-photos]").forEach((box) => {

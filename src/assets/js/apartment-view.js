@@ -25,7 +25,7 @@
       $("ap-story").hidden = false;
     }
     const bk = (p.bookingReviews || []).map((r) => ({ text: r.text, author: r.author }));
-    const grid = { source: p.booking?.source, photos: p.photos, name: p.name, score: p.booking?.score, count: p.booking?.count, url: p.booking?.url, quotes: bk, reviewsHref: p.booking?.score ? "#recenzii" : "", ownerHref: `${lang === "en" ? "/en/messages/" : "/mesaje/"}?p=${encodeURIComponent(slug)}` };
+    const grid = { slug, source: p.booking?.source, photos: p.photos, name: p.name, score: p.booking?.score, count: p.booking?.count, url: p.booking?.url, quotes: bk, reviewsHref: p.booking?.score ? "#recenzii" : "", ownerHref: `${lang === "en" ? "/en/messages/" : "/mesaje/"}?p=${encodeURIComponent(slug)}` };
     window.gfPhotoGrid?.($("ap-grid"), grid);
     // sectiunea "Ce spun oaspetii" de jos, cu nota si recenziile de pe Booking ale acestei proprietati
     if (p.booking?.score) {

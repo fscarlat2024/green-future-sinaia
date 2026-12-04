@@ -2139,6 +2139,14 @@ ${q.message.slice(0, 600)}`));
       });
     }
     // pagina fixa (Studio Dandelion) isi ia facilitatile de aici, ca proprietarul sa le poata schimba din panou
+    if (third === "contact") {
+      const p = await getProperty(env, second);
+      if (!p || p.status !== "published") fail(404, "not_found");
+      let d = String(p.owner_phone || "").replace(/\D/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      else if (d.startsWith("0")) d = "40" + d.slice(1);
+      return json({ whatsapp: d.length >= 10 && d.length <= 15 ? d : null, name: p.name });
+    }
     if (third === "amenities") {
       const p = await getProperty(env, second);
       if (!p) fail(404, "not_found");
