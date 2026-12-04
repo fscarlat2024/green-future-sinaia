@@ -784,8 +784,9 @@
     }
     // check-in online: regulamentul apartamentului + linkul pentru oaspetii de pe Booking / Airbnb
     const rulesSay = h("p", { role: "status" });
-    const rulesText = h("textarea", { name: "text", rows: 8, maxlength: 8000, placeholder: "Lăsat gol, oaspeții bifează regulamentul standard de mai jos. Scrie aici doar dacă vrei un regulament al tău." });
-    rulesText.value = p.houseRules || "";
+    const rulesText = h("textarea", { name: "text", rows: 16, maxlength: 8000, placeholder: "Lăsat gol, oaspeții bifează regulamentul standard." });
+    // fara regulament propriu, in casuta apare cel standard, gata de modificat
+    rulesText.value = p.houseRules || p.houseRulesDefault || "";
     const checkin = h("section", { class: "adm-card" }, h("h2", null, "Check-in online"),
       h("p", null, "Oaspetele trimite poza buletinului și bifează regulamentul. Rezervările de pe site primesc linkul automat. Pentru oaspeții de pe Booking sau Airbnb, trimite-le acest link pe WhatsApp:"),
       p.checkinUrl ? h("input", { class: "adm-copy", readonly: true, value: p.checkinUrl, "aria-label": "Link check-in", on: { focus: (e) => e.target.select() } }) : null,
@@ -795,8 +796,8 @@
         await api(`properties/${slug}/rules`, "PUT", { text: rulesText.value });
         rulesSay.textContent = "Regulamentul apartamentului a fost salvat.";
       }) } },
-        h("label", { class: "bk-field" }, h("span", null, "Regulamentul apartamentului (dacă îl scrii, îl înlocuiește pe cel standard)"), rulesText),
-        h("details", { class: "rules-default" }, h("summary", null, p.houseRules ? "Vezi regulamentul standard" : "Regulamentul standard, pe care îl bifează acum oaspeții"), h("pre", null, p.houseRulesDefault || "")),
+        h("label", { class: "bk-field" }, h("span", null, "Regulamentul apartamentului (oaspetele îl bifează la check-in; îl poți modifica)"), rulesText),
+        h("p", { class: "adm-sub" }, p.houseRules ? "Ai un regulament propriu. Dacă golești căsuța și salvezi, revine regulamentul standard." : "Acesta e regulamentul standard. Oaspeții din străinătate îl văd în engleză. Dacă îl modifici, oaspeții vor vedea textul tău."),
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează regulamentul"), rulesSay));
 
     const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };

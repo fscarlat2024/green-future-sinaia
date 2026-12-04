@@ -757,7 +757,10 @@ async function adminRoutes(req, env, ctx, parts) {
     // regulamentul apartamentului, scris de proprietar; oaspetele il bifeaza la check-in
     if (third === "rules" && req.method === "PUT") {
       const text = String((await readJson(req)).text || "").trim().slice(0, 8000);
-      await env.DB.prepare("UPDATE properties SET house_rules = ? WHERE slug = ?").bind(text || null, p.slug).run();
+      // salvat neschimbat = ramane regulamentul standard (care are si varianta in engleza)
+      const same = (x) => x.replace(/\s+/g, " ").trim();
+      const own = text && same(text) !== same(DEFAULT_HOUSE_RULES.ro) ? text : null;
+      await env.DB.prepare("UPDATE properties SET house_rules = ? WHERE slug = ?").bind(own, p.slug).run();
       return json({ ok: true });
     }
     if (!third && req.method === "GET") {
