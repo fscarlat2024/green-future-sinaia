@@ -1458,3 +1458,9 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
 :root[data-theme="light"] .brand-lockup { background: #0D2A1D; border-radius: 10px; padding: 5px 10px; height: 38px; }
 @media (max-width: 619px) { .brand-lockup { height: 30px; } :root[data-theme="light"] .brand-lockup { height: 26px; padding: 4px 8px; } }
 @media (max-width: 380px) { .brand-lockup { height: 26px; } }
+
+/* sigla din antet: exact sigla trimisa (desenul deasupra, numele dedesubt) */
+.nav-in:has(.brand-full) { padding: .45rem 0; }
+.brand-full { height: 84px; width: auto; display: block; }
+:root[data-theme="light"] .brand-full { background: #0D2A1D; border-radius: 10px; padding: 4px 8px; height: 76px; }
+@media (max-width: 619px) { .brand-full { height: 62px; } :root[data-theme="light"] .brand-full { height: 56px; padding: 3px 6px; } }
