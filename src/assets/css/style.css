@@ -1452,3 +1452,9 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
 .foot-brand { flex-direction: column; align-items: flex-start; gap: .5rem; }
 .foot-logo { width: 190px; height: auto; display: block; }
 :root[data-theme="light"] .foot-logo { background: #0D2A1D; border-radius: 12px; padding: 10px 14px; }
+
+/* sigla din antet: desenul si numele, exact ca in sigla originala */
+.brand-lockup { height: 46px; width: auto; display: block; }
+:root[data-theme="light"] .brand-lockup { background: #0D2A1D; border-radius: 10px; padding: 5px 10px; height: 38px; }
+@media (max-width: 619px) { .brand-lockup { height: 30px; } :root[data-theme="light"] .brand-lockup { height: 26px; padding: 4px 8px; } }
+@media (max-width: 380px) { .brand-lockup { height: 26px; } }
