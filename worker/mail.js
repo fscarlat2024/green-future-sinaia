@@ -119,7 +119,7 @@ export async function mailGuest(env, p, b, kind, token) {
   let pay = "";
   if (kind === "confirmed" && !isTest && b.payment_status !== "paid") {
     const d = await ownerPayment(env, p.slug);
-    if (d) pay = paymentHtml(d, b, lang, site);
+    if (d) pay = paymentHtml(d, b, lang, (env.SITE_URL || "https://greenfuturesinaia.com").replace(/\/$/, ""));
   } else if (kind === "received" && !isTest && b.payment_status !== "paid" && await ownerPayment(env, p.slug)) {
     pay = `<p style="margin-top:16px">${lang === "en" ? "After the host confirms the booking, you will receive by email how to pay: bank transfer or Revolut. Once the host receives the payment, you will get a final confirmation email." : "După ce proprietarul confirmă rezervarea, primești pe email cum faci plata: transfer bancar sau Revolut. Când proprietarul primește plata, primești un ultim email de confirmare."}</p>`;
   }
