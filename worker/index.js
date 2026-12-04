@@ -383,6 +383,8 @@ async function adminRoutes(req, env, ctx, parts) {
     await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(a.tokenHash).run();
     return json({ ok: true });
   }
+  // plata aplicatiei de catre proprietar (abonament lunar cu cardul, prin Stripe)
+  if (first === "billing") return ownerBillingRoutes(req, env, a, second);
   // profilul proprietarului: numele afisat oaspetilor, telefonul (WhatsApp) si poza
   if (first === "profile") {
     if (!second && req.method === "GET") {
@@ -2475,6 +2477,7 @@ async function handleStripeWebhook(req, env, ctx) {
 
   const session = event.data && event.data.object;
   if (!session) return json({ received: true });
+  if (await ownerBillingWebhook(env, event, session)) return json({ received: true });
   const code = session.client_reference_id || (session.metadata && session.metadata.booking_code);
   if (!code) return json({ received: true, note: "no_booking_code" });
 
@@ -2512,6 +2515,85 @@ async function handleStripeWebhook(req, env, ctx) {
   }
 
   return json({ received: true });
+}
+
+// ---------- plata aplicatiei de catre proprietari (abonament lunar Stripe) ----------
+const OWNER_APP_PRICE_EUR = 10; // pe luna
+async function stripeApi(env, path, params) {
+  if (!env.STRIPE_SECRET_KEY) fail(500, "stripe_not_configured");
+  const resp = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${String(env.STRIPE_SECRET_KEY).trim()}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: params.toString(),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    console.error("stripe_api_error", path, resp.status, JSON.stringify(data.error || data));
+    fail(502, "stripe_error", { message: (data.error && data.error.message) || "unknown" });
+  }
+  return data;
+}
+async function ownerBillingRoutes(req, env, a, action) {
+  const row = await env.DB.prepare("SELECT email, billing_enabled, billing_status, billing_customer, billing_since FROM admins WHERE id = ?").bind(a.id).first();
+  const state = { enabled: !!row.billing_enabled, status: row.billing_status || null, since: row.billing_since || null, price: OWNER_APP_PRICE_EUR, currency: "EUR" };
+  if (!action && req.method === "GET") return json(state);
+  if (req.method !== "POST") fail(404, "not_found");
+  if (!row.billing_enabled) fail(403, "billing_not_enabled");
+  const site = (env.SITE_URL || "https://greenfuturesinaia.com").replace(/\/$/, "");
+  if (action === "checkout") {
+    if (row.billing_status === "active") fail(409, "already_active");
+    const b = new URLSearchParams();
+    b.append("mode", "subscription");
+    b.append("line_items[0][price_data][currency]", "eur");
+    b.append("line_items[0][price_data][unit_amount]", String(OWNER_APP_PRICE_EUR * 100));
+    b.append("line_items[0][price_data][recurring][interval]", "month");
+    b.append("line_items[0][price_data][product_data][name]", "Green Future Sinaia - aplicația pentru proprietari");
+    b.append("line_items[0][quantity]", "1");
+    if (row.billing_customer) b.append("customer", row.billing_customer); else b.append("customer_email", row.email);
+    b.append("client_reference_id", `owner-${a.id}`);
+    b.append("metadata[kind]", "owner_app");
+    b.append("metadata[admin_id]", String(a.id));
+    b.append("subscription_data[metadata][kind]", "owner_app");
+    b.append("subscription_data[metadata][admin_id]", String(a.id));
+    b.append("locale", "ro");
+    b.append("success_url", `${site}/admin/?plata=ok`);
+    b.append("cancel_url", `${site}/admin/?plata=anulat`);
+    const s = await stripeApi(env, "checkout/sessions", b);
+    return json({ url: s.url });
+  }
+  if (action === "portal") {
+    if (!row.billing_customer) fail(409, "no_customer");
+    const b = new URLSearchParams();
+    b.append("customer", row.billing_customer);
+    b.append("return_url", `${site}/admin/`);
+    b.append("locale", "ro");
+    const s = await stripeApi(env, "billing_portal/sessions", b);
+    return json({ url: s.url });
+  }
+  fail(404, "not_found");
+}
+// intoarce true daca evenimentul era despre abonamentul unui proprietar
+async function ownerBillingWebhook(env, event, obj) {
+  const md = obj.metadata || {};
+  const now = Date.now();
+  if (event.type === "checkout.session.completed" && md.kind === "owner_app") {
+    const id = Number(md.admin_id);
+    if (id) await env.DB.prepare(
+      "UPDATE admins SET billing_status = 'active', billing_customer = ?, billing_sub = ?, billing_since = COALESCE(billing_since, ?) WHERE id = ?"
+    ).bind(obj.customer || null, obj.subscription || null, now, id).run();
+    return true;
+  }
+  if (event.type.startsWith("customer.subscription.")) {
+    if (md.kind !== "owner_app" && !(await env.DB.prepare("SELECT 1 FROM admins WHERE billing_sub = ?").bind(obj.id).first())) return false;
+    const status = event.type === "customer.subscription.deleted" ? "canceled" : obj.status === "active" || obj.status === "trialing" ? "active" : obj.status;
+    await env.DB.prepare("UPDATE admins SET billing_status = ? WHERE billing_sub = ? OR (billing_sub IS NULL AND id = ?)").bind(status, obj.id, Number(md.admin_id) || 0).run();
+    return true;
+  }
+  if (event.type === "invoice.payment_failed" && obj.subscription) {
+    await env.DB.prepare("UPDATE admins SET billing_status = 'past_due' WHERE billing_sub = ?").bind(obj.subscription).run();
+    return !!(await env.DB.prepare("SELECT 1 FROM admins WHERE billing_sub = ?").bind(obj.subscription).first());
+  }
+  return false;
 }
 
 async function icalExport(env, token) {

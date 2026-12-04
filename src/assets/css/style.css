@@ -1,4 +1,4 @@
-﻿/* ============ Green Future Sinaia - stiluri ============ */
+/* ============ Green Future Sinaia - stiluri ============ */
 :root {
   color-scheme: dark;
   --ground: #0C110D; --surface: #141B15; --surface-2: #101711;
@@ -1404,3 +1404,13 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .hero:not(.tall) p.lead { margin-inline: auto; }
 .hero:not(.tall) .hero-cta { justify-content: center; }
 .hero:not(.tall) .search { justify-self: stretch; text-align: left; }
+
+/* panou proprietar: plata aplicatiei (abonament Stripe) */
+.bill-card { display: grid; gap: .7rem; }
+.bill-card h2 { margin: 0; font-size: 1.35rem; }
+.bill-card p { margin: 0; }
+.bill-btn { justify-self: start; min-width: 220px; }
+.bill-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.bill-ok { color: var(--accent); font-weight: 600; }
+.bill-say:empty { display: none; }
+@media (max-width: 560px) { .bill-btn { justify-self: stretch; } }

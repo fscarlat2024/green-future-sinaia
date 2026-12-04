@@ -973,9 +973,43 @@
         h("label", { class: "bk-field" }, h("span", null, "Telefon (WhatsApp)"), h("input", { name: "phone", type: "tel", maxlength: 30, value: d.phone, placeholder: "Ex.: 0740 123 456" })),
         h("p", { class: "adm-sub" }, "Cu telefonul completat, pe pagina apartamentelor tale apare butonul „Scrie pe WhatsApp”. Emailul contului: " + d.email + "."),
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează"), say),
+      await billingCard(),
       h("div", { class: "adm-card prof-nav" },
         h("a", { class: "btn btn-outline", href: "/" }, "‹ Înapoi la aplicație"),
         h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, "Ieși din cont")));
+  }
+  // plata aplicatiei: abonament lunar cu cardul, prin Stripe. Activ doar la conturile pornite din server.
+  async function billingCard() {
+    const b = await api("billing").catch(() => null);
+    if (!b) return null;
+    const back = new URLSearchParams(location.search).get("plata");
+    const say = h("p", { role: "status", class: "bill-say" }, back === "ok" ? "Mulțumim! Plata a fost trimisă. Abonamentul apare activ în câteva secunde." : back === "anulat" ? "Plata a fost anulată. Nu ți s-a luat nimic de pe card." : "");
+    if (back) history.replaceState(null, "", location.pathname + location.hash);
+    const go = (path, btn) => guarded(async () => {
+      btn.disabled = true; btn.textContent = "Se deschide plata...";
+      const r = await api(`billing/${path}`, "POST");
+      location.href = r.url;
+    });
+    const price = `${b.price} € / lună`;
+    let body;
+    if (!b.enabled) {
+      body = [h("p", null, `Abonamentul lunar pentru aplicația Green Future: ${price}, plătit cu cardul.`),
+        h("button", { type: "button", class: "btn btn-primary bill-btn", disabled: true }, "Plată aplicație"),
+        h("p", { class: "adm-sub" }, "În curând. Plata cu cardul se activează pentru contul tău în perioada următoare.")];
+    } else if (b.status === "active") {
+      const portal = h("button", { type: "button", class: "btn btn-outline bill-btn" }, "Gestionează abonamentul");
+      portal.addEventListener("click", go("portal", portal));
+      body = [h("p", { class: "bill-ok" }, `Abonament activ · ${price}`),
+        b.since ? h("p", { class: "adm-sub" }, `Plătești din ${new Date(b.since).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" })}. Cardul se debitează automat în fiecare lună.`) : null,
+        portal];
+    } else {
+      const pay = h("button", { type: "button", class: "btn btn-primary bill-btn" }, "Plată aplicație");
+      pay.addEventListener("click", go("checkout", pay));
+      body = [h("p", null, `Abonamentul lunar pentru aplicația Green Future: ${price}. Plătești cu cardul prin Stripe, iar plata se reînnoiește automat în fiecare lună. Poți opri oricând.`),
+        b.status === "past_due" ? h("p", { class: "bk-err" }, "Ultima plată nu a trecut. Încearcă din nou cu alt card.") : null,
+        pay];
+    }
+    return h("section", { class: "adm-card bill-card" }, h("h2", null, "Plată aplicație"), ...body, say);
   }
   // poza mica, patrata, pentru profil
   async function shrinkTo(file, size) {
@@ -1092,7 +1126,7 @@
     isBistro = me.role === "bistro";
     buildNav();
     nav.hidden = false;
-    openTab(isBistro ? "orders" : location.hash === "#mesaje" ? "chats" : location.hash === "#checkin" ? "checkin" : location.hash === "#recenzii" ? "reviews" : "home");
+    openTab(isBistro ? "orders" : location.hash === "#mesaje" ? "chats" : location.hash === "#checkin" ? "checkin" : location.hash === "#recenzii" ? "reviews" : /[?&]plata=/.test(location.search) ? "profile" : "home");
   });
   window.addEventListener("hashchange", () => { if (token && location.hash === "#mesaje") openTab("chats"); if (token && location.hash === "#checkin") openTab("checkin"); });
   if (token) start(); else renderLogin();
