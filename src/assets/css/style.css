@@ -1,4 +1,4 @@
-/* ============ Green Future Sinaia - stiluri ============ */
+﻿/* ============ Green Future Sinaia - stiluri ============ */
 :root {
   color-scheme: dark;
   --ground: #0C110D; --surface: #141B15; --surface-2: #101711;
@@ -444,16 +444,25 @@ footer { margin-top: 0; }
 
 /* navigatie pe ecrane mici */
 .nav-links > a:not(.back-pill):not(.nav-book) { display: none; }
-.m-nav { display: flex; gap: 1.5rem; justify-content: center; overflow-x: auto; padding: .55rem 1rem; border-top: 1px solid var(--line); scrollbar-width: none; }
-.m-nav a { flex: none; font-size: .78rem; letter-spacing: .06em; color: var(--ink-soft); text-decoration: none; }
+/* telefon: butonul cu trei linii deschide meniul in jos, sub bara de sus */
+.m-burger { width: 42px; height: 38px; display: inline-grid; place-content: center; gap: 5px; padding: 0; background: transparent; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.m-burger span { display: block; width: 18px; height: 1.6px; border-radius: 2px; background: var(--ink); transition: transform .3s ease, opacity .2s ease; }
+.m-burger:hover { border-color: var(--accent); }
+html.menu-open .m-burger { border-color: var(--accent); }
+html.menu-open .m-burger span:nth-child(1) { transform: translateY(6.6px) rotate(45deg); }
+html.menu-open .m-burger span:nth-child(2) { opacity: 0; }
+html.menu-open .m-burger span:nth-child(3) { transform: translateY(-6.6px) rotate(-45deg); }
+.m-nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; padding: .4rem 1.25rem 1.1rem; background: var(--ground); border-bottom: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  clip-path: inset(0 0 100% 0); opacity: 0; visibility: hidden; transition: clip-path .35s cubic-bezier(.2, .7, .2, 1), opacity .25s ease, visibility 0s linear .35s; }
+html.menu-open .m-nav { clip-path: inset(0 0 -60px 0); opacity: 1; visibility: visible; transition: clip-path .35s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s; }
+.m-nav a { display: flex; align-items: center; justify-content: space-between; padding: .95rem .2rem; border-bottom: 1px solid var(--line); font-size: 1.02rem; color: var(--ink); text-decoration: none; transform: translateY(-6px); transition: transform .35s ease, color .2s; }
+.m-nav a::after { content: "›"; color: var(--accent); font-size: 1.3rem; line-height: 1; }
+.m-nav a:last-child { border-bottom: 0; }
 .m-nav a:hover { color: var(--accent-strong); }
-@media (max-width: 640px) {
-  .m-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding: .55rem .75rem .65rem; overflow: visible; }
-  .m-nav a { padding: .45rem .2rem; border: 1px solid var(--line); border-radius: 999px; text-align: center; font-size: .76rem; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
+html.menu-open .m-nav a { transform: none; }
 @media (min-width: 960px) {
   .nav-links > a:not(.back-pill):not(.nav-book) { display: inline; }
-  .m-nav { display: none; }
+  .m-nav, .m-burger { display: none; }
 }
 
 /* prima pagina: experiente */
@@ -685,7 +694,7 @@ section.menu-section { padding: 0 0 8rem; }
 .daisy { width: 12px; height: 12px; display: block; }
 :root[data-theme="light"] .daisies { color: #FFFFFF; filter: drop-shadow(0 0 .5px #6B5220); }
 /* aplicatia iOS */
-html.gf-app footer, html.gf-app .m-nav, html.gf-app .nav-book { display: none; }
+html.gf-app footer, html.gf-app .m-nav, html.gf-app .m-burger, html.gf-app .nav-book { display: none; }
 html.gf-app body { padding-bottom: 66px; }
 .gf-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 58px; background: var(--surface); border-top: 1px solid var(--line); }
 .gf-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: .68rem; color: var(--ink-soft); text-decoration: none; }
@@ -1288,10 +1297,8 @@ html.gf-app .cart-bar:not([hidden]) { border-radius: 12px; }
 /* in aplicatie subsolul e ascuns, dar harta de pe paginile de apartament ramane */
 html.gf-app footer:has(.foot-map) { display: block; border-top: 0; padding-top: 0; }
 html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
-/* telefon: meniul cu butoane se strange la derulare in jos */
+/* telefon: bara de sus fixa */
 @media (max-width: 959px) {
-  .m-nav { max-height: 140px; transition: max-height .25s ease, padding .25s ease, opacity .2s ease, border-color .25s; }
-  html.nav-hide .m-nav { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; overflow: hidden; border-top-color: transparent; pointer-events: none; }
   /* bara de sus fixa, cu loc rezervat constant: cand se strange meniul, pagina nu mai sare (tremura pe iPhone) */
   header.nav { position: fixed; top: 0; left: 0; right: 0; transform: translateZ(0); }
   body { padding-top: var(--nav-h, 0px); }

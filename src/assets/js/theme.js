@@ -9,34 +9,21 @@
   });
 })();
 
-// telefon: randurile de butoane din meniul de sus se ascund cand derulezi in jos si revin cand urci
+// telefon: meniul cu trei linii se deschide in jos; bara de sus e fixa, cu loc rezervat sub ea
 (function () {
-  let last = window.scrollY, ticking = false, lockUntil = 0;
   const root = document.documentElement;
   const head = document.querySelector("header.nav");
-  // locul rezervat sub bara fixa = inaltimea ei cu meniul deschis (se masoara doar cand meniul e deschis)
-  // pastram cea mai mare inaltime vazuta (meniul deschis), ca animatia de strangere/deschidere sa nu miste pagina
-  let navH = 0, navW = 0;
-  const measure = () => {
-    if (!head || root.classList.contains("nav-hide")) return;
-    if (innerWidth !== navW) { navW = innerWidth; navH = 0; } // alta latime (rotire telefon): masuram din nou
-    if (head.offsetHeight > navH) { navH = head.offsetHeight; root.style.setProperty("--nav-h", `${navH}px`); }
-  };
+  const btn = document.getElementById("m-burger");
+  const menu = document.getElementById("m-menu");
+  const measure = () => { if (head) root.style.setProperty("--nav-h", `${head.offsetHeight}px`); };
   measure();
   window.addEventListener("load", measure);
   window.addEventListener("resize", measure);
-  if (window.ResizeObserver && head) new ResizeObserver(measure).observe(head);
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY;
-    if (performance.now() < lockUntil) { last = y; return; } // nu comuta din nou in timpul animatiei
-    let hide;
-    if (y < 80) hide = false;
-    else if (y > last + 12) hide = true;
-    else if (y < last - 12) hide = false;
-    else return;
-    if (hide !== root.classList.contains("nav-hide")) { root.classList.toggle("nav-hide", hide); lockUntil = performance.now() + 350; }
-    last = y;
-  };
-  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  if (!btn || !menu) return;
+  const set = (open) => { root.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); set(!root.classList.contains("menu-open")); });
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", (e) => { if (root.classList.contains("menu-open") && !head.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  window.addEventListener("resize", () => { if (innerWidth >= 960) set(false); });
 })();

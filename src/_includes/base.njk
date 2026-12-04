@@ -72,9 +72,10 @@
         </span>
         {% endif %}
         <button class="theme-toggle" id="tt" aria-label="Theme" type="button">◐</button>
+        <button class="m-burger" id="m-burger" type="button" aria-expanded="false" aria-controls="m-menu" aria-label="{{ 'Meniu' if lang == 'ro' else 'Menu' }}"><span></span><span></span><span></span></button>
       </nav>
     </div>
-    <nav class="m-nav" aria-label="Meniu">
+    <nav class="m-nav" id="m-menu" aria-label="{{ 'Meniu' if lang == 'ro' else 'Menu' }}">
       <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a>
       <a href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}">Bistro</a>
       <a href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ "Piscină & Spa" if lang == "ro" else "Pool & Spa" }}</a><a href="{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}">Fitness</a>
