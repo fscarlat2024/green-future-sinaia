@@ -1292,6 +1292,9 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 @media (max-width: 959px) {
   .m-nav { max-height: 140px; transition: max-height .25s ease, padding .25s ease, opacity .2s ease, border-color .25s; }
   html.nav-hide .m-nav { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; overflow: hidden; border-top-color: transparent; pointer-events: none; }
+  /* bara de sus fixa, cu loc rezervat constant: cand se strange meniul, pagina nu mai sare (tremura pe iPhone) */
+  header.nav { position: fixed; top: 0; left: 0; right: 0; transform: translateZ(0); }
+  body { padding-top: var(--nav-h, 0px); }
 }
 /* ---------- Ghid Sinaia (articole) ---------- */
 .gh-narrow { max-width: 760px; }
