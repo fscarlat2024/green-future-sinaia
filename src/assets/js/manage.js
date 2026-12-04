@@ -46,7 +46,7 @@
     const list = document.createElement("dl");
     list.className = "mg-list";
     const rows = [[T.code, b.code], [T.apt, b.propertyName], [T.in, `${date(b.checkin)}, ${b.checkinTime}`], [T.out, `${date(b.checkout)}, ${b.checkoutTime}`],
-      [T.guests, b.adults + b.children + (b.childrenAges ? ` (${lang === "en" ? "children" : "copii"}: ${b.childrenAges.split(",").join(", ")})` : "")], [T.total, `${b.total} lei (${b.paid ? T.paid : T.pay})`]];
+      [T.guests, b.adults + b.children + (b.childrenAges ? ` (${lang === "en" ? "children" : "copii"}: ${b.childrenAges.split(",").map((a) => (a === "0" ? (lang === "en" ? "under 2" : "sub 2 ani") : a)).join(", ")})` : "")], [T.total, `${b.total} lei (${b.paid ? T.paid : T.pay})`]];
     if (b.ownerPhone) rows.push([T.host, b.ownerPhone]);
     for (const [k, v] of rows) {
       const dt = document.createElement("dt"); dt.textContent = k;

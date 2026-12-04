@@ -7,10 +7,10 @@
   const T = lang === "en"
     ? { free: "Available", busy: "Unavailable", total: (t, n) => [`${t} lei`, `for ${n} ${n === 1 ? "night" : "nights"}`], from: (p) => [`from ${p} lei`, "per night"],
         min: (n) => `Minimum ${n} nights`, cap: (n) => `Up to ${n} guests`, dates: "Check-out must be after check-in.", pick: "Please choose your check-in and check-out dates.", past: "Check-in cannot be in the past.", soon: "Soon", none: "No apartment is available for these dates. Try other dates.",
-        noneFor: (g) => `We have no availability for ${g} guests on these dates. Try other dates or fewer guests.`, comboTitle: (g, n) => `For ${g} guests we recommend ${n} apartments`, comboGuests: (g) => `${g} ${g === 1 ? "guest" : "guests"}`, recommended: "Recommended", comboTotal: "Total", comboNote: "Each apartment is booked separately, with its own owner.", path: (s) => (dynamicSlugs.has(s) ? `/en/apartment/?p=${s}&` : `/en/apartments/${s}/?`), reviewsEmpty: "New", book: "View apartment →", guestsN: (n) => `${n} guests`, available: "Available", ages: "Please choose the age of each child.", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => `${a} years` }
+        noneFor: (g) => `We have no availability for ${g} guests on these dates. Try other dates or fewer guests.`, comboTitle: (g, n) => `For ${g} guests we recommend ${n} apartments`, comboGuests: (g) => `${g} ${g === 1 ? "guest" : "guests"}`, recommended: "Recommended", comboTotal: "Total", comboNote: "Each apartment is booked separately, with its own owner.", path: (s) => (dynamicSlugs.has(s) ? `/en/apartment/?p=${s}&` : `/en/apartments/${s}/?`), reviewsEmpty: "New", book: "View apartment →", guestsN: (n) => `${n} guests`, available: "Available", ages: "Please choose the age of each child.", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => (a === 0 ? "under 2 (free)" : `${a} years`), over: "Over 14 counts as an adult." }
     : { free: "Disponibil", busy: "Indisponibil", total: (t, n) => [`${t} lei`, `pentru ${n} ${n === 1 ? "noapte" : "nopți"}`], from: (p) => [`de la ${p} lei`, "pe noapte"],
         min: (n) => `Minimum ${n} nopți`, cap: (n) => `Maximum ${n} persoane`, dates: "Plecarea trebuie să fie după sosire.", pick: "Alege data sosirii și data plecării.", past: "Sosirea nu poate fi în trecut.", soon: "În curând", none: "Niciun apartament nu e liber în aceste date. Încearcă alte date.",
-        noneFor: (g) => `Nu avem disponibilitate pentru ${g} persoane în aceste date. Încearcă alte date sau mai puține persoane.`, comboTitle: (g, n) => `Pentru ${g} persoane îți recomandăm ${n} apartamente`, comboGuests: (g) => `${g} ${g === 1 ? "persoană" : "persoane"}`, recommended: "Recomandat", comboTotal: "Total", comboNote: "Fiecare apartament se rezervă separat, la proprietarul lui.", path: (s) => (dynamicSlugs.has(s) ? `/apartament/?p=${s}&` : `/apartamente/${s}/?`), reviewsEmpty: "Nou", book: "Vezi apartamentul →", guestsN: (n) => `${n} persoane`, available: "Disponibil", ages: "Alege vârsta fiecărui copil.", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => `${a} ani` };
+        noneFor: (g) => `Nu avem disponibilitate pentru ${g} persoane în aceste date. Încearcă alte date sau mai puține persoane.`, comboTitle: (g, n) => `Pentru ${g} persoane îți recomandăm ${n} apartamente`, comboGuests: (g) => `${g} ${g === 1 ? "persoană" : "persoane"}`, recommended: "Recomandat", comboTotal: "Total", comboNote: "Fiecare apartament se rezervă separat, la proprietarul lui.", path: (s) => (dynamicSlugs.has(s) ? `/apartament/?p=${s}&` : `/apartamente/${s}/?`), reviewsEmpty: "Nou", book: "Vezi apartamentul →", guestsN: (n) => `${n} persoane`, available: "Disponibil", ages: "Alege vârsta fiecărui copil.", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => (a === 0 ? "sub 2 ani (gratuit)" : `${a} ani`), over: "Peste 14 ani se trece la adulți." };
   const msg = document.getElementById("search-msg");
   const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const todayStr = local(new Date());
@@ -107,11 +107,12 @@
       sp.textContent = T.childAge(i + 1);
       const sel = document.createElement("select");
       sel.append(new Option("—", ""));
-      for (let a = 2; a <= 14; a++) sel.append(new Option(T.ageOpt(a), String(a)));
+      for (const a of [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) sel.append(new Option(T.ageOpt(a), String(a)));
       sel.value = old[i] || "";
       lab.append(sp, sel);
       agesBox.append(lab);
     }
+    if (n) { const note = document.createElement("p"); note.className = "search-age-note"; note.textContent = T.over; agesBox.append(note); }
     agesBox.hidden = !n;
   };
   form.elements.children.addEventListener("change", syncAges);
@@ -124,10 +125,10 @@
     const adults = Number(form.elements.adults.value) || 1;
     const children = Number(form.elements.children.value) || 0;
     const ages = [...form.querySelectorAll(".search-age select")].map((s) => s.value);
-    const guests = String(adults + children);
+    const guests = String(adults + ages.filter((a) => a !== "0").length); // sub 2 ani nu ocupa loc
     msg.textContent = "";
     if (ages.some((a) => !a)) { clearResults(); msg.textContent = T.ages; return; }
-    const guestQs = (n) => (Number(n) === adults + children
+    const guestQs = (n) => (String(n) === guests
       ? { checkin, checkout, adults, children, ...(children ? { ages: ages.join(",") } : {}) }
       : { checkin, checkout, guests: n });
     const wrong = !checkin || !checkout ? T.pick : checkin < todayStr ? T.past : checkin >= checkout ? T.dates : "";

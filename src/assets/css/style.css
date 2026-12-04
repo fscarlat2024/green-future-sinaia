@@ -245,6 +245,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .search-msg { grid-column: 1 / -1; margin: 0; font-size: .9rem; }
 .search-ages { grid-column: 1 / -1; order: 10; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .7rem; }
 .search-ages[hidden] { display: none; }
+.search-age-note { grid-column: 1 / -1; margin: 0; font-size: .8rem; color: var(--ink-soft); }
 .search-msg:empty { display: none; }
 
 .bk-section .sec-head { margin-bottom: 1.6rem; }

@@ -58,7 +58,7 @@
   const lang = root.dataset.lang === "en" ? "en" : "ro";
   const T = {
     ro: {
-      checkin: "Sosire", checkout: "Plecare", pick: "Alege data", adults: "Adulți", children: "Copii", kidsSub: "2–14 ani", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => `${a} ani`, agesHint: "Alege vârsta fiecărui copil.",
+      checkin: "Sosire", checkout: "Plecare", pick: "Alege data", adults: "Adulți", children: "Copii", kidsSub: "până la 14 ani · peste 14 ani = adult", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => (a === 0 ? "sub 2 ani (gratuit)" : `${a} ani`), agesHint: "Alege vârsta fiecărui copil.",
       pickDates: "Alege data sosirii și a plecării în calendar.", pickOut: "Alege acum data plecării.",
       nights: (n) => (n === 1 ? "1 noapte" : `${n} nopți`), cleaning: "Curățenie", total: "Total", club: (l, p) => `Reducere ${l} (${p}%)`,
       joinHint: "Cu un cont Green Future Club, rezervarea îți aduce reduceri la sejururile viitoare.", join: "Creează cont",
@@ -83,14 +83,14 @@
       code: "Cod rezervare", manage: "Vezi sau anulează rezervarea", prev: "Luna anterioară", nextM: "Luna următoare",
       unavailable: "Perioada tocmai a fost ocupată. Te rugăm să alegi alte date.",
       min_nights: (e) => `Sejurul minim pentru această perioadă este de ${e.minNights} nopți.`,
-      too_many_guests: (e) => `Apartamentul primește cel mult ${e.capacity} persoane.`, invalid_ages: "Alege vârsta fiecărui copil (2–14 ani).",
+      too_many_guests: (e) => `Apartamentul primește cel mult ${e.capacity} persoane.`, invalid_ages: "Alege vârsta fiecărui copil.",
       invalid_name: "Scrie numele complet.", invalid_email: "Adresa de email nu pare corectă.",
       invalid_phone: "Numărul de telefon nu pare corect.", accept_required: "Bifează acordul pentru a continua.",
       too_many_requests: "Prea multe încercări. Te rugăm să revii puțin mai târziu.",
       generic: "Nu am putut finaliza. Te rugăm să încerci din nou sau să ne scrii.",
     },
     en: {
-      checkin: "Check-in", checkout: "Check-out", pick: "Select date", adults: "Adults", children: "Children", kidsSub: "ages 2–14", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => `${a} years`, agesHint: "Please choose the age of each child.",
+      checkin: "Check-in", checkout: "Check-out", pick: "Select date", adults: "Adults", children: "Children", kidsSub: "up to 14 · over 14 = adult", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => (a === 0 ? "under 2 (free)" : `${a} years`), agesHint: "Please choose the age of each child.",
       pickDates: "Select your check-in and check-out dates in the calendar.", pickOut: "Now select your check-out date.",
       nights: (n) => (n === 1 ? "1 night" : `${n} nights`), cleaning: "Cleaning", total: "Total", club: (l, p) => `${l} discount (${p}%)`,
       joinHint: "With a Green Future Club account, this booking earns you discounts on future stays.", join: "Create account",
@@ -115,7 +115,7 @@
       code: "Booking code", manage: "View or cancel your booking", prev: "Previous month", nextM: "Next month",
       unavailable: "These dates were just taken. Please select other dates.",
       min_nights: (e) => `The minimum stay for this period is ${e.minNights} nights.`,
-      too_many_guests: (e) => `The apartment hosts at most ${e.capacity} guests.`, invalid_ages: "Please choose the age of each child (2–14).",
+      too_many_guests: (e) => `The apartment hosts at most ${e.capacity} guests.`, invalid_ages: "Please choose the age of each child.",
       invalid_name: "Please enter your full name.", invalid_email: "This email address does not look right.",
       invalid_phone: "This phone number does not look right.", accept_required: "Please tick the consent box to continue.",
       too_many_requests: "Too many attempts. Please come back a little later.",
@@ -230,13 +230,15 @@
     );
   }
 
+  // ocupa loc: adultii si copiii de 2-14 ani; sub 2 ani e gratuit si nu ocupa loc
+  const counted = () => state.adults + state.ages.filter((a) => a !== "0" && a !== "").length;
   function stepper(label, key, min) {
-    const total = state.adults + state.children;
+    const full = key === "children" ? state.children >= 6 : counted() >= state.property.capacity;
     return h("div", { class: "bk-step" }, h("span", null, label, key === "children" ? h("small", { class: "bk-step-sub" }, T.kidsSub) : null),
       h("div", { class: "bk-step-ctl" },
         h("button", { type: "button", "aria-label": `${label} -`, disabled: state[key] <= min, on: { click: () => change(key, -1) } }, "−"),
         h("output", null, String(state[key])),
-        h("button", { type: "button", "aria-label": `${label} +`, disabled: total >= state.property.capacity, on: { click: () => change(key, 1) } }, "+")));
+        h("button", { type: "button", "aria-label": `${label} +`, disabled: full, on: { click: () => change(key, 1) } }, "+")));
   }
   function change(key, n) {
     state[key] += n;
@@ -247,9 +249,9 @@
   // cate un camp "Varsta copilului" pentru fiecare copil, ca la Booking
   function agePickers() {
     if (!state.children) return null;
-    const ages = []; for (let a = 2; a <= 14; a++) ages.push(a);
+    const ages = [0]; for (let a = 2; a <= 14; a++) ages.push(a);
     return h("div", { class: "bk-ages" }, ...state.ages.map((v, i) => h("label", { class: "bk-age" }, h("span", null, T.childAge(i + 1)),
-      h("select", { on: { change: (ev) => { state.ages[i] = ev.target.value; renderSide(); } } },
+      h("select", { on: { change: (ev) => { state.ages[i] = ev.target.value; state.error = ""; renderSide(); if (state.checkout) loadQuote(); } } },
         h("option", { value: "", selected: v === "" }, "—"),
         ...ages.map((a) => h("option", { value: String(a), selected: String(a) === String(v) }, T.ageOpt(a)))))));
   }
@@ -257,7 +259,7 @@
   async function loadQuote() {
     const r = await fetch("/api/quote", {
       method: "POST", headers: { "content-type": "application/json", ...authHeader() },
-      body: JSON.stringify({ slug: root.dataset.slug, checkin: state.checkin, checkout: state.checkout, guests: state.adults + state.children }),
+      body: JSON.stringify({ slug: root.dataset.slug, checkin: state.checkin, checkout: state.checkout, guests: counted() }),
     }).catch(() => null);
     const data = r ? await r.json().catch(() => ({})) : {};
     state.quote = r && r.ok && data.available ? data : null;
@@ -487,7 +489,7 @@
       const cap = state.property.capacity;
       state.adults = Math.max(1, Math.min(qa, cap));
       state.children = Math.max(0, Math.min(qc, cap - state.adults));
-      const qAges = (q.get("ages") || "").split(",").map((a) => (Number(a) >= 2 && Number(a) <= 14 ? String(Number(a)) : ""));
+      const qAges = (q.get("ages") || "").split(",").map((a) => (a === "0" || (Number(a) >= 2 && Number(a) <= 14) ? String(Number(a)) : ""));
       state.ages = Array.from({ length: state.children }, (_, i) => qAges[i] || "");
     } else if (guests > 0) state.adults = Math.max(1, Math.min(guests, state.property.capacity));
     if (state.days.has(inD) && canCheckIn(inD)) {

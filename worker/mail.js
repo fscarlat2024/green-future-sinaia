@@ -242,7 +242,12 @@ export function guestsText(b, lang) {
   let t = en ? `${a} ${a === 1 ? "adult" : "adults"}` : `${a} ${a === 1 ? "adult" : "adulți"}`;
   if (c) {
     t += en ? `, ${c} ${c === 1 ? "child" : "children"}` : `, ${c} ${c === 1 ? "copil" : "copii"}`;
-    if (b.children_ages) t += en ? ` (${b.children_ages.split(",").join(", ")} years)` : ` (${b.children_ages.split(",").join(", ")} ani)`;
+    if (b.children_ages) t += ` (${agesText(b.children_ages, lang)})`;
   }
   return t;
+}
+// "sub 2 ani, 9 ani" (0 = sub 2 ani)
+export function agesText(ages, lang) {
+  const en = lang === "en";
+  return String(ages).split(",").map((a) => (a === "0" ? (en ? "under 2" : "sub 2 ani") : en ? `${a} years` : `${a} ani`)).join(", ");
 }

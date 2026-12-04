@@ -209,11 +209,12 @@ async function createBooking(req, env, ctx) {
   if (adults < 1 || children < 0) fail(400, "invalid_guests");
   // varstele copiilor (2-14 ani), cate una pentru fiecare copil
   const ages = Array.isArray(b.childrenAges) ? b.childrenAges.map((a) => Math.trunc(Number(a))) : [];
-  if (children && (ages.length !== children || ages.some((a) => !(a >= 2 && a <= 14)))) fail(400, "invalid_ages");
+  if (children && (ages.length !== children || ages.some((a) => !(a === 0 || (a >= 2 && a <= 14))))) fail(400, "invalid_ages");
+  const infants = ages.filter((a) => a === 0).length; // sub 2 ani: gratuit, nu intra in capacitate
   const guest = cleanGuest(b);
   await freshen(env, ctx, p, ICAL_BOOKING_AGE_MS);
   const account = await optionalGuest(req, env);
-  const q = await quote(env, p, b.checkin, b.checkout, adults + children, await guestDeal(env, account, "stay"));
+  const q = await quote(env, p, b.checkin, b.checkout, adults + children - infants, await guestDeal(env, account, "stay"));
   if (b.test !== true && !q.available) fail(409, "unavailable");
   // dupa validari, ca o greseala de tastare sa nu consume din limita
   await rateLimit(env, `book:${clientIp(req)}`, 5, 3600000);
