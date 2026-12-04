@@ -30,6 +30,9 @@ export const OWNER_HELP = `
   <li>Când un oaspete trimite check-in-ul primești un email. Poza buletinului și acordul pentru regulament le vezi la <strong>Check-in</strong>.</li>
 </ol>
 <p>Poza buletinului o vezi doar tu și se șterge automat la 30 de zile după plecarea oaspetelui.</p>
+<h3>Informații pentru oaspeți (Wi-Fi, acces, parcare)</h3>
+<p>La <strong>Apartamente</strong>, în rubrica <strong>Informații pentru oaspeți</strong>, scrii tot ce trebuie să știe oaspetele la sosire: rețeaua Wi-Fi și parola, cum intră în clădire și în apartament, unde parchează, cum merg aparatele și unde lasă cheile la plecare. Butonul <strong>Folosește modelul</strong> îți pune un text de pornire, pe care îl completezi.</p>
+<p>Imediat după ce oaspetele trimite check-in-ul online, primește aceste informații pe email și le vede și pe ecran. Nu apar pe site: le primește doar oaspetele care a făcut check-in-ul.</p>
 
 <h2>4. Cum pornești notificările</h2>
 <p>Notificările vin doar prin aplicația Green Future Sinaia, nu prin site. Instalează aplicația, deschide-o și intră la <strong>Cont</strong> cu emailul și parola de proprietar. Se deschide panoul, iar telefonul rămâne legat de contul tău.</p>

@@ -8,27 +8,29 @@
     closed: "This booking is no longer active.",
     failed: "Could not load the page. Check your connection and try again.",
     intro: "Send a photo of the ID of the person who made the booking and confirm that you have read the rules. Only the owner of the apartment sees the photo, and it is deleted automatically 30 days after check-out.",
-    name: "Full name, as on the ID", phone: "Phone (optional)", in: "Check-in", out: "Check-out",
+    name: "Full name, as on the ID", phone: "Phone (optional)", email: "Email", emailHint: "We will send you the information for your stay: Wi-Fi, access, parking.",
+    infoTitle: "Information for your stay", infoMailed: "We have also sent it to you by email.", in: "Check-in", out: "Check-out",
     photo: "Photo of the ID card or passport", photoHint: "Take a photo or choose one from the gallery. Make sure the text is readable.",
     condo: "Green Future condominium rules", house: "Apartment rules",
     agreeCondo: "I have read and accept the condominium rules.", agreeHouse: "I have read and accept the apartment rules.",
     send: "Send check-in", sending: "Sending...", done: "Thank you! Your check-in has reached the owner. See you soon!",
     already: "You already sent the check-in for this booking. You can send it again if something changed.",
     noPhoto: "Add the photo of the ID.", badPhoto: "The photo could not be read. Try a JPG or PNG photo.",
-    errors: { invalid_name: "Write your full name.", invalid_dates: "Check the dates: check-out must be after check-in.", rules_required: "Tick that you accept the rules.", photo_too_large: "The photo is too large.", invalid_photo: "The file is not a valid photo.", photo_required: "Add the photo of the ID.", too_many_requests: "Too many attempts. Try again later." },
+    errors: { invalid_name: "Write your full name.", invalid_dates: "Check the dates: check-out must be after check-in.", rules_required: "Tick that you accept the rules.", photo_too_large: "The photo is too large.", invalid_photo: "The file is not a valid photo.", photo_required: "Add the photo of the ID.", too_many_requests: "Too many attempts. Try again later.", invalid_email: "Check the email address." },
   } : {
     missing: "Linkul de check-in nu este valid. Cere-i gazdei linkul corect.",
     closed: "Rezervarea nu mai este activă.",
     failed: "Pagina nu s-a putut încărca. Verifică internetul și încearcă din nou.",
     intro: "Trimite poza actului de identitate al persoanei care a făcut rezervarea și confirmă că ai citit regulamentul. Poza o vede doar proprietarul apartamentului și se șterge automat la 30 de zile după plecare.",
-    name: "Nume complet, ca în buletin", phone: "Telefon (opțional)", in: "Sosire", out: "Plecare",
+    name: "Nume complet, ca în buletin", phone: "Telefon (opțional)", email: "Email", emailHint: "Îți trimitem informațiile pentru sejur: Wi-Fi, acces, parcare.",
+    infoTitle: "Informații pentru sejur", infoMailed: "Ți le-am trimis și pe email.", in: "Sosire", out: "Plecare",
     photo: "Poza buletinului sau a pașaportului", photoHint: "Fă o poză sau alege una din galerie. Verifică să se citească scrisul.",
     condo: "Regulamentul condominiului Green Future", house: "Regulamentul apartamentului",
     agreeCondo: "Am citit și accept regulamentul condominiului.", agreeHouse: "Am citit și accept regulamentul apartamentului.",
     send: "Trimite check-in-ul", sending: "Se trimite...", done: "Mulțumim! Check-in-ul a ajuns la proprietar. Te așteptăm!",
     already: "Ai trimis deja check-in-ul pentru această rezervare. Îl poți trimite din nou dacă s-a schimbat ceva.",
     noPhoto: "Adaugă poza buletinului.", badPhoto: "Poza nu a putut fi citită. Încearcă o poză JPG sau PNG.",
-    errors: { invalid_name: "Scrie numele complet.", invalid_dates: "Verifică datele: plecarea trebuie să fie după sosire.", rules_required: "Bifează că accepți regulamentul.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză validă.", photo_required: "Adaugă poza buletinului.", too_many_requests: "Prea multe încercări. Încearcă mai târziu." },
+    errors: { invalid_name: "Scrie numele complet.", invalid_dates: "Verifică datele: plecarea trebuie să fie după sosire.", rules_required: "Bifează că accepți regulamentul.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză validă.", photo_required: "Adaugă poza buletinului.", too_many_requests: "Prea multe încercări. Încearcă mai târziu.", invalid_email: "Verifică adresa de email." },
   };
   const q = new URLSearchParams(location.search);
   const params = new URLSearchParams();
@@ -91,6 +93,7 @@
       el("p", null, T.intro),
       el("label", { class: "bk-field" }, el("span", null, T.name), el("input", { name: "name", required: true, maxlength: "100", autocomplete: "name", value: pre?.name || "" })),
       el("label", { class: "bk-field" }, el("span", null, T.phone), el("input", { name: "phone", type: "tel", maxlength: "30", autocomplete: "tel", value: pre?.phone || "" })),
+      d.hasGuestInfo && !pre?.hasEmail ? el("label", { class: "bk-field" }, el("span", null, T.email), el("small", null, T.emailHint), el("input", { name: "email", type: "email", maxlength: "200", autocomplete: "email" })) : null,
       dates,
       el("div", { class: "bk-field" }, el("span", null, T.photo), el("small", null, T.photoHint), file, preview, photoErr),
       d.condoRules ? rulesBox(T.condo, d.condoRules, "condo", T.agreeCondo) : null,
@@ -107,6 +110,7 @@
       const body = new FormData();
       body.set("name", form.elements.name.value.trim());
       body.set("phone", form.elements.phone.value.trim());
+      if (form.elements.email?.value.trim()) body.set("email", form.elements.email.value.trim());
       if (!pre) { body.set("checkin", form.elements.checkin.value); body.set("checkout", form.elements.checkout.value); }
       if (form.elements.condo?.checked) body.set("condo", "on");
       if (form.elements.house?.checked) body.set("house", "on");
@@ -117,7 +121,8 @@
         const r = await fetch(api, { method: "POST", body });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(T.errors[data.error] || T.failed);
-        root.replaceChildren(el("p", { class: "ci-done" }, T.done));
+        root.replaceChildren(el("p", { class: "ci-done" }, T.done),
+          data.guestInfo ? el("section", { class: "ci-info" }, el("h2", null, T.infoTitle), el("div", { class: "ci-info-text" }, data.guestInfo), data.emailed ? el("p", { class: "ci-info-note" }, T.infoMailed) : null) : null);
       } catch (e) {
         btn.disabled = false; btn.textContent = T.send;
         fail(e.message);

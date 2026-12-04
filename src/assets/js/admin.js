@@ -800,10 +800,49 @@
         h("p", { class: "adm-sub" }, p.houseRules ? "Ai un regulament propriu. Dacă golești căsuța și salvezi, revine regulamentul standard." : "Acesta e regulamentul standard. Oaspeții din străinătate îl văd în engleză. Dacă îl modifici, oaspeții vor vedea textul tău."),
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează regulamentul"), rulesSay));
 
+    // informatii pentru oaspeti: pleaca pe email dupa check-in si apar pe ecran dupa trimitere
+    const INFO_MODEL = `Bine ați venit în ${p.name}!
+
+Wi-Fi
+Rețea: 
+Parolă: 
+
+Intrare și chei
+Cum intrați în clădire și în apartament (cod, cutie cu cheie, cartelă): 
+
+Parcare
+Locul de parcare: 
+
+Sosire și plecare
+Check-in de la ${p.checkinTime || "15:00"}, check-out până la ${p.checkoutTime || "11:00"}. La plecare, cheile se lasă: 
+
+În apartament
+Încălzire / aer condiționat: 
+Televizor: 
+Bucătărie și aparate: 
+Gunoiul: 
+
+Piscina, spa și sala sunt la parterul complexului (se plătesc separat).
+
+Contact gazdă: `;
+    const infoSay = h("p", { role: "status" });
+    const infoText = h("textarea", { name: "text", rows: 16, maxlength: 6000, placeholder: "Ex.: Wi-Fi, parola, cum intră oaspeții, unde parchează, cum merg aparatele, unde lasă cheile la plecare." });
+    infoText.value = p.guestInfo || "";
+    const infoCard = h("section", { class: "adm-card" }, h("h2", null, "Informații pentru oaspeți"),
+      h("p", null, "Ce scrii aici primește oaspetele pe email imediat după check-in-ul online și vede și pe ecran: Wi-Fi și parola, cum intră, unde parchează, cum funcționează aparatele, unde lasă cheile. Le vede doar oaspetele care a trimis check-in-ul, nu apar pe site."),
+      h("form", { class: "adm-form", on: { submit: guarded(async (ev) => {
+        ev.preventDefault();
+        await api(`properties/${slug}/guest-info`, "PUT", { text: infoText.value });
+        infoSay.textContent = infoText.value.trim() ? "Informațiile au fost salvate. Le primesc oaspeții după check-in." : "Informațiile au fost șterse. Oaspeții nu mai primesc emailul după check-in.";
+      }) } },
+        h("label", { class: "bk-field" }, h("span", null, "Informații pentru sejur"), infoText),
+        !p.guestInfo ? h("button", { type: "button", class: "btn btn-ghost", on: { click: () => { if (!infoText.value.trim() || confirm("Înlocuiești textul cu modelul?")) { infoText.value = INFO_MODEL; infoText.focus(); } } } }, "Folosește modelul") : null,
+        h("button", { class: "btn btn-primary", type: "submit" }, "Salvează informațiile"), infoSay));
+
     const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };
     fill(h("div", { class: "adm-head" }, h("h1", null, p.name), picker, addBtn),
       p.dynamic ? h("p", null, h("span", { class: `mg-status ${p.status === "published" ? "is-confirmed" : "is-pending"}` }, STATUS_LABEL[p.status])) : null,
-      presentation, amenCard, settings, checkin, rates, blocks, cal);
+      presentation, amenCard, settings, checkin, infoCard, rates, blocks, cal);
   }
 
   // ---------- check-in-uri: buletin + regulament ----------

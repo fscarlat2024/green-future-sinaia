@@ -251,3 +251,14 @@ export function agesText(ages, lang) {
   const en = lang === "en";
   return String(ages).split(",").map((a) => (a === "0" ? (en ? "under 2" : "sub 2 ani") : en ? `${a} years` : `${a} ani`)).join(", ");
 }
+
+// informatiile scrise de proprietar (Wi-Fi, acces, parcare...), trimise oaspetelui dupa check-in
+export function mailGuestInfo(env, p, to, name, text, lang) {
+  const en = lang === "en";
+  const brand = brandOf(p);
+  const title = en ? `Your stay at ${p.name}: useful information` : `Informații pentru sejurul la ${p.name}`;
+  const body = `<p>${en ? `Hello ${esc(name)}, thank you for completing the online check-in! Here is everything you need for your stay:` : `Bună, ${esc(name)}! Îți mulțumim că ai făcut check-in-ul online. Mai jos ai tot ce îți trebuie pentru sejur:`}</p>
+    <div style="white-space:pre-wrap;margin:16px 0;padding:14px 16px;border:1px solid #3a3f37;border-radius:10px;color:#F1EDE3">${esc(text)}</div>
+    <p style="color:#B9B2A3">${en ? "Keep this email: you will need it on arrival. For anything else, just reply to this email." : "Păstrează acest email, îți va fi util la sosire. Pentru orice altceva, răspunde la acest email."}</p>`;
+  return send(env, to, title, wrap(esc(title), body, brand), p.owner_email, brand.name);
+}

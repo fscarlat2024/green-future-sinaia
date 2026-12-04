@@ -4,7 +4,7 @@
 // sa nu poata prinde aceeasi perioada.
 import { OWNER_HELP } from "./help.js";
 import { DEFAULT_HOUSE_RULES } from "./house-rules.js";
-import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, brevoKeepAlive } from "./mail.js";
+import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
 import { parseIcal, buildIcal } from "./ical.js";
@@ -334,7 +334,7 @@ async function login(req, env) {
 const adminProperty = (p, env) => ({
   ...publicProperty(p), active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
   bookingUrl: p.booking_url, bookingScore: p.booking_score, bookingCount: p.booking_count,
-  houseRules: p.house_rules || "", houseRulesDefault: DEFAULT_HOUSE_RULES.ro, checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
+  houseRules: p.house_rules || "", houseRulesDefault: DEFAULT_HOUSE_RULES.ro, guestInfo: p.guest_info || "", checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
   icalImportUrl: p.ical_import_url, icalExportUrl: `${env.SITE_URL}/ical/${p.ical_token}.ics`,
   icalSyncedAt: p.ical_synced_at, icalError: p.ical_error, icalPaused: !!p.ical_paused,
   dynamic: !!p.dynamic, status: p.status, roomType: p.room_type, tagline: p.tagline, description: p.description, story: p.story, amenities: JSON.parse(p.amenities || "[]"),
@@ -752,6 +752,12 @@ async function adminRoutes(req, env, ctx, parts) {
       const list = ((await readJson(req)).amenities || []).map((x) => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 100);
       await env.DB.prepare("UPDATE properties SET amenities = ? WHERE slug = ?").bind(JSON.stringify(list), p.slug).run();
       ctx.waitUntil(translateListing(env, p.slug).catch((e) => console.error("traducere", e)));
+      return json({ ok: true });
+    }
+    // informatii pentru oaspeti (Wi-Fi, acces, parcare...): pleaca pe email dupa check-in
+    if (third === "guest-info" && req.method === "PUT") {
+      const text = String((await readJson(req)).text || "").trim().slice(0, 6000);
+      await env.DB.prepare("UPDATE properties SET guest_info = ? WHERE slug = ?").bind(text || null, p.slug).run();
       return json({ ok: true });
     }
     // regulamentul apartamentului, scris de proprietar; oaspetele il bifeaza la check-in
@@ -1440,7 +1446,8 @@ async function checkinRoutes(req, env, ctx, url) {
     const done = booking ? await env.DB.prepare("SELECT created_at FROM checkins WHERE booking_code = ? ORDER BY id DESC LIMIT 1").bind(booking.code).first() : null;
     return json({
       propertyName: p.name, condoRules, houseRules, doneAt: done?.created_at || null,
-      prefill: booking ? { name: booking.guest_name, phone: booking.guest_phone, checkin: booking.checkin, checkout: booking.checkout, code: booking.code } : null,
+      prefill: booking ? { name: booking.guest_name, phone: booking.guest_phone, checkin: booking.checkin, checkout: booking.checkout, code: booking.code, hasEmail: !!booking.guest_email } : null,
+      hasGuestInfo: !!p.guest_info,
     });
   }
   if (req.method !== "POST") fail(405, "method_not_allowed");
@@ -1460,6 +1467,8 @@ async function checkinRoutes(req, env, ctx, url) {
   if (data.length > CHECKIN_MAX_PHOTO) fail(413, "photo_too_large");
   if (data.length < 2000 || data[0] !== 0xff || data[1] !== 0xd8 || data[2] !== 0xff) fail(400, "invalid_photo");
   const lang = f.get("lang") === "en" ? "en" : "ro";
+  const formEmail = String(f.get("email") || "").trim().toLowerCase();
+  if (formEmail && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail) || formEmail.length > 200)) fail(400, "invalid_email");
   await env.DB.prepare(
     `INSERT INTO checkins (property_slug, booking_code, guest_name, guest_phone, checkin, checkout, id_photo, condo_rules_ok, house_rules_ok, lang, created_at, delete_after)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`
@@ -1467,7 +1476,10 @@ async function checkinRoutes(req, env, ctx, url) {
   const text = `${name}, ${checkin} – ${checkout}`;
   ctx.waitUntil(pushToStaff(env, p.slug, { title: `Check-in nou: ${p.name}`, body: text, url: "/admin/#checkin" }).catch(() => {}));
   if (p.owner_email) ctx.waitUntil(mailChat(env, p.owner_email, `Check-in nou: ${p.name}`, `${text}. Buletinul și acordul pentru regulament sunt în panou.`, `${env.SITE_URL}/admin/`, "ro").catch(() => {}));
-  return json({ ok: true }, 201);
+  // informatiile pentru sejur: pe email (la rezervarea de pe site sau la adresa scrisa in formular) si pe ecran
+  const guestTo = booking?.guest_email || formEmail;
+  if (p.guest_info && guestTo) ctx.waitUntil(mailGuestInfo(env, p, guestTo, name, p.guest_info, lang).catch((e) => console.error("info oaspete", e)));
+  return json({ ok: true, guestInfo: p.guest_info || null, emailed: !!(p.guest_info && guestTo) }, 201);
 }
 async function checkinAdminRoutes(req, env, a, parts) {
   const [, id, action] = parts;
