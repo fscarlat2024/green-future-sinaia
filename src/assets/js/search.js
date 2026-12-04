@@ -73,7 +73,10 @@
     if (k) rt.append(el("b", null, word), el("small", null, `${k.count} ${en ? "reviews on" : "recenzii pe"} ${k.source || "Booking"}`));
     else rt.append(el("b", null, T.reviewsEmpty), el("small", null, en ? "No reviews yet" : "Încă fără recenzii"));
     rev.append(el("span", "apt-score", k ? (Math.round(k.score * 10) / 10).toFixed(1) : "★"), rt);
-    side.append(el("div", "price"), rev, el("span", "btn btn-primary apt-go", T.book));
+    const price = el("div", "price");
+    // pretul de pornire apare si la apartamentele fara rezervari directe (cele cu rezervari il primesc si din /api/properties)
+    if (p.basePrice) { basePrices.set(p.slug, p.basePrice); setPrice(price, T.from(p.basePrice)); }
+    side.append(price, rev, el("span", "btn btn-primary apt-go", T.book));
     card.append(ph, body, side);
     const soon = document.querySelector(".apts .apt:not([data-slug])");
     document.querySelector(".apts").insertBefore(card, soon);
