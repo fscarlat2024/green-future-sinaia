@@ -54,7 +54,7 @@ const details = (p, b, lang, brand) => {
   return `<table style="border-collapse:collapse;font-size:15px">
     ${row(L.code, b.code)}${row(L.apt, p.name)}
     ${row(L.in, `${fmt(b.checkin, lang)}, ${p.checkin_time}`)}${row(L.out, `${fmt(b.checkout, lang)}, ${p.checkout_time}`)}
-    ${row(L.guests, b.adults + b.children)}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid online" : "plătit online") : L.pay})`)}</table>`;
+    ${row(L.guests, guestsText(b, lang))}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid online" : "plătit online") : L.pay})`)}</table>`;
 };
 
 // Fara email de proprietar, rezervarea ajunge la adresa site-ului, redirectionata catre administrator.
@@ -234,4 +234,15 @@ export function mailSpaStaff(env, s, kind) {
   const body = `<p><b>${esc(s.name)}</b>, <a href="tel:${esc(String(s.phone).replace(/[^+\d]/g, ""))}" style="color:#C8A45D">${esc(s.phone)}</a>, ${esc(s.email)}</p>
     ${s.note ? `<p><i>${esc(s.note)}</i></p>` : ""}<p>Cod: ${esc(s.code)}. <a href="${esc(env.SITE_URL)}/admin/" style="color:#C8A45D">Deschide panoul</a></p>`;
   return send(env, env.RESTAURANT_EMAIL || env.MAIL_FROM, title, wrap(esc(title), body));
+}
+
+// "2 adulți, 2 copii (5, 9 ani)"
+export function guestsText(b, lang) {
+  const en = lang === "en", a = b.adults || 0, c = b.children || 0;
+  let t = en ? `${a} ${a === 1 ? "adult" : "adults"}` : `${a} ${a === 1 ? "adult" : "adulți"}`;
+  if (c) {
+    t += en ? `, ${c} ${c === 1 ? "child" : "children"}` : `, ${c} ${c === 1 ? "copil" : "copii"}`;
+    if (b.children_ages) t += en ? ` (${b.children_ages.split(",").join(", ")} years)` : ` (${b.children_ages.split(",").join(", ")} ani)`;
+  }
+  return t;
 }

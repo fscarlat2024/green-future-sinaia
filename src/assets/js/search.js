@@ -7,10 +7,10 @@
   const T = lang === "en"
     ? { free: "Available", busy: "Unavailable", total: (t, n) => [`${t} lei`, `for ${n} ${n === 1 ? "night" : "nights"}`], from: (p) => [`from ${p} lei`, "per night"],
         min: (n) => `Minimum ${n} nights`, cap: (n) => `Up to ${n} guests`, dates: "Check-out must be after check-in.", pick: "Please choose your check-in and check-out dates.", past: "Check-in cannot be in the past.", soon: "Soon", none: "No apartment is available for these dates. Try other dates.",
-        noneFor: (g) => `We have no availability for ${g} guests on these dates. Try other dates or fewer guests.`, comboTitle: (g, n) => `For ${g} guests we recommend ${n} apartments`, comboGuests: (g) => `${g} ${g === 1 ? "guest" : "guests"}`, recommended: "Recommended", comboTotal: "Total", comboNote: "Each apartment is booked separately, with its own owner.", path: (s) => (dynamicSlugs.has(s) ? `/en/apartment/?p=${s}&` : `/en/apartments/${s}/?`), reviewsEmpty: "New", book: "View apartment →", guestsN: (n) => `${n} guests`, available: "Available" }
+        noneFor: (g) => `We have no availability for ${g} guests on these dates. Try other dates or fewer guests.`, comboTitle: (g, n) => `For ${g} guests we recommend ${n} apartments`, comboGuests: (g) => `${g} ${g === 1 ? "guest" : "guests"}`, recommended: "Recommended", comboTotal: "Total", comboNote: "Each apartment is booked separately, with its own owner.", path: (s) => (dynamicSlugs.has(s) ? `/en/apartment/?p=${s}&` : `/en/apartments/${s}/?`), reviewsEmpty: "New", book: "View apartment →", guestsN: (n) => `${n} guests`, available: "Available", ages: "Please choose the age of each child.", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => `${a} years` }
     : { free: "Disponibil", busy: "Indisponibil", total: (t, n) => [`${t} lei`, `pentru ${n} ${n === 1 ? "noapte" : "nopți"}`], from: (p) => [`de la ${p} lei`, "pe noapte"],
         min: (n) => `Minimum ${n} nopți`, cap: (n) => `Maximum ${n} persoane`, dates: "Plecarea trebuie să fie după sosire.", pick: "Alege data sosirii și data plecării.", past: "Sosirea nu poate fi în trecut.", soon: "În curând", none: "Niciun apartament nu e liber în aceste date. Încearcă alte date.",
-        noneFor: (g) => `Nu avem disponibilitate pentru ${g} persoane în aceste date. Încearcă alte date sau mai puține persoane.`, comboTitle: (g, n) => `Pentru ${g} persoane îți recomandăm ${n} apartamente`, comboGuests: (g) => `${g} ${g === 1 ? "persoană" : "persoane"}`, recommended: "Recomandat", comboTotal: "Total", comboNote: "Fiecare apartament se rezervă separat, la proprietarul lui.", path: (s) => (dynamicSlugs.has(s) ? `/apartament/?p=${s}&` : `/apartamente/${s}/?`), reviewsEmpty: "Nou", book: "Vezi apartamentul →", guestsN: (n) => `${n} persoane`, available: "Disponibil" };
+        noneFor: (g) => `Nu avem disponibilitate pentru ${g} persoane în aceste date. Încearcă alte date sau mai puține persoane.`, comboTitle: (g, n) => `Pentru ${g} persoane îți recomandăm ${n} apartamente`, comboGuests: (g) => `${g} ${g === 1 ? "persoană" : "persoane"}`, recommended: "Recomandat", comboTotal: "Total", comboNote: "Fiecare apartament se rezervă separat, la proprietarul lui.", path: (s) => (dynamicSlugs.has(s) ? `/apartament/?p=${s}&` : `/apartamente/${s}/?`), reviewsEmpty: "Nou", book: "Vezi apartamentul →", guestsN: (n) => `${n} persoane`, available: "Disponibil", ages: "Alege vârsta fiecărui copil.", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => `${a} ani` };
   const msg = document.getElementById("search-msg");
   const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const todayStr = local(new Date());
@@ -92,12 +92,44 @@
     }
   }).catch(() => {});
 
+  // ca la Booking: pentru fiecare copil se alege varsta (2-14 ani)
+  const agesBox = document.createElement("div");
+  agesBox.className = "search-ages";
+  form.elements.children.closest("label").after(agesBox);
+  const syncAges = () => {
+    const n = Number(form.elements.children.value) || 0;
+    const old = [...agesBox.querySelectorAll("select")].map((s) => s.value);
+    agesBox.replaceChildren();
+    for (let i = 0; i < n; i++) {
+      const lab = document.createElement("label");
+      lab.className = "search-age";
+      const sp = document.createElement("span");
+      sp.textContent = T.childAge(i + 1);
+      const sel = document.createElement("select");
+      sel.append(new Option("—", ""));
+      for (let a = 2; a <= 14; a++) sel.append(new Option(T.ageOpt(a), String(a)));
+      sel.value = old[i] || "";
+      lab.append(sp, sel);
+      agesBox.append(lab);
+    }
+    agesBox.hidden = !n;
+  };
+  form.elements.children.addEventListener("change", syncAges);
+  syncAges();
+
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const checkin = form.elements.checkin.value;
     const checkout = form.elements.checkout.value;
-    const guests = form.elements.guests.value;
+    const adults = Number(form.elements.adults.value) || 1;
+    const children = Number(form.elements.children.value) || 0;
+    const ages = [...form.querySelectorAll(".search-age select")].map((s) => s.value);
+    const guests = String(adults + children);
     msg.textContent = "";
+    if (ages.some((a) => !a)) { clearResults(); msg.textContent = T.ages; return; }
+    const guestQs = (n) => (Number(n) === adults + children
+      ? { checkin, checkout, adults, children, ...(children ? { ages: ages.join(",") } : {}) }
+      : { checkin, checkout, guests: n });
     const wrong = !checkin || !checkout ? T.pick : checkin < todayStr ? T.past : checkin >= checkout ? T.dates : "";
     if (wrong) { clearResults(); msg.textContent = wrong; return; }
     const qs = new URLSearchParams({ checkin, checkout, guests });
@@ -118,7 +150,7 @@
       else price.textContent = res.reason === "min_nights" ? T.min(res.minNights)
         : res.reason === "too_many_guests" ? T.cap(res.capacity) : T.busy;
       card.querySelectorAll("a.apt-link").forEach((a) => {
-        a.setAttribute("href", `${T.path(res.slug)}${qs}`);
+        a.setAttribute("href", `${T.path(res.slug)}${new URLSearchParams(guestQs(guests))}`);
       });
       if (res.available) free++;
     }
@@ -136,10 +168,10 @@
           pill.textContent = T.recommended;
           pill.classList.remove("is-busy");
           setPrice(own.querySelector(".price"), T.total(it.total, it.nights));
-          own.querySelectorAll("a.apt-link").forEach((l) => l.setAttribute("href", `${T.path(it.slug)}${new URLSearchParams({ checkin, checkout, guests: it.guests })}`));
+          own.querySelectorAll("a.apt-link").forEach((l) => l.setAttribute("href", `${T.path(it.slug)}${new URLSearchParams(guestQs(it.guests))}`));
         }
         const a = el("a", "combo-item");
-        a.href = `${T.path(it.slug)}${new URLSearchParams({ checkin, checkout, guests: it.guests })}`;
+        a.href = `${T.path(it.slug)}${new URLSearchParams(guestQs(it.guests))}`;
         a.append(el("b", null, it.name), el("span", null, T.comboGuests(it.guests)), el("span", "combo-price", `${it.total} lei`));
         box.append(a);
       }

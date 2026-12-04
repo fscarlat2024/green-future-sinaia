@@ -73,7 +73,7 @@ module.exports = {
     bk_sub: "Vezi zilele libere și prețul exact, apoi rezervi direct, fără comision de intermediar.",
     bk_question: "Ai o întrebare înainte să rezervi?",
     bk_question_text: "Scrie-ne și îți răspundem cu drag.",
-    bk_checkin: "Sosire", bk_checkout: "Plecare", bk_guests: "Oaspeți", bk_search: "Caută"
+    bk_checkin: "Sosire", bk_checkout: "Plecare", bk_guests: "Oaspeți", bk_adults: "Adulți", bk_children: "Copii (2–14 ani)", bk_search: "Caută"
   },
   en: {
     nav_apartments: "Apartments",
@@ -147,6 +147,6 @@ module.exports = {
     bk_sub: "See the free days and the exact price, then book directly with no intermediary fee.",
     bk_question: "Have a question before booking?",
     bk_question_text: "Write to us and we will gladly answer.",
-    bk_checkin: "Check-in", bk_checkout: "Check-out", bk_guests: "Guests", bk_search: "Search"
+    bk_checkin: "Check-in", bk_checkout: "Check-out", bk_guests: "Guests", bk_adults: "Adults", bk_children: "Children (2–14)", bk_search: "Search"
   }
 };

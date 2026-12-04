@@ -243,6 +243,8 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .search input, .search select, .bk-field input, .bk-field textarea, .bk-field select, .adm select, .adm-copy { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--ground);
   border: 1px solid var(--line); border-radius: 10px; padding: .6rem .7rem; }
 .search-msg { grid-column: 1 / -1; margin: 0; font-size: .9rem; }
+.search-ages { grid-column: 1 / -1; order: 10; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .7rem; }
+.search-ages[hidden] { display: none; }
 .search-msg:empty { display: none; }
 
 .bk-section .sec-head { margin-bottom: 1.6rem; }
@@ -279,6 +281,10 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .bk-step-ctl button { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
 .bk-step-ctl button:disabled { opacity: .35; cursor: default; }
 .bk-step-ctl output { min-width: 1.2em; text-align: center; font-weight: 600; }
+.bk-step-sub { display: block; font-size: .75rem; color: var(--ink-soft); font-weight: 400; }
+.bk-ages { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; }
+.bk-age { display: grid; gap: .2rem; font-size: .78rem; color: var(--ink-soft); }
+.bk-age select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: .45rem .5rem; }
 .bk-hint { margin: 0; font-size: .88rem; color: var(--ink-soft); }
 .bk-err { margin: 0; font-size: .9rem; color: #a3271c; background: #fbeae7; padding: .55rem .7rem; border-radius: 10px; }
 .bk-lines { display: grid; gap: .3rem; font-size: .95rem; }
@@ -359,7 +365,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .search input, .search select { min-width: 0; max-width: 100%; }
 @media (max-width: 619px) {
   .search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .search label:nth-of-type(3), .search .btn { grid-column: 1 / -1; }
+  .search .btn { grid-column: 1 / -1; }
 }
 
 /* aspect premium */

@@ -188,7 +188,7 @@ function cleanGuest(b) {
 }
 const publicBooking = (b, p) => ({
   code: b.code, property: b.property_slug, propertyName: p?.name, checkin: b.checkin, checkout: b.checkout,
-  nights: diffDays(b.checkin, b.checkout), adults: b.adults, children: b.children, guestName: b.guest_name,
+  nights: diffDays(b.checkin, b.checkout), adults: b.adults, children: b.children, childrenAges: b.children_ages || "", guestName: b.guest_name,
   subtotal: b.subtotal, discount: b.discount, cleaningFee: b.cleaning_fee, total: b.total, currency: "lei", status: b.status, lang: b.lang,
   checkinTime: p?.checkin_time, checkoutTime: p?.checkout_time, freeCancelDays: p?.free_cancel_days,
   ownerPhone: b.status === "confirmed" ? p?.owner_phone : undefined,
@@ -207,6 +207,9 @@ async function createBooking(req, env, ctx) {
   const adults = Math.trunc(Number(b.adults)) || 0;
   const children = Math.trunc(Number(b.children)) || 0;
   if (adults < 1 || children < 0) fail(400, "invalid_guests");
+  // varstele copiilor (2-14 ani), cate una pentru fiecare copil
+  const ages = Array.isArray(b.childrenAges) ? b.childrenAges.map((a) => Math.trunc(Number(a))) : [];
+  if (children && (ages.length !== children || ages.some((a) => !(a >= 2 && a <= 14)))) fail(400, "invalid_ages");
   const guest = cleanGuest(b);
   await freshen(env, ctx, p, ICAL_BOOKING_AGE_MS);
   const account = await optionalGuest(req, env);
@@ -245,6 +248,7 @@ async function createBooking(req, env, ctx) {
     ).bind(...vals).run();
     if (!res.meta.changes) fail(409, "unavailable");
   }
+  if (children) await env.DB.prepare("UPDATE bookings SET children_ages = ? WHERE code = ?").bind(ages.join(","), code).run();
 
   const booking = await env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
   if (isTest) {
