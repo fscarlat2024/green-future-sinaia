@@ -13,6 +13,8 @@ intrebari:
     a: "Nu. Normele nu cer piscină, spa sau sală de fitness la 3 sau 4 stele. Ele aduc doar puncte în plus la clasificare. Dacă piscina contează pentru tine, verifică-o separat în descrierea cazării."
   - q: "Un hotel de 3 stele are restaurant?"
     a: "Nu obligatoriu. Restaurantul în clădire e cerut de la 4 stele în sus. La 3 stele e obligatoriu doar micul dejun."
+  - q: "Green Future Sinaia are stele?"
+    a: "Nu. Green Future Sinaia e un complex de apartamente, fără categorie cu stele. Oaspeții primesc totuși dotări pe care le găsești de obicei la hotelurile de 4 stele: piscină interioară de 140 m², saune, jacuzzi, sală de forță și bistro în clădire."
   - q: "Cine dă stelele?"
     a: "Ministerul care răspunde de turism eliberează certificatul de clasificare. Unitatea trebuie să-l afișeze la recepție, iar tipul și categoria trebuie să apară și la intrare."
 ---
@@ -73,6 +75,19 @@ Certificatul de clasificare trebuie afișat la recepție, iar tipul și categori
 
 Diferențele dintre hotel, vilă, hotel-apartament și apartament de închiriat sunt explicate în articolul despre [tipurile de cazare](/ghid/hotel-vila-sau-apartament-diferente/). Dacă cauți în primul rând piscină, vezi și [cazarea în Sinaia cu piscină interioară](/ghid/cazare-sinaia-cu-piscina-interioara/).
 
-## La Green Future Sinaia
+## Cauți cazare de 3-4 stele în Sinaia? Ce primești la Green Future
 
-Green Future Sinaia e un complex de apartamente ale mai multor proprietari, nu un hotel cu o singură categorie. Fiecare apartament are pagina lui, cu poze și dotări, iar în complex sunt piscina interioară de 140 m², saunele, jacuzzi-ul, sala de forță și bistro-ul. Vezi [apartamentele](/#apartamente) și compară direct ce primești.
+Green Future Sinaia e un complex de apartamente, fără categorie cu stele. Oaspeții primesc totuși dotări pe care le găsești de obicei la hotelurile de 4 stele.
+
+Iată cum arată complexul pus lângă ce cer și ce punctează normele de clasificare:
+
+| Ce contează la 3-4 stele | La Green Future Sinaia |
+|---|---|
+| Restaurant în clădire (obligatoriu la 4 stele) | Bistro-ul Attitude, la parter, cu livrare la apartament |
+| Piscină interioară (30 de puncte în norme) | Piscină interioară de 140 m², cu apa la 29–30 °C |
+| Saună și baie de aburi (câte 15 puncte) | Saună uscată și saună umedă |
+| Alte dotări de wellness | Jacuzzi și fântână de gheață |
+| Sală de fitness | Sală de forță și zonă cardio, deschisă zilnic între 8 și 21 |
+| Cameră și baie | Apartamente complete, cu bucătărie, living și baie proprie |
+
+Piscina, spa-ul și sala se plătesc separat, cu intrare de o zi sau cu abonament. Fiecare apartament are pagina lui, cu poze, dotări și preț, așa că poți compara direct ce primești. Vezi [apartamentele](/#apartamente) sau [piscina și spa-ul](/abonamente/#spa).
