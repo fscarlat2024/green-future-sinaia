@@ -2,7 +2,7 @@
 // Auth panou: parola PBKDF2 + token Bearer (merge si in site, si in viitoarea aplicatie mobila).
 // Disponibilitatea e verificata in aceeasi instructiune SQL cu rezervarea, ca doi oaspeti
 // sa nu poata prinde aceeasi perioada.
-import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, brevoKeepAlive } from "./mail.js";
+import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
 import { parseIcal, buildIcal } from "./ical.js";
@@ -1404,7 +1404,9 @@ const checkinUrl = (env, p, key, lang = "ro") => `${siteOf(env, p)}${lang === "e
 async function checkinContext(env, url) {
   const code = url.searchParams.get("b"), token = url.searchParams.get("t");
   if (code) {
-    const b = await guestBooking(env, code, token);
+    const b = await env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
+    const h = token ? await sha256(token) : "";
+    if (!b || !token || (b.token_hash !== h && b.checkin_token_hash !== h)) fail(404, "not_found");
     if (!["pending", "confirmed"].includes(b.status)) fail(409, "booking_closed");
     return { p: await getProperty(env, b.property_slug), booking: b };
   }
@@ -1581,6 +1583,33 @@ async function listingRoutes(req, env, ctx, a, p, action) {
     return json({ status: action === "approve" ? "published" : "draft" });
   }
   fail(404, "not_found");
+}
+
+// ---------- check-in online trimis automat inainte de sosire ----------
+const CHECKIN_REMIND_DAYS = 2; // cu cate zile inainte de sosire pleaca linkul
+async function sendCheckinReminders(env) {
+  const now = today();
+  // rezervarile facute in ultimele 12 ore au primit deja linkul in emailul de confirmare
+  const { results } = await env.DB.prepare(
+    `SELECT b.*, p.name AS p_name, p.owner_email AS p_owner FROM bookings b JOIN properties p ON p.slug = b.property_slug
+     WHERE b.status = 'confirmed' AND b.checkin_sent_at IS NULL AND b.checkin >= ? AND b.checkin <= ? AND b.created_at < ?
+       AND NOT EXISTS (SELECT 1 FROM checkins c WHERE c.booking_code = b.code)
+     ORDER BY b.checkin LIMIT 15`
+  ).bind(now, addDays(now, CHECKIN_REMIND_DAYS), Date.now() - 12 * 3600000).all();
+  for (const b of results) {
+    const token = randomHex();
+    const r = await env.DB.prepare("UPDATE bookings SET checkin_sent_at = ?, checkin_token_hash = ? WHERE id = ? AND checkin_sent_at IS NULL")
+      .bind(Date.now(), await sha256(token), b.id).run();
+    if (!r.meta.changes) continue;
+    const p = { slug: b.property_slug, name: b.p_name, owner_email: b.p_owner };
+    await mailCheckinReminder(env, p, b, token).catch((e) => console.error("checkin reminder", e));
+    const en = b.lang === "en";
+    await pushTo(env, [b.push_token], {
+      title: en ? `Check-in for ${p.name}` : `Check-in pentru ${p.name}`,
+      body: en ? "Send your ID photo and confirm the rules before you arrive." : "Trimite poza buletinului și confirmă regulamentul înainte de sosire.",
+      url: `${en ? "/en/checkin/" : "/checkin/"}?b=${encodeURIComponent(b.code)}&t=${token}`,
+    }).catch(() => {});
+  }
 }
 
 // ---------- recenzii dupa sejur ----------
@@ -2001,6 +2030,7 @@ async function maintain(env, ctx) {
   if (await claim(env, "expire-pending", 10 * 60000)) ctx.waitUntil(expirePending(env));
   if (pushEnabled(env) && await claim(env, "owner-notices", 60000)) ctx.waitUntil(sendOwnerNotices(env).catch((e) => console.error("owner notices", e)));
   if (env.BREVO_API_KEY && await claim(env, "brevo-keepalive", 30 * 86400000)) ctx.waitUntil(brevoKeepAlive(env));
+  if (await claim(env, "checkin-reminders", 30 * 60000)) ctx.waitUntil(sendCheckinReminders(env).catch((e) => console.error("checkin reminders", e)));
   if (await claim(env, "review-requests", 30 * 60000)) ctx.waitUntil(sendReviewRequests(env).catch((e) => console.error("review", e)));
   if (await claim(env, "checkin-purge", 6 * 3600000)) ctx.waitUntil(purgeCheckins(env).catch((e) => console.error("checkin purge", e)));
   // reia traducerile lipsa sau esuate (si pe cele vechi, de dinainte de traducere)

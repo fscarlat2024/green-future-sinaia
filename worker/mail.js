@@ -183,6 +183,17 @@ export function mailReview(env, p, b, token) {
   return send(env, b.guest_email, title, wrap(esc(title), body, brand), p.owner_email, brand.name);
 }
 
+export function mailCheckinReminder(env, p, b, token) {
+  const en = b.lang === "en";
+  const brand = brandOf(p);
+  const site = brandSiteUrl(env, brand);
+  const title = en ? `Online check-in for ${p.name}` : `Check-in online pentru ${p.name}`;
+  const link = `${esc(site)}${en ? "/en/checkin/" : "/checkin/"}?b=${esc(b.code)}&t=${esc(token)}`;
+  const body = `<p>${en ? `We are waiting for you on ${esc(b.checkin)}! To save time on arrival, send a photo of your ID and confirm the house rules online. It takes two minutes.` : `Vă așteptăm pe ${esc(b.checkin)}! Ca să câștigați timp la sosire, trimiteți poza buletinului și confirmați regulamentul online. Durează două minute.`}</p>
+    <p style="margin-top:18px"><a href="${link}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${en ? "Online check-in" : "Check-in online"}</a></p>`;
+  return send(env, b.guest_email, `${title} - ${b.code}`, wrap(esc(title), body, brand), p.owner_email, brand.name);
+}
+
 export function mailConflict(env, p, b, event) {
   const brand = brandOf(p);
   const title = `Suprapunere în calendar: ${p.name}, ${b.code}`;
