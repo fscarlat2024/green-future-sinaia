@@ -1722,14 +1722,20 @@ const threadOf = async (env, chatId) => (await env.DB.prepare(
   "SELECT sender, body, created_at FROM messages WHERE chat_id = ? ORDER BY id DESC LIMIT 200"
 ).bind(chatId).all()).results.reverse();
 // proprietarul apartamentului; administratorul primeste doar daca apartamentul nu are proprietar setat
-async function notifyOwner(env, p, guest, body) {
+async function notifyOwner(env, p, guest, body, firstUnread = true) {
   const owners = (await env.DB.prepare("SELECT admin_id FROM admin_properties WHERE property_slug = ?").bind(p.slug).all()).results.map((r) => r.admin_id);
   const q = owners.length
     ? env.DB.prepare(`SELECT token FROM push_devices WHERE admin_id IN (${owners.map(() => "?").join(",")})`).bind(...owners)
     : env.DB.prepare("SELECT d.token FROM push_devices d JOIN admins a ON a.id = d.admin_id WHERE a.role = 'admin'");
   const tokens = (await q.all()).results.map((r) => r.token);
   const r = await pushTo(env, tokens, { title: `${guest.name}, ${p.name}`, body: body.slice(0, 180), url: "/admin/#mesaje" });
-  if (!r.sent) await mailChat(env, p.owner_email || env.MAIL_FROM, `Mesaj nou de la ${guest.name}: ${p.name}`, body, `${env.SITE_URL}/admin/#mesaje`, "ro");
+  // emailul pleaca mereu la primul mesaj necitit (la adresa contului de proprietar), iar daca nu a plecat nicio notificare, la fiecare mesaj
+  if (!firstUnread && r.sent) return;
+  const emails = owners.length
+    ? (await env.DB.prepare(`SELECT email FROM admins WHERE id IN (${owners.map(() => "?").join(",")})`).bind(...owners).all()).results.map((x) => x.email)
+    : [];
+  const to = [...new Set(emails.length ? emails : [p.owner_email || env.MAIL_FROM])].filter(Boolean);
+  for (const e of to) await mailChat(env, e, `Mesaj nou de la ${guest.name}: ${p.name}`, body, `${env.SITE_URL}/admin/#mesaje`, "ro");
 }
 async function notifyGuest(env, p, guest, body) {
   const tokens = (await env.DB.prepare("SELECT token FROM push_devices WHERE guest_id = ?").bind(guest.id).all()).results.map((r) => r.token);
@@ -1937,10 +1943,10 @@ async function guestRoutes(req, env, ctx, parts) {
       const now = Date.now();
       const chat = await env.DB.prepare(
         `INSERT INTO chats (property_slug, guest_id, unread_owner, last_at) VALUES (?1, ?2, 1, ?3)
-         ON CONFLICT(property_slug, guest_id) DO UPDATE SET unread_owner = unread_owner + 1, last_at = ?3 RETURNING id`
+         ON CONFLICT(property_slug, guest_id) DO UPDATE SET unread_owner = unread_owner + 1, last_at = ?3 RETURNING id, unread_owner`
       ).bind(p.slug, g.id, now).first();
       await env.DB.prepare("INSERT INTO messages (chat_id, sender, body, created_at) VALUES (?, 'guest', ?, ?)").bind(chat.id, body, now).run();
-      ctx.waitUntil(notifyOwner(env, p, g, body).catch((e) => console.error("chat", e)));
+      ctx.waitUntil(notifyOwner(env, p, g, body, chat.unread_owner === 1).catch((e) => console.error("chat", e)));
       return json({ ok: true }, 201);
     }
   }
