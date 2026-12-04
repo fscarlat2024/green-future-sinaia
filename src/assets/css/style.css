@@ -1450,7 +1450,7 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
 :root[data-theme="light"] .brand-mark { background: #0D2A1D; border-radius: 10px; padding: 3px 6px; box-sizing: content-box; height: 38px; }
 @media (max-width: 619px) { .brand-mark { height: 34px; } :root[data-theme="light"] .brand-mark { height: 30px; } }
 .foot-brand { flex-direction: column; align-items: flex-start; gap: .5rem; }
-.foot-logo { width: 190px; height: auto; display: block; }
+.foot-logo { width: 160px; height: auto; display: block; }
 :root[data-theme="light"] .foot-logo { background: #0D2A1D; border-radius: 12px; padding: 10px 14px; }
 
 /* sigla din antet: desenul si numele, exact ca in sigla originala */
@@ -1461,6 +1461,6 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
 
 /* sigla din antet: exact sigla trimisa (desenul deasupra, numele dedesubt) */
 .nav-in:has(.brand-full) { padding: .45rem 0; }
-.brand-full { height: 84px; width: auto; display: block; }
-:root[data-theme="light"] .brand-full { background: #0D2A1D; border-radius: 10px; padding: 4px 8px; height: 76px; }
-@media (max-width: 619px) { .brand-full { height: 62px; } :root[data-theme="light"] .brand-full { height: 56px; padding: 3px 6px; } }
+.brand-full { height: 68px; width: auto; display: block; }
+:root[data-theme="light"] .brand-full { background: #0D2A1D; border-radius: 10px; padding: 4px 8px; height: 62px; }
+@media (max-width: 619px) { .brand-full { height: 52px; } :root[data-theme="light"] .brand-full { height: 48px; padding: 3px 6px; } }
