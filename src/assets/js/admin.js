@@ -7,6 +7,7 @@
   try { token = localStorage.getItem(KEY); } catch {}
 
   const ERR = {
+    invalid_phone: "Numărul de telefon nu pare corect.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză JPEG.",
     owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
     bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
@@ -931,6 +932,51 @@
       ...list, form);
   }
 
+  // ---------- profilul meu ----------
+  async function renderProfile() {
+    const d = await api("profile");
+    const say = h("p", { role: "status" });
+    const pic = h("div", { class: "prof-pic" });
+    const drawPic = (src) => pic.replaceChildren(src ? h("img", { src, alt: "Poza de profil" }) : h("span", null, (d.name || d.email || "?").slice(0, 1).toUpperCase()));
+    drawPic(d.photo);
+    const del = h("button", { type: "button", class: "btn btn-ghost", hidden: !d.photo, on: { click: guarded(async () => {
+      await api("profile/photo", "DELETE"); drawPic(null); del.hidden = true; say.textContent = "Poza a fost ștearsă.";
+    }) } }, "Șterge poza");
+    const file = h("input", { type: "file", accept: "image/*", "aria-label": "Alege o poză", on: { change: guarded(async (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      say.textContent = "Se încarcă poza...";
+      const blob = await shrinkTo(f, 480);
+      const r = await fetch("/api/admin/profile/photo", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "image/jpeg" }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(ERR[j.error] || "Poza nu a putut fi încărcată.");
+      drawPic(j.photo); del.hidden = false; say.textContent = "Poza a fost salvată.";
+      ev.target.value = "";
+    }) } });
+    fill(h("div", { class: "adm-head" }, h("h1", null, "Profilul meu"), h("p", null, "Oaspeții văd numele și poza ta pe pagina apartamentului, iar telefonul le permite să-ți scrie pe WhatsApp.")),
+      h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
+        ev.preventDefault();
+        const f = ev.currentTarget;
+        await api("profile", "PUT", { name: f.name.value, phone: f.phone.value });
+        say.textContent = "Profilul a fost salvat.";
+      }) } },
+        h("div", { class: "prof-row" }, pic, h("div", { class: "prof-actions" }, h("label", { class: "btn btn-outline prof-up" }, "Alege o poză", file), del)),
+        h("label", { class: "bk-field" }, h("span", null, "Numele afișat oaspeților"), h("input", { name: "name", maxlength: 60, value: d.name, placeholder: "Ex.: Andrei" })),
+        h("label", { class: "bk-field" }, h("span", null, "Telefon (WhatsApp)"), h("input", { name: "phone", type: "tel", maxlength: 30, value: d.phone, placeholder: "Ex.: 0740 123 456" })),
+        h("p", { class: "adm-sub" }, "Cu telefonul completat, pe pagina apartamentelor tale apare butonul „Scrie pe WhatsApp”. Emailul contului: " + d.email + "."),
+        h("button", { class: "btn btn-primary", type: "submit" }, "Salvează"), say));
+  }
+  // poza mica, patrata, pentru profil
+  async function shrinkTo(file, size) {
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement("canvas");
+    c.width = c.height = Math.min(size, s);
+    c.getContext("2d").drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+  }
+
   // ---------- parola mea ----------
   function renderPassword() {
     const say = h("p", { role: "status" });
@@ -953,7 +999,7 @@
         h("button", { class: "btn btn-primary", type: "submit" }, "Schimbă parola"), say));
   }
 
-  const TABS = { spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: () => renderSettings(), push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews };
+  const TABS = { profile: renderProfile, spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: () => renderSettings(), push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews };
   const ICON = {
     menu: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.500 10v10h13V10"/>',
@@ -970,6 +1016,7 @@
     spa: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 15c1 0 1-.8 2-.8s1 .8 2 .8 1-.8 2-.8 1 .8 2 .8"/>',
     passes: '<path d="M3 15c2 0 2-1.500 4.500-1.500S9.500 15 12 15s2.500-1.500 4.500-1.500S19 15 21 15M3 19c2 0 2-1.500 4.500-1.500S9.500 19 12 19s2.500-1.500 4.500-1.500S19 19 21 19"/><path d="M8 12V6a2 2 0 0 1 4 0M12 12V6a2 2 0 0 1 4 0"/>',
     checkin: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.300"/><path d="M5.800 16.500c.6-1.700 1.800-2.500 3.200-2.500s2.600.8 3.200 2.500M14.500 10h4M14.500 13.500h3"/>',
+    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.500 8-6.500s7.200 2.500 8 6.500"/>',
     password: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     contacts: '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/>',
   };
@@ -1002,6 +1049,7 @@
     ] : [
       { tab: "ownerpush", label: "Notificări", hint: "Mesaj către oaspeții tăi" },
     ]),
+    { tab: "profile", label: "Profilul meu", hint: "Nume, telefon, poză" },
     { tab: "password", label: "Parola mea", hint: "Schimbă parola" },
     { tab: "more", label: "Mai mult", main: true, phoneOnly: true },
   ];

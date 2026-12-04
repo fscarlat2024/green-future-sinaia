@@ -375,6 +375,33 @@ async function adminRoutes(req, env, ctx, parts) {
     await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(a.tokenHash).run();
     return json({ ok: true });
   }
+  // profilul proprietarului: numele afisat oaspetilor, telefonul (WhatsApp) si poza
+  if (first === "profile") {
+    if (!second && req.method === "GET") {
+      const r = await env.DB.prepare("SELECT email, display_name, phone, photo_at FROM admins WHERE id = ?").bind(a.id).first();
+      return json({ email: r.email, name: r.display_name || "", phone: r.phone || "", photo: r.photo_at ? `/api/hosts/${a.id}/photo?v=${r.photo_at}` : null });
+    }
+    if (!second && req.method === "PUT") {
+      const b = await readJson(req);
+      const name = String(b.name || "").trim().slice(0, 60);
+      const phone = String(b.phone || "").trim().slice(0, 30);
+      if (phone && !/^\+?[\d\s().-]{9,20}$/.test(phone)) fail(400, "invalid_phone");
+      await env.DB.prepare("UPDATE admins SET display_name = ?, phone = ? WHERE id = ?").bind(name || null, phone || null, a.id).run();
+      return json({ ok: true });
+    }
+    if (second === "photo" && req.method === "POST") {
+      const data = new Uint8Array(await req.arrayBuffer());
+      if (data.length > 600000) fail(413, "photo_too_large");
+      if (data.length < 500 || data[0] !== 0xff || data[1] !== 0xd8 || data[2] !== 0xff) fail(400, "invalid_photo");
+      const at = Date.now();
+      await env.DB.prepare("UPDATE admins SET photo = ?, photo_at = ? WHERE id = ?").bind(data, at, a.id).run();
+      return json({ photo: `/api/hosts/${a.id}/photo?v=${at}` });
+    }
+    if (second === "photo" && req.method === "DELETE") {
+      await env.DB.prepare("UPDATE admins SET photo = NULL, photo_at = NULL WHERE id = ?").bind(a.id).run();
+      return json({ ok: true });
+    }
+  }
   // schimbarea parolei: cere parola actuala; celelalte dispozitive sunt deconectate, cel curent ramane logat
   if (first === "password" && req.method === "POST") {
     const b = await readJson(req);
@@ -2055,6 +2082,12 @@ async function api(req, env, ctx, url) {
     if (!row) return new Response("Not found", { status: 404, headers: CORS });
     return new Response(new Uint8Array(row.data), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
   }
+  // poza de profil a proprietarului, pentru pagina apartamentului
+  if (first === "hosts" && second && third === "photo" && req.method === "GET") {
+    const row = await env.DB.prepare("SELECT photo FROM admins WHERE id = ? AND photo IS NOT NULL").bind(Number(second)).first();
+    if (!row) return new Response("Not found", { status: 404, headers: CORS });
+    return new Response(new Uint8Array(row.photo), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
+  }
   if (first === "photos" && second && req.method === "GET") {
     const row = await env.DB.prepare("SELECT data FROM property_photos WHERE id = ?").bind(Number(second)).first();
     if (!row) return new Response("Not found", { status: 404, headers: CORS });
@@ -2142,10 +2175,17 @@ ${q.message.slice(0, 600)}`));
     if (third === "contact") {
       const p = await getProperty(env, second);
       if (!p || p.status !== "published") fail(404, "not_found");
-      let d = String(p.owner_phone || "").replace(/\D/g, "");
+      // gazda = proprietarul legat de apartament (nu administratorul site-ului)
+      const host = await env.DB.prepare(
+        "SELECT a.id, a.display_name, a.phone, a.photo_at FROM admin_properties ap JOIN admins a ON a.id = ap.admin_id WHERE ap.property_slug = ? AND a.role = 'owner' ORDER BY a.id LIMIT 1"
+      ).bind(p.slug).first();
+      let d = String(p.owner_phone || host?.phone || "").replace(/\D/g, "");
       if (d.startsWith("00")) d = d.slice(2);
       else if (d.startsWith("0")) d = "40" + d.slice(1);
-      return json({ whatsapp: d.length >= 10 && d.length <= 15 ? d : null, name: p.name });
+      return json({
+        whatsapp: d.length >= 10 && d.length <= 15 ? d : null, name: p.name,
+        host: host && (host.display_name || host.photo_at) ? { name: host.display_name || null, photo: host.photo_at ? `/api/hosts/${host.id}/photo?v=${host.photo_at}` : null } : null,
+      });
     }
     if (third === "amenities") {
       const p = await getProperty(env, second);

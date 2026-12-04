@@ -154,13 +154,19 @@
     // harta e acum jos, in subsolul paginii
     // "Scrie proprietarului" sta in coloana din dreapta, chiar deasupra capatului randului de miniaturi
     if (owner) side.append(owner);
-    if (o.slug) window.gfWhatsApp?.(o.slug, o.name, (a) => side.append(a), "btn btn-outline pg-owner pg-wa");
+    if (o.slug) window.gfWhatsApp?.(o.slug, o.name, (a) => side.append(a), "btn btn-outline pg-owner pg-wa", (hostEl) => (owner ? owner.before(hostEl) : side.append(hostEl)));
     box.replaceChildren(grid, side, bottom || "");
     box.hidden = false;
   }
   window.gfPhotoGrid = build;
-  window.gfWhatsApp = (slug, name, put, cls) => {
+  window.gfWhatsApp = (slug, name, put, cls, putHost) => {
     fetch(`/api/properties/${encodeURIComponent(slug)}/contact`).then((r) => (r.ok ? r.json() : null)).then((c) => {
+      if (c && c.host && putHost) {
+        const pic = c.host.photo ? el("img", "pg-host-pic") : el("span", "pg-host-pic", (c.host.name || "?").slice(0, 1).toUpperCase());
+        if (c.host.photo) { pic.src = c.host.photo; pic.alt = ""; }
+        const txt = el("div", "pg-host-t", el("small", null, lang === "en" ? "Your host" : "Gazda ta"), el("b", null, c.host.name || (lang === "en" ? "The owner" : "Proprietarul")));
+        putHost(el("div", "pg-host", pic, txt));
+      }
       if (!c || !c.whatsapp) return;
       const apt = name || c.name;
       const text = lang === "en"

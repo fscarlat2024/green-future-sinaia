@@ -1341,3 +1341,15 @@ body:has(main[data-apartment][hidden]):not(.ap-is-missing) main[data-apartment] 
 .pg-wa, .bk-wa { border-color: #25D366 !important; color: #25D366 !important; }
 .pg-wa:hover, .bk-wa:hover { background: #25D366 !important; color: #0b1a10 !important; }
 .pg-aside > .pg-wa { width: 100%; margin-top: .5rem; }
+
+/* profilul proprietarului: in panou si pe pagina apartamentului */
+.prof-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.prof-pic { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-size: 2rem; color: var(--accent); flex: none; }
+.prof-pic img { width: 100%; height: 100%; object-fit: cover; }
+.prof-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.prof-up { position: relative; overflow: hidden; cursor: pointer; }
+.prof-up input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pg-host { display: flex; align-items: center; gap: .7rem; width: 100%; margin-top: .6rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pg-host-pic { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); font-weight: 700; }
+.pg-host-t { display: grid; line-height: 1.2; }
+.pg-host-t small { color: var(--ink-soft); font-size: .75rem; }
