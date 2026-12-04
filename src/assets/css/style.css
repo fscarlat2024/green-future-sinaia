@@ -873,7 +873,8 @@ html.gf-app:has(#chat) header.nav, html.gf-app:has(#chat) .gf-tabs, html.gf-app:
 html.gf-app:has(#chat) body { padding-bottom: 0; }
 .chat-page { max-width: 720px; margin: 0 auto; }
 .chat { display: flex; flex-direction: column; height: calc(100dvh - 130px); min-height: 380px; }
-html.gf-app .chat { height: 100dvh; }
+/* in aplicatie conversatia ocupa exact ecranul: antetul sus, campul de scris lipit jos */
+html.gf-app .chat { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 50; background: var(--ground); }
 .chat-head { display: flex; align-items: center; gap: .5rem; padding: .7rem .9rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .chat-back { width: 2.2rem; height: 2.2rem; flex: none; background: none; border: 0; color: var(--accent); font-size: 1.7rem; line-height: 1; cursor: pointer; }
 .chat-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; padding: 1rem .9rem; overflow-y: auto; }
@@ -886,6 +887,8 @@ html.gf-app .chat { height: 100dvh; }
 .chat-form { display: flex; align-items: flex-end; gap: .5rem; padding: .6rem .9rem calc(.6rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
 .chat-form textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 16px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: .55rem .75rem; -webkit-user-select: text; user-select: text; }
 .chat .bk-err { margin: 0 .9rem .4rem; }
+.chat-form textarea { min-height: 46px; line-height: 1.35; }
+.chat-form .btn { flex: none; width: auto; min-width: 0; height: 46px; padding: 0 1.1rem; font-size: .8rem; letter-spacing: .06em; }
 .chat-badge { flex: none; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .7rem; font-weight: 700; }
 .acc-chat { display: grid; gap: .2rem; padding: .7rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .9rem; }
 .acc-chat span:last-child:not(.chat-badge) { color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -1061,6 +1064,9 @@ html.gf-app .btn:active { transform: scale(.97); opacity: .85; }
 html.gf-app form > .btn, html.gf-app .acc-card > .btn, html.gf-app .offer .btn, html.gf-app .adm-form > .btn, html.gf-app .adm-inline > .btn { width: 100%; justify-self: stretch; }
 html.gf-app .cta-row .btn { flex: 1 1 100%; }
 html.gf-app .search .btn { min-height: 42px; height: 42px; padding-block: 0; font-size: 1rem; }
+/* conversatia: campul de scris lat, butonul Trimite mic, in dreapta */
+html.gf-app .chat-form > .btn { width: auto; flex: none; justify-self: auto; min-height: 46px; height: 46px; padding: 0 1.1rem; }
+html.gf-app .chat-form textarea { flex: 1 1 auto; width: auto; }
 html.gf-app .search input, html.gf-app .search select, html.gf-app .bk-field input, html.gf-app .bk-field select, html.gf-app .bk-field textarea, html.gf-app .adm select { border-radius: 10px; }
 html.gf-app .acc-link, html.gf-app .cart-cancel { min-height: 44px; padding: .55rem .95rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; }
 html.gf-app .cart-cancel { justify-self: stretch; width: 100%; color: var(--ink-soft); font-size: 1rem; }
