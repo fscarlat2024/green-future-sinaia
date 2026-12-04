@@ -58,7 +58,7 @@
   const lang = root.dataset.lang === "en" ? "en" : "ro";
   const T = {
     ro: {
-      checkin: "Sosire", checkout: "Plecare", pick: "Alege data", adults: "Adulți", children: "Copii", kidsSub: "până la 14 ani · peste 14 ani = adult", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => (a === 0 ? "sub 2 ani (gratuit)" : `${a} ani`), agesHint: "Alege vârsta fiecărui copil.",
+      checkin: "Sosire", checkout: "Plecare", pick: "Alege data", adults: "Adulți", children: "Copii", kidsSub: "sub 2 ani gratuit · peste 14 ani = adult", childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => (a === 0 ? "sub 2 ani" : `${a} ani`), agesHint: "Alege vârsta fiecărui copil.",
       pickDates: "Alege data sosirii și a plecării în calendar.", pickOut: "Alege acum data plecării.",
       nights: (n) => (n === 1 ? "1 noapte" : `${n} nopți`), cleaning: "Curățenie", total: "Total", club: (l, p) => `Reducere ${l} (${p}%)`,
       joinHint: "Cu un cont Green Future Club, rezervarea îți aduce reduceri la sejururile viitoare.", join: "Creează cont",
@@ -90,7 +90,7 @@
       generic: "Nu am putut finaliza. Te rugăm să încerci din nou sau să ne scrii.",
     },
     en: {
-      checkin: "Check-in", checkout: "Check-out", pick: "Select date", adults: "Adults", children: "Children", kidsSub: "up to 14 · over 14 = adult", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => (a === 0 ? "under 2 (free)" : `${a} years`), agesHint: "Please choose the age of each child.",
+      checkin: "Check-in", checkout: "Check-out", pick: "Select date", adults: "Adults", children: "Children", kidsSub: "under 2 free · over 14 = adult", childAge: (n) => `Age of child ${n}`, ageOpt: (a) => (a === 0 ? "under 2" : `${a} years`), agesHint: "Please choose the age of each child.",
       pickDates: "Select your check-in and check-out dates in the calendar.", pickOut: "Now select your check-out date.",
       nights: (n) => (n === 1 ? "1 night" : `${n} nights`), cleaning: "Cleaning", total: "Total", club: (l, p) => `${l} discount (${p}%)`,
       joinHint: "With a Green Future Club account, this booking earns you discounts on future stays.", join: "Create account",
