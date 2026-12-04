@@ -130,6 +130,14 @@
         h("button", { type: "button", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, h("b", null, "Ieși din cont"), h("span", null, "Te deconectezi de pe acest telefon"))));
   }
 
+  // ---------- ajutor (ghidul vine de la server, doar pentru conturile logate) ----------
+  async function renderHelp() {
+    const { html } = await api("help");
+    const body = h("div", { class: "adm-card gh-body adm-help" });
+    body.innerHTML = html;
+    fill(h("div", { class: "adm-head" }, h("h1", null, "Ajutor"), h("p", null, "Cum vorbești cu oaspeții, cum funcționează check-in-ul cu regulamentul și cum pornești notificările pe telefon.")), body);
+  }
+
   // ---------- recenzii ----------
   async function renderReviews() {
     const { reviews } = await api("reviews");
@@ -1002,7 +1010,7 @@
         h("button", { class: "btn btn-primary", type: "submit" }, "Schimbă parola"), say));
   }
 
-  const TABS = { profile: renderProfile, spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: () => renderSettings(), push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews };
+  const TABS = { profile: renderProfile, spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: () => renderSettings(), push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews, help: renderHelp };
   const ICON = {
     menu: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.500 10v10h13V10"/>',
@@ -1019,6 +1027,7 @@
     spa: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 15c1 0 1-.8 2-.8s1 .8 2 .8 1-.8 2-.8 1 .8 2 .8"/>',
     passes: '<path d="M3 15c2 0 2-1.500 4.500-1.500S9.500 15 12 15s2.500-1.500 4.500-1.500S19 15 21 15M3 19c2 0 2-1.500 4.500-1.500S9.500 19 12 19s2.500-1.500 4.500-1.500S19 19 21 19"/><path d="M8 12V6a2 2 0 0 1 4 0M12 12V6a2 2 0 0 1 4 0"/>',
     checkin: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.300"/><path d="M5.800 16.500c.6-1.700 1.800-2.500 3.200-2.500s2.600.8 3.200 2.500M14.500 10h4M14.500 13.500h3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.500V14M12 17.200v.1"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.500 8-6.500s7.200 2.500 8 6.500"/>',
     password: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     contacts: '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/>',
@@ -1052,6 +1061,7 @@
     ] : [
       { tab: "ownerpush", label: "Notificări", hint: "Mesaj către oaspeții tăi" },
     ]),
+    { tab: "help", label: "Ajutor", hint: "Mesaje, check-in, notificări" },
     { tab: "profile", label: "Profilul meu", hint: "Nume, telefon, poză" },
     { tab: "password", label: "Parola mea", hint: "Schimbă parola" },
     { tab: "more", label: "Mai mult", main: true, phoneOnly: true },

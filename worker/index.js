@@ -2,6 +2,7 @@
 // Auth panou: parola PBKDF2 + token Bearer (merge si in site, si in viitoarea aplicatie mobila).
 // Disponibilitatea e verificata in aceeasi instructiune SQL cu rezervarea, ca doi oaspeti
 // sa nu poata prinde aceeasi perioada.
+import { OWNER_HELP } from "./help.js";
 import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, brevoKeepAlive } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
@@ -374,6 +375,8 @@ async function adminRoutes(req, env, ctx, parts) {
     }
   }
   if (first === "checkins") return checkinAdminRoutes(req, env, a, parts);
+  // ghidul pentru proprietari: doar pentru conturile logate (nu e pagina publica)
+  if (first === "help" && req.method === "GET") return json({ html: OWNER_HELP });
   if (first === "spa") return spaAdminRoutes(req, env, ctx, parts);
 
   if (first === "logout" && req.method === "POST") {
