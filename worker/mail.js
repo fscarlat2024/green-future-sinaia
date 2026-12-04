@@ -49,13 +49,13 @@ const wrap = (title, body, brand) => {
 const details = (p, b, lang, brand) => {
   const clubName = (brand && brand.clubName) || "Green Future Club";
   const L = lang === "en"
-    ? { code: "Booking code", apt: "Apartment", in: "Check-in", out: "Check-out", guests: "Guests", discount: `${clubName} discount`, total: "Total", pay: "pay at the property" }
-    : { code: "Cod rezervare", apt: "Apartament", in: "Sosire", out: "Plecare", guests: "Oaspeți", discount: `Reducere ${clubName}`, total: "Total", pay: "plată la proprietate" };
+    ? { code: "Booking code", apt: "Apartment", in: "Check-in", out: "Check-out", guests: "Guests", discount: `${clubName} discount`, total: "Total", pay: "to pay to the host" }
+    : { code: "Cod rezervare", apt: "Apartament", in: "Sosire", out: "Plecare", guests: "Oaspeți", discount: `Reducere ${clubName}`, total: "Total", pay: "de plătit proprietarului" };
   const row = (k, v) => `<tr><td style="padding:5px 12px 5px 0;color:#C4C2B5">${k}</td><td style="padding:5px 0;color:#F1EDE3"><b>${esc(v)}</b></td></tr>`;
   return `<table style="border-collapse:collapse;font-size:15px">
     ${row(L.code, b.code)}${row(L.apt, p.name)}
     ${row(L.in, `${fmt(b.checkin, lang)}, ${p.checkin_time}`)}${row(L.out, `${fmt(b.checkout, lang)}, ${p.checkout_time}`)}
-    ${row(L.guests, guestsText(b, lang))}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid online" : "plătit online") : L.pay})`)}</table>`;
+    ${row(L.guests, guestsText(b, lang))}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid" : "plătit") : L.pay})`)}</table>`;
 };
 
 // Fara email de proprietar, rezervarea ajunge la adresa site-ului, redirectionata catre administrator.
