@@ -168,6 +168,10 @@
         putHost(el("div", "pg-host", pic, txt));
       }
       if (!c || !c.whatsapp) return;
+      // cu cont: totul ramane in conversatia "Scrie proprietarului", fara WhatsApp; fara cont, WhatsApp ramane
+      let logged = false;
+      try { logged = !!localStorage.getItem("gf_guest_token"); } catch {}
+      if (logged) return;
       const apt = name || c.name;
       const text = lang === "en"
         ? `Hello, I found ${apt} on greenfuturesinaia.com. Is it available on these dates: `
