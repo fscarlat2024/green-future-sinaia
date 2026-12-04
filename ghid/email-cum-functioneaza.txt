@@ -1,6 +1,6 @@
 Bună ziua,
 
-Vă trimitem atașat un material scurt despre cum funcționează rezervările de pe site, ca să știți la ce să vă așteptați: ce primește oaspetele, ce primiți dumneavoastră și ce aveți de făcut la fiecare pas.
+Vă trimitem atașat un material despre cum funcționează rezervările de pe site. Conține emailurile exacte care pleacă la fiecare pas, către oaspete și către dumneavoastră, ce aveți de făcut și cum testați singur rezervarea și check-in-ul online.
 
 Pe scurt:
 1. Oaspetele rezervă, iar dumneavoastră primiți email și notificare pe telefon.
@@ -18,7 +18,7 @@ Pentru orice întrebare, ne puteți răspunde la acest email.
 
 Hello,
 
-Please find attached a short guide to how bookings on the site work: what the guest receives, what you receive and what you need to do at each step. In short: you confirm each booking in the panel within 24 hours, the guest pays you directly using your payment details, you tap "Payment received" when the money arrives, and the guest does the online check-in 2 days before arrival. The guide has an English version at the end.
+Please find attached a guide to how bookings on the site work, with the exact emails sent at each step, what you need to do and how to test booking and online check-in yourself. In short: you confirm each booking in the panel within 24 hours, the guest pays you directly using your payment details, you tap "Payment received" when the money arrives, and the guest does the online check-in 2 days before arrival. The guide has an English version at the end.
 
 If you have any questions, just reply to this email.
 

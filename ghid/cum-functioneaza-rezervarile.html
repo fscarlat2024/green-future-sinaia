@@ -44,16 +44,25 @@
   .foot { margin-top: 10px; font-size: 8.6pt; color: #6b6f66; border-top: 1px solid #e3dccb; padding-top: 8px; }
   .pb { page-break-before: always; }
 
-  .flow { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9pt; }
-  .flow th { background: #0C110D; color: #C8A45D; text-align: left; padding: 6px 8px; font-size: 8.6pt; letter-spacing: .03em; }
-  .flow th:first-child { border-radius: 8px 0 0 0; } .flow th:last-child { border-radius: 0 8px 0 0; }
-  .flow td { border-bottom: 1px solid #e6dfcd; padding: 6px 8px; vertical-align: top; }
-  .flow tr { page-break-inside: avoid; }
-  .flow td:first-child { width: 24%; font-weight: 600; }
-  .flow .who { display: block; font-size: 7.8pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a6a2a; margin-bottom: 2px; }
-  .mail { display: inline-block; background: #f3efe4; border: 1px solid #e3dccb; border-radius: 6px; padding: 0 5px; font-size: 8.4pt; font-style: italic; }
-  .do { color: #2E6B47; font-weight: 600; }
-  .check { columns: 2; column-gap: 18px; padding-left: 17px; }
+  body { font-size: 9.8pt; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin: 0 0 12px; page-break-inside: avoid; }
+  .stage .meta { border-left: 3px solid #C8A45D; padding: 2px 0 2px 10px; }
+  .stage .when { font-size: 7.8pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6a2a; }
+  .stage h3 { font-family: Georgia, serif; font-weight: 500; font-size: 13pt; margin: 2px 0 5px; color: #0C110D; }
+  .stage p { margin: 0 0 5px; }
+  .who { display: inline-block; font-size: 7.6pt; font-weight: 700; letter-spacing: .05em; border-radius: 999px; padding: 1px 8px; margin: 0 0 6px; }
+  .who.g { background: #e8f0ea; color: #2E6B47; } .who.o { background: #f6ecd6; color: #8a6a2a; }
+  .shot { border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.18); border: 1px solid #d9d2c0; }
+  .shot img { display: block; width: 100%; }
+  .subj { font-size: 8.2pt; color: #555; margin: 0 0 4px; } .subj b { color: #1d2a20; }
+  .todo { background: #eef6f0; border-radius: 8px; padding: 6px 9px; color: #2E6B47; font-weight: 600; font-size: 9pt; margin-top: 6px; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 6px 0 10px; }
+  .mini figure { margin: 0; page-break-inside: avoid; }
+  .mini figcaption { font-size: 8.4pt; margin: 0 0 4px; } .mini figcaption b { display: block; font-size: 9pt; }
+  .test { border: 1px solid #e3dccb; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; page-break-inside: avoid; }
+  .test h3 { margin: 0 0 6px; font-size: 11pt; }
+  .test ol { margin: 0; padding-left: 18px; } .test li { margin: 3px 0; }
+  .got { color: #2E6B47; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -61,124 +70,77 @@
 <div class="cover">
   <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7 8 6 13 8 17c1.2 2.4 3 3.5 4 4 1-.5 2.8-1.6 4-4 2-4 1-9-4-15Z" fill="#C8A45D"/></svg>Green Future Sinaia</div>
   <h1>Cum funcționează rezervările</h1>
-  <p>De la rezervare până la recenzie: ce primește oaspetele, ce primiți dumneavoastră și ce aveți de făcut la fiecare pas.</p>
-  <div class="ed">Decembrie 2026 · <i>English version at the end</i></div>
+  <p>Emailurile exacte care pleacă la fiecare pas, ce aveți de făcut și cum testați singur rezervarea și check-in-ul.</p>
+  <div class="ed">Decembrie 2026 · exemplele folosesc un apartament și un oaspete fictive</div>
 </div>
 
-<section>
-<h2><span class="no">1</span>Pe scurt</h2>
-<div class="step"><div class="n">1</div><div><p><b>Oaspetele rezervă</b> pe site sau în aplicație. Primiți email și notificare pe telefon.</p></div></div>
-<div class="step"><div class="n">2</div><div><p><b>Confirmați rezervarea</b> în panou, la <span class="path">Rezervări</span>, în cel mult 24 de ore.</p></div></div>
-<div class="step"><div class="n">3</div><div><p><b>Oaspetele primește confirmarea cu datele dumneavoastră de plată</b> și vă plătește direct, prin transfer bancar sau Revolut.</p></div></div>
-<div class="step"><div class="n">4</div><div><p><b>Când primiți banii</b>, apăsați <b>Am primit plata</b>. Oaspetele primește confirmarea că totul e în regulă.</p></div></div>
-<div class="step"><div class="n">5</div><div><p><b>Cu 2 zile înainte de sosire</b>, oaspetele face check-in-ul online: poza buletinului și regulamentul. Primiți email, iar el primește Wi-Fi-ul și instrucțiunile de acces.</p></div></div>
-<div class="step"><div class="n">6</div><div><p><b>După plecare</b>, oaspetele e rugat să lase o recenzie. Primiți email când o lasă.</p></div></div>
-<div class="tip"><b>Rezervarea directă e fără comision.</b> Toate emailurile către oaspete pleacă automat de pe rezervari@greenfuturesinaia.com. Dacă oaspetele răspunde la un astfel de email, răspunsul vă vine direct dumneavoastră.</div>
-</section>
+<div class="tip"><b>Pe scurt:</b> oaspetele rezervă → dumneavoastră confirmați în 24 de ore → oaspetele primește datele de plată și vă plătește direct → apăsați „Am primit plata” → cu 2 zile înainte face check-in online → după plecare e rugat să lase o recenzie. Toate emailurile pleacă automat de pe rezervari@greenfuturesinaia.com; dacă oaspetele răspunde, răspunsul vă vine dumneavoastră.</div>
 
-<section style="page-break-inside:auto">
-<h2><span class="no">2</span>Pas cu pas: ce se trimite și când</h2>
-<table class="flow">
-<tr><th>Momentul</th><th>Oaspetele primește</th><th>Dumneavoastră primiți / faceți</th></tr>
-<tr><td>Oaspetele trimite rezervarea</td>
-<td>Email <span class="mail">Am primit cererea ta de rezervare</span>: perioada e reținută pentru el, iar răspunsul vine în cel mult 24 de ore. Dacă ați completat datele de plată, află că instrucțiunile de plată vin după confirmare.</td>
-<td>Email <span class="mail">Rezervare nouă</span> cu datele oaspetelui și notificare pe telefon.<br><span class="do">De făcut: Confirmă sau Refuză în panou, în 24 de ore.</span></td></tr>
-<tr><td>Confirmați rezervarea</td>
-<td>Email <span class="mail">Rezervarea ta este confirmată</span> și notificare în aplicație, cu: detaliile sejurului, <b>datele de plată</b> (titular, IBAN, bancă, Revolut cu cod QR), butonul de anulare și linkul de check-in online.</td>
-<td>Rezervarea apare <b>Confirmată</b> și <b>Neplătită</b>. Zilele se închid automat și în calendarul pe care îl dați Booking și Airbnb.</td></tr>
-<tr><td>Refuzați rezervarea</td>
-<td>Email <span class="mail">Rezervarea nu a putut fi confirmată</span>. Nu i s-a reținut nicio sumă.</td>
-<td>Perioada se eliberează pe site.</td></tr>
-<tr><td>Nu răspundeți în 24 de ore</td>
-<td>Email <span class="mail">Cererea de rezervare a expirat</span>.</td>
-<td>Cererea expiră singură și perioada se eliberează. Vă recomandăm să nu lăsați cererile să expire.</td></tr>
-<tr><td>Oaspetele plătește</td>
-<td>Plătește direct în contul dumneavoastră, cu codul rezervării la detalii.</td>
-<td><span class="do">De făcut: când vedeți banii în cont, apăsați Am primit plata la rezervare.</span></td></tr>
-<tr><td>Apăsați „Am primit plata”</td>
-<td>Email <span class="mail">Plata a fost primită</span>: totul este în regulă, îl așteptați.</td>
-<td>Rezervarea apare <b>Plătită</b>.</td></tr>
-<tr><td>Cu 2 zile înainte de sosire</td>
-<td>Email și notificare <span class="mail">Check-in online</span> cu linkul, doar dacă nu a făcut deja check-in-ul.</td>
-<td>Nimic de făcut.</td></tr>
-<tr><td>Oaspetele face check-in online</td>
-<td>Vede pe ecran și primește pe email <b>Informațiile pentru sejur</b> (Wi-Fi, acces, parcare), dacă le-ați completat.</td>
-<td>Email <span class="mail">Check-in nou</span> și notificare. Poza buletinului și acordul pentru regulament sunt în panou, la <span class="path">Check-in</span>. Poza se șterge automat la 30 de zile după plecare.</td></tr>
-<tr><td>Oaspetele anulează</td>
-<td>Email <span class="mail">Rezervarea a fost anulată</span>. Poate anula singur doar în perioada de anulare gratuită setată de dumneavoastră.</td>
-<td>Email <span class="mail">Rezervare anulată de oaspete</span>. Perioada se eliberează.</td></tr>
-<tr><td>Anulați dumneavoastră</td>
-<td>Email <span class="mail">Rezervarea a fost anulată</span>.</td>
-<td>Banii primiți deja îi returnați direct oaspetelui.</td></tr>
-<tr><td>A doua zi după plecare</td>
-<td>Email și notificare <span class="mail">Cum a fost sejurul?</span> cu rugămintea de a lăsa o recenzie.</td>
-<td>Email <span class="mail">Recenzie nouă</span> când oaspetele o lasă.</td></tr>
-</table>
-<div class="warn"><b>Rezervare instantă:</b> dacă ați bifat-o în setările apartamentului, rezervarea se confirmă singură. Oaspetele primește direct emailul de confirmare cu datele de plată, iar dumneavoastră primiți emailul <span class="mail">Rezervare nouă</span>.</div>
-</section>
+<h2><span class="no">1</span>Rezervarea</h2>
+<div class="stage"><div class="meta"><div class="when">Imediat după rezervare</div><h3>Cererea ajunge la oaspete</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Află că perioada e reținută pentru el, că răspunsul vine în cel mult 24 de ore și că după confirmare primește cum plătește.</p></div>
+<div><p class="subj">Subiect: <b>Am primit cererea ta de rezervare - GF7K2M</b></p><div class="shot"><img src="emails-exemplu/g-received.png" alt=""></div></div></div>
+<div class="stage"><div class="meta"><div class="when">Imediat după rezervare</div><h3>Rezervare nouă</h3><span class="who o">DUMNEAVOASTRĂ PRIMIȚI</span><p>Pe adresa contului, cu datele și telefonul oaspetelui. Primiți și notificare pe telefon.</p><div class="todo">De făcut: în panou, la Rezervări, apăsați Confirmă sau Refuză în cel mult 24 de ore.</div></div>
+<div><p class="subj">Subiect: <b>Rezervare nouă: Apartament Exemplu, GF7K2M</b></p><div class="shot"><img src="emails-exemplu/o-new.png" alt=""></div></div></div>
+<div class="stage"><div class="meta"><div class="when">După ce confirmați</div><h3>Confirmarea, cu datele de plată</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Conține detaliile sejurului, datele dumneavoastră de plată din „Profilul meu → Plata de la oaspeți” (aici cu IBAN și Revolut de exemplu), linkul de anulare și linkul de check-in online. Revolut apare și ca cod QR pe pagina rezervării.</p></div>
+<div><p class="subj">Subiect: <b>Rezervarea ta este confirmată - GF7K2M</b></p><div class="shot"><img src="emails-exemplu/g-confirmed.png" alt=""></div></div></div>
+<div class="stage"><div class="meta"><div class="when">După ce apăsați „Am primit plata”</div><h3>Plata confirmată</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Oaspetele știe că totul este în regulă. În panou rezervarea apare Plătită.</p><div class="todo">De făcut: apăsați Am primit plata la rezervare când vedeți banii în cont.</div></div>
+<div><p class="subj">Subiect: <b>Plata a fost primită - GF7K2M</b></p><div class="shot"><img src="emails-exemplu/g-paid.png" alt=""></div></div></div>
 
-<section>
-<h2><span class="no">3</span>Mesaje, întrebări și calendar</h2>
-<ul>
-  <li><b>Mesaje de la oaspeți cu cont:</b> notificare pe telefon la fiecare mesaj și email la primul mesaj necitit. Răspundeți din panou, la <span class="path">Mesaje</span>; oaspetele primește răspunsul ca notificare sau pe email.</li>
-  <li><b>Oaspeți fără cont:</b> vă scriu pe WhatsApp, la numărul din <span class="path">Profilul meu</span>.</li>
-  <li><b>Întrebări de pe pagina apartamentului:</b> vin pe email, cu adresa oaspetelui, ca să-i puteți răspunde direct.</li>
-  <li><b>Suprapunere în calendar:</b> dacă Booking sau Airbnb arată ocupată o perioadă care se suprapune cu o rezervare de pe site, primiți email <span class="mail">Suprapunere în calendar</span> și o rezolvați manual.</li>
-</ul>
-</section>
+<h2><span class="no">2</span>Check-in-ul online</h2>
+<div class="stage"><div class="meta"><div class="when">Cu 2 zile înainte de sosire</div><h3>Amintirea de check-in</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Pleacă doar dacă oaspetele nu a făcut deja check-in-ul. Primește și notificare, dacă are aplicația.</p></div>
+<div><p class="subj">Subiect: <b>Check-in online pentru Apartament Exemplu - GF7K2M</b></p><div class="shot"><img src="emails-exemplu/g-reminder.png" alt=""></div></div></div>
+<div class="stage"><div class="meta"><div class="when">Când oaspetele trimite check-in-ul</div><h3>Informațiile pentru sejur</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Textul scris de dumneavoastră la Apartamente → Informații pentru oaspeți: Wi-Fi, acces, parcare. Oaspetele îl vede și pe ecran. Dacă rubrica e goală, emailul nu pleacă.</p></div>
+<div><p class="subj">Subiect: <b>Informații pentru sejurul la Apartament Exemplu</b></p><div class="shot"><img src="emails-exemplu/g-info.png" alt=""></div></div></div>
+<div class="stage"><div class="meta"><div class="when">Când oaspetele trimite check-in-ul</div><h3>Check-in nou</h3><span class="who o">DUMNEAVOASTRĂ PRIMIȚI</span><p>Poza buletinului și acordul pentru regulament sunt în panou, la Check-in. Poza se șterge automat la 30 de zile după plecare.</p></div>
+<div><p class="subj">Subiect: <b>Check-in nou: Apartament Exemplu</b></p><div class="shot"><img src="emails-exemplu/o-checkin.png" alt=""></div></div></div>
 
-<section>
-<h2><span class="no">4</span>Rezervările de pe Booking și Airbnb</h2>
-<p>Pentru oaspeții veniți de pe Booking sau Airbnb nu trimitem noi emailuri, pentru că nu le avem adresa. Ca să facă și ei check-in online:</p>
-<div class="step"><div class="n">1</div><div><p>La <span class="path">Apartamente → Check-in online</span> apăsați <b>Copiază linkul</b>.</p></div></div>
-<div class="step"><div class="n">2</div><div><p>Trimiteți-l oaspetelui pe WhatsApp sau prin mesajele Booking. Oaspetele completează datele, trimite poza buletinului, bifează regulamentul și își lasă emailul, ca să primească informațiile pentru sejur.</p></div></div>
-<p>Plata, în cazul lor, rămâne cea stabilită pe Booking sau Airbnb.</p>
-</section>
+<h2><span class="no">3</span>După sejur, mesaje și alte situații</h2>
+<div class="stage"><div class="meta"><div class="when">A doua zi după plecare</div><h3>Cererea de recenzie</h3><span class="who g">OASPETELE PRIMEȘTE</span><p>Oaspetele dă note pentru curățenie, confort, locație, gazdă și raport calitate-preț. Când o lasă, primiți emailul „Recenzie nouă”.</p></div>
+<div><p class="subj">Subiect: <b>Cum a fost sejurul la Apartament Exemplu?</b></p><div class="shot"><img src="emails-exemplu/g-review.png" alt=""></div></div></div>
+<div class="mini">
+  <figure><figcaption><b>Recenzie nouă</b>primiți când oaspetele lasă recenzia</figcaption><div class="shot"><img src="emails-exemplu/o-review.png" alt=""></div></figure>
+  <figure><figcaption><b>Mesaj nou</b>primiți la primul mesaj necitit al unui oaspete cu cont</figcaption><div class="shot"><img src="emails-exemplu/o-message.png" alt=""></div></figure>
+  <figure><figcaption><b>Rezervare anulată de oaspete</b>primiți când oaspetele anulează</figcaption><div class="shot"><img src="emails-exemplu/o-cancelled.png" alt=""></div></figure>
+</div>
+<div class="mini">
+  <figure><figcaption><b>Rezervarea nu a putut fi confirmată</b>oaspetele, când refuzați</figcaption><div class="shot"><img src="emails-exemplu/g-declined.png" alt=""></div></figure>
+  <figure><figcaption><b>Cererea de rezervare a expirat</b>oaspetele, dacă nu răspundeți în 24 de ore</figcaption><div class="shot"><img src="emails-exemplu/g-expired.png" alt=""></div></figure>
+  <figure><figcaption><b>Rezervarea a fost anulată</b>oaspetele, la orice anulare</figcaption><div class="shot"><img src="emails-exemplu/g-cancelled.png" alt=""></div></figure>
+</div>
+<div class="warn"><b>Rezervare instantă:</b> dacă e pornită în setările apartamentului, rezervarea se confirmă singură și oaspetele primește direct confirmarea cu datele de plată. <b>Booking și Airbnb:</b> oaspeților de acolo nu le trimitem emailuri; le trimiteți dumneavoastră linkul de check-in, din Apartamente → Check-in online → Copiază linkul.</div>
 
-<section>
-<h2><span class="no">5</span>Ce trebuie să aveți completat</h2>
-<ul class="check">
-  <li><b>Telefon WhatsApp și nume</b>, în <span class="path">Profilul meu</span>.</li>
-  <li><b>Datele de plată</b> (IBAN și/sau Revolut), în <span class="path">Profilul meu → Plata de la oaspeți</span>.</li>
-  <li><b>Regulamentul</b>, la <span class="path">Apartamente → Check-in online</span>; dacă nu îl schimbați, se folosește cel standard.</li>
-  <li><b>Informațiile pentru oaspeți</b> (Wi-Fi, acces, parcare), la <span class="path">Apartamente</span>.</li>
-  <li><b>Calendarul iCal de pe Booking/Airbnb</b>, ca să nu apară rezervări duble.</li>
-  <li><b>Notificările pornite</b> în aplicația Green Future, cu contul de proprietar.</li>
-</ul>
+<h2><span class="no">4</span>Testați singur</h2>
+<div class="test"><h3>Test 1 · Check-in-ul online (5 minute)</h3><ol>
+<li>În panou, la <span class="path">Apartamente → Check-in online</span>, apăsați <b>Copiază linkul</b> și deschideți-l pe telefon.</li>
+<li>Completați cu numele dumneavoastră, alegeți orice poză, bifați regulamentul și scrieți-vă emailul, dacă vi se cere.</li>
+<li><span class="got">Primiți:</span> emailul „Check-in nou” și notificare; dacă ați completat informațiile pentru oaspeți, și emailul „Informații pentru sejur”. Check-in-ul apare în panou, la <span class="path">Check-in</span>.</li>
+<li>La final apăsați <b>Șterge</b> la check-in-ul de test.</li></ol></div>
+<div class="test"><h3>Test 2 · Rezervare, plată, anulare (10 minute)</h3><ol>
+<li>Pe pagina apartamentului alegeți o perioadă liberă, peste câteva luni, și rezervați cu o adresă de email la care aveți acces.</li>
+<li><span class="got">Primiți:</span> ca oaspete „Am primit cererea”, ca proprietar „Rezervare nouă” și notificare.</li>
+<li>În panou, la <span class="path">Rezervări</span>, apăsați <b>Confirmă</b>. <span class="got">Primiți</span> confirmarea cu datele de plată; verificați că IBAN-ul și Revolut-ul sunt corecte.</li>
+<li>Apăsați <b>Am primit plata</b>. <span class="got">Primiți</span> „Plata a fost primită”.</li>
+<li>Apăsați <b>Anulează</b>. <span class="got">Primiți</span> „Rezervarea a fost anulată”, iar perioada se eliberează. Faceți testul repede: cât timp e activă, perioada apare ocupată și pe Booking, prin calendar.</li></ol></div>
 <p class="foot">Întrebări? Scrieți-ne la <b>rezervari@greenfuturesinaia.com</b>.</p>
-</section>
 
 <div class="lang">
 <div class="cover">
   <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7 8 6 13 8 17c1.2 2.4 3 3.5 4 4 1-.5 2.8-1.6 4-4 2-4 1-9-4-15Z" fill="#C8A45D"/></svg>Green Future Sinaia</div>
   <h1>How bookings work</h1>
-  <p>From booking to review: what the guest receives, what you receive and what you need to do at each step.</p>
+  <p>The emails sent at each step (shown above, in Romanian; guests who book in English get them in English), what you need to do and how to test it yourself.</p>
   <div class="ed">December 2026</div>
 </div>
-<section style="page-break-inside:auto">
-<h2><span class="no">1</span>Step by step</h2>
-<table class="flow">
-<tr><th>When</th><th>The guest receives</th><th>You receive / do</th></tr>
-<tr><td>The guest books</td><td>Email <span class="mail">We received your booking request</span>; the dates are held and an answer comes within 24 hours.</td><td>Email <span class="mail">New booking</span> and a phone notification.<br><span class="do">To do: Confirm or Decline in the panel within 24 hours.</span></td></tr>
-<tr><td>You confirm</td><td>Email <span class="mail">Your booking is confirmed</span> with the stay details, <b>your payment details</b> (holder, IBAN, bank, Revolut with QR code), a cancel button and the online check-in link.</td><td>The booking shows <b>Confirmed</b> and <b>Unpaid</b>. The dates close in the calendar Booking and Airbnb read.</td></tr>
-<tr><td>You decline / no answer in 24 h</td><td>Email <span class="mail">Your booking could not be confirmed</span> or <span class="mail">Your booking request expired</span>.</td><td>The dates are released.</td></tr>
-<tr><td>The guest pays</td><td>Pays directly into your account, with the booking code in the details.</td><td><span class="do">To do: when the money arrives, tap Payment received on the booking.</span></td></tr>
-<tr><td>You tap “Payment received”</td><td>Email <span class="mail">Payment received</span>: everything is in order.</td><td>The booking shows <b>Paid</b>.</td></tr>
-<tr><td>2 days before arrival</td><td>Email and notification with the online check-in link, if not done yet.</td><td>Nothing to do.</td></tr>
-<tr><td>Online check-in</td><td>Sees and gets by email your <b>stay information</b> (Wi-Fi, access, parking).</td><td>Email <span class="mail">New check-in</span> and a notification; the ID photo and rules consent are in the panel and the photo is deleted 30 days after check-out.</td></tr>
-<tr><td>Cancellation</td><td>Email <span class="mail">Your booking was cancelled</span>. Guests can cancel on their own only within your free-cancellation period.</td><td>Email if the guest cancels. If you cancel, refund any payment directly.</td></tr>
-<tr><td>Day after check-out</td><td>Email and notification asking for a review.</td><td>Email <span class="mail">New review</span> when it arrives.</td></tr>
-</table>
-<p>With <b>instant booking</b> on, bookings confirm themselves and the guest gets the confirmation with your payment details right away. All guest emails go from rezervari@greenfuturesinaia.com; replies come straight to you.</p>
-</section>
-<section>
-<h2><span class="no">2</span>Booking.com and Airbnb guests</h2>
-<p>We do not email them, since we do not have their address. Copy the link under <span class="path">Apartments → Online check-in</span> and send it to them on WhatsApp or through Booking messages; they leave their email in the form to get the stay information. Payment stays as agreed on Booking or Airbnb.</p>
-</section>
-<section>
-<h2><span class="no">3</span>What to have filled in</h2>
-<p>WhatsApp phone and name and <b>payment details</b> (My profile → Payments from guests), house rules and guest information (Apartments), the iCal calendar from Booking/Airbnb, and notifications on in the Green Future app. Questions: <b>rezervari@greenfuturesinaia.com</b>.</p>
-</section>
+<h2><span class="no">1</span>The steps</h2>
+<div class="step"><div class="n">1</div><div><p><b>The guest books.</b> They get “We received your booking request”; you get “New booking” and a phone notification. <span class="got">Confirm or Decline in the panel within 24 hours</span>, or the request expires.</p></div></div>
+<div class="step"><div class="n">2</div><div><p><b>You confirm.</b> The guest gets the confirmation with your payment details (IBAN, Revolut), the cancel link and the online check-in link, and pays you directly.</p></div></div>
+<div class="step"><div class="n">3</div><div><p><b>The money arrives.</b> <span class="got">Tap “Payment received”</span>; the guest gets “Payment received” and the booking shows Paid.</p></div></div>
+<div class="step"><div class="n">4</div><div><p><b>2 days before arrival</b> the guest gets the check-in link. When they check in, you get “New check-in” and they get your stay information (Wi-Fi, access, parking).</p></div></div>
+<div class="step"><div class="n">5</div><div><p><b>After the stay</b> the guest is asked for a review; you get “New review” when they leave one.</p></div></div>
+<p>Booking.com and Airbnb guests get no emails from us: send them the check-in link from Apartments → Online check-in → Copy link.</p>
+<h2><span class="no">2</span>Test it yourself</h2>
+<div class="test"><h3>Online check-in</h3><p>Copy the check-in link from Apartments → Online check-in, open it on your phone and fill it in with your own details and any photo. You get “New check-in” (and “Stay information” if you filled it in). Delete the test check-in in the panel afterwards.</p></div>
+<div class="test"><h3>Booking, payment, cancellation</h3><p>Book a free date a few months ahead with an email you can read. Confirm it in the panel, check your payment details in the confirmation, tap “Payment received”, then Cancel. Do it quickly: while active, the dates also show as busy on Booking.</p></div>
+<p class="foot">Questions? <b>rezervari@greenfuturesinaia.com</b></p>
 </div>
 
 </body>
