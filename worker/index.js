@@ -279,7 +279,11 @@ const staffBookingMessage = (p, b, title) => ({ title, body: `${p.name}: ${b.gue
 
 async function guestBooking(env, code, token) {
   const b = await env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
-  if (!b || !token || b.token_hash !== await sha256(token)) fail(404, "not_found");
+  if (!b || !token) fail(404, "not_found");
+  if (b.token_hash === await sha256(token)) return b;
+  // linkul din emailurile de confirmare/plata: token derivat din cheia apartamentului
+  const p = await getProperty(env, b.property_slug);
+  if (token !== await bookingCheckinToken(p, b.code, "manage")) fail(404, "not_found");
   return b;
 }
 
@@ -1464,7 +1468,8 @@ async function checkinContext(env, url) {
     const h = token ? await sha256(token) : "";
     if (!b || !token) fail(404, "not_found");
     const bp = await getProperty(env, b.property_slug);
-    if (b.token_hash !== h && b.checkin_token_hash !== h && token !== await bookingCheckinToken(bp, b.code)) fail(404, "not_found");
+    if (b.token_hash !== h && b.checkin_token_hash !== h && token !== await bookingCheckinToken(bp, b.code)
+      && token !== await bookingCheckinToken(bp, b.code, "manage")) fail(404, "not_found");
     if (!["pending", "confirmed"].includes(b.status)) fail(409, "booking_closed");
     return { p: bp, booking: b };
   }
@@ -2388,7 +2393,32 @@ ${q.message.slice(0, 600)}`));
         const b = await guestBooking(env, second, token);
         const p = await getProperty(env, b.property_slug);
         const payment = b.status === "confirmed" && b.payment_status !== "paid" ? await ownerPayment(env, b.property_slug) : null;
-        return json({ ...publicBooking(b, p), orders: await stayOrders(env, b, p), payment });
+        const email = String(b.guest_email || "").toLowerCase();
+        const hasAccount = !!email && !!((await env.DB.prepare("SELECT 1 FROM guests WHERE email = ?").bind(email).first())
+          || (await env.DB.prepare("SELECT 1 FROM admins WHERE email = ?").bind(email).first()));
+        return json({ ...publicBooking(b, p), orders: await stayOrders(env, b, p), payment,
+          account: { email: b.guest_email || null, phone: b.guest_phone || null, exists: hasAccount } });
+      }
+      // cont de oaspete direct din pagina rezervarii: datele vin din rezervare, iar emailul e deja dovedit prin link
+      if (third === "account" && req.method === "POST") {
+        await rateLimit(env, `register:${clientIp(req)}`, 10, 3600000);
+        const b = await guestBooking(env, second, token);
+        const body = await readJson(req);
+        if (body.accept !== true) fail(400, "accept_required");
+        const email = cleanEmail(b.guest_email);
+        const name = String(b.guest_name || "").trim().slice(0, 100);
+        const phone = String(body.phone || b.guest_phone || "").trim();
+        if (phone.replace(/\D/g, "").length < 6 || phone.length > 30) fail(400, "invalid_phone");
+        const pw = cleanPassword(body.password);
+        if (await env.DB.prepare("SELECT 1 FROM admins WHERE email = ?").bind(email).first()) fail(409, "email_taken");
+        const now = Date.now();
+        const res = await env.DB.prepare(
+          "INSERT OR IGNORE INTO guests (email, pass_hash, name, phone, lang, created_at, email_verified_at) VALUES (?,?,?,?,?,?,?)"
+        ).bind(email, await makePassword(pw), name || email, phone, body.lang === "en" ? "en" : "ro", now, now).run();
+        if (!res.meta.changes) fail(409, "email_taken");
+        const gid = res.meta.last_row_id;
+        await env.DB.prepare("UPDATE bookings SET guest_id = ? WHERE guest_id IS NULL AND lower(guest_email) = ?").bind(gid, email).run();
+        return json({ token: await guestSession(env, gid) }, 201);
       }
       if (third === "cancel" && req.method === "POST") {
         await rateLimit(env, `lookup:${clientIp(req)}`, 60, 3600000);

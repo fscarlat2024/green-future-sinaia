@@ -90,6 +90,66 @@
     return box;
   }
 
+
+  // propunere de cont: datele vin din rezervare, oaspetele alege doar parola
+  function accountBox(b) {
+    const en = lang === "en";
+    const A = en
+      ? { title: "Create your Green Future account?", text: "See your bookings in the app, write to the host and get notifications. We filled in the details from your booking; you only choose a password.",
+          name: "Name", email: "Email", phone: "Phone", pw: "Password", pwHint: "At least 8 characters, with an uppercase letter, a lowercase letter and a digit.",
+          accept: "I agree that my details are used for my account and bookings.", create: "Create account", later: "Not now",
+          done: "Your account is ready. You can find your booking and messages in the Account screen.", open: "Go to my account",
+          exists: "You already have an account with this email.", login: "Log in",
+          errors: { weak_password: "The password needs at least 8 characters, with at least one uppercase letter, one lowercase letter and one digit.", accept_required: "Please tick the consent box to continue.", email_taken: "An account with this email already exists. Please log in.", invalid_phone: "This phone number does not look right.", too_many_requests: "Too many attempts. Please try again later." } }
+      : { title: "Vrei să-ți faci cont Green Future?", text: "Îți vezi rezervările în aplicație, îi scrii direct proprietarului și primești notificări. Am completat datele din rezervare; alegi doar o parolă.",
+          name: "Nume", email: "Email", phone: "Telefon", pw: "Parolă", pwHint: "Cel puțin 8 caractere, cu o literă mare, o literă mică și o cifră.",
+          accept: "Sunt de acord ca datele mele să fie folosite pentru cont și rezervări.", create: "Creează contul", later: "Nu acum",
+          done: "Contul tău e gata. Rezervarea și mesajele le găsești pe ecranul Cont.", open: "Mergi la cont",
+          exists: "Ai deja cont cu această adresă de email.", login: "Intră în cont",
+          errors: { weak_password: "Parola trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", accept_required: "Bifează acordul pentru a continua.", email_taken: "Există deja un cont cu acest email. Intră în cont.", invalid_phone: "Numărul de telefon nu pare corect.", too_many_requests: "Prea multe încercări. Revino puțin mai târziu." } };
+    const accUrl = en ? "/en/account/" : "/cont/";
+    const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const box = mk("section", "mg-account");
+    const acc = b.account || {};
+    if (acc.exists) {
+      const a = mk("a", "btn btn-outline", A.login); a.href = accUrl;
+      box.append(mk("p", null, A.exists), a);
+      return box;
+    }
+    const form = mk("form", "mg-acc-form");
+    form.noValidate = true;
+    const field = (label, input, hint) => { const l = mk("label", "bk-field"); l.append(mk("span", null, label)); if (hint) l.append(mk("small", null, hint)); l.append(input); return l; };
+    const ro = (v) => { const i = mk("input"); i.value = v || ""; i.readOnly = true; i.className = "is-readonly"; return i; };
+    const phone = mk("input"); phone.type = "tel"; phone.name = "phone"; phone.maxLength = 30; phone.value = acc.phone || ""; phone.autocomplete = "tel";
+    const pw = mk("input"); pw.type = "password"; pw.name = "password"; pw.autocomplete = "new-password"; pw.maxLength = 200;
+    const chk = mk("label", "bk-check"); const cb = mk("input"); cb.type = "checkbox"; chk.append(cb, mk("span", null, A.accept));
+    const err = mk("p", "bk-err"); err.hidden = true; err.setAttribute("role", "alert");
+    const create = mk("button", "btn btn-primary", A.create); create.type = "submit";
+    const later = mk("button", "btn btn-ghost", A.later); later.type = "button";
+    const row = mk("div", "mg-acc-btns"); row.append(create, later);
+    form.append(field(A.name, ro(b.guestName)), field(A.email, ro(acc.email)), field(A.phone, phone), field(A.pw, pw, A.pwHint), chk, err, row);
+    box.append(mk("h2", null, A.title), mk("p", null, A.text), form);
+    later.addEventListener("click", () => { try { localStorage.setItem("gf_acc_later", "1"); } catch {} box.remove(); });
+    [pw, phone, cb].forEach((i) => i.addEventListener("input", () => { err.hidden = true; }));
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      err.hidden = true;
+      const fail = (k) => { err.textContent = A.errors[k] || T.failed; err.hidden = false; };
+      if (!cb.checked) return fail("accept_required");
+      const v = pw.value;
+      if (v.length < 8 || !/[a-z]/.test(v) || !/[A-Z]/.test(v) || !/\d/.test(v)) return fail("weak_password");
+      create.disabled = true;
+      const r = await fetch(url("/account"), { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: v, phone: phone.value.trim(), accept: true, lang }) }).catch(() => null);
+      const d = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok) { create.disabled = false; return fail(d.error); }
+      try { localStorage.setItem("gf_guest_token", d.token); } catch {}
+      const a = mk("a", "btn btn-primary", A.open); a.href = accUrl;
+      box.replaceChildren(mk("h2", null, A.title.replace("?", "")), mk("p", "mg-acc-done", A.done), a);
+    });
+    return box;
+  }
+
   function render(b) {
     const list = document.createElement("dl");
     list.className = "mg-list";
@@ -121,6 +181,9 @@
       root.append(box);
     }
     if (b.orders?.length) root.append(ordersBox(b.orders));
+    let hasSession = false, later = false;
+    try { hasSession = !!localStorage.getItem("gf_guest_token"); later = !!localStorage.getItem("gf_acc_later"); } catch {}
+    if (!hasSession && b.account && (b.account.exists || !later) && b.status !== "declined" && b.status !== "expired") root.append(accountBox(b));
     if (b.canCancel) {
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "btn btn-ghost"; btn.textContent = T.cancel;

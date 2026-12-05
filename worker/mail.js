@@ -6,9 +6,9 @@ const fmt = (d, lang) => new Date(d + "T00:00:00Z").toLocaleDateString(lang === 
 
 // token de check-in derivat din cheia apartamentului si codul rezervarii: acelasi in toate emailurile,
 // fara sa-l tinem in baza de date (tokenul initial al rezervarii nu se poate reface din hash)
-export async function bookingCheckinToken(p, code) {
+export async function bookingCheckinToken(p, code, purpose = "checkin") {
   if (!p?.checkin_key || !code) return "";
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${p.checkin_key}:checkin:${code}`));
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${p.checkin_key}:${purpose}:${code}`));
   return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 }
 
@@ -112,8 +112,10 @@ export async function mailGuest(env, p, b, kind, token) {
     : "";
   const path = lang === "en" ? "/en/booking/" : "/rezervare/";
   const site = brandSiteUrl(env, brand);
-  const manage = token
-    ? `<p style="margin-top:18px"><a href="${esc(site)}${path}?cod=${esc(b.code)}&t=${esc(token)}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${lang === "en" ? "View or cancel your booking" : "Vezi sau anulează rezervarea"}</a></p>`
+  // butonul de administrare apare in toate emailurile: fara tokenul initial, folosim unul derivat
+  const mTok = token || await bookingCheckinToken(p, b.code, "manage");
+  const manage = mTok
+    ? `<p style="margin-top:18px"><a href="${esc(site)}${path}?cod=${esc(b.code)}&t=${esc(mTok)}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${lang === "en" ? "View or cancel your booking" : "Vezi sau anulează rezervarea"}</a></p>`
     : "";
   // check-in online (buletin + regulament), cu rezervarea deja completata cand avem tokenul
   // check-in online pe site-ul apartamentului (Dandelion are pagina lui)
