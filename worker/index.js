@@ -5,7 +5,7 @@
 import { OWNER_HELP } from "./help.js";
 import { DEFAULT_HOUSE_RULES } from "./house-rules.js";
 import { cleanIban, cleanRevolut, ibanPretty, ownerPayment } from "./payment.js";
-import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive } from "./mail.js";
+import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive, bookingCheckinToken } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
 import { parseIcal, buildIcal } from "./ical.js";
@@ -1462,9 +1462,11 @@ async function checkinContext(env, url) {
   if (code) {
     const b = await env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
     const h = token ? await sha256(token) : "";
-    if (!b || !token || (b.token_hash !== h && b.checkin_token_hash !== h)) fail(404, "not_found");
+    if (!b || !token) fail(404, "not_found");
+    const bp = await getProperty(env, b.property_slug);
+    if (b.token_hash !== h && b.checkin_token_hash !== h && token !== await bookingCheckinToken(bp, b.code)) fail(404, "not_found");
     if (!["pending", "confirmed"].includes(b.status)) fail(409, "booking_closed");
-    return { p: await getProperty(env, b.property_slug), booking: b };
+    return { p: bp, booking: b };
   }
   const p = await getProperty(env, String(url.searchParams.get("p") || ""));
   const key = String(url.searchParams.get("k") || "");

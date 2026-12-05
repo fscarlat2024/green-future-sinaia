@@ -4,6 +4,14 @@ import { ownerPayment } from "./payment.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (d, lang) => new Date(d + "T00:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+// token de check-in derivat din cheia apartamentului si codul rezervarii: acelasi in toate emailurile,
+// fara sa-l tinem in baza de date (tokenul initial al rezervarii nu se poate reface din hash)
+export async function bookingCheckinToken(p, code) {
+  if (!p?.checkin_key || !code) return "";
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${p.checkin_key}:checkin:${code}`));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+
 const brevoKey = (env) => String(env.BREVO_API_KEY || "").replace(/^﻿/, "").trim();
 
 // Brand per apartament: dandelion are propriul site + culoare proprie. Restul merg sub umbrela Green Future.
@@ -109,9 +117,10 @@ export async function mailGuest(env, p, b, kind, token) {
     : "";
   // check-in online (buletin + regulament), cu rezervarea deja completata cand avem tokenul
   // check-in online pe site-ul apartamentului (Dandelion are pagina lui)
-  const checkinHref = token
-    ? `${site}${lang === "en" ? "/en/checkin/" : "/checkin/"}?b=${encodeURIComponent(b.code)}&t=${encodeURIComponent(token)}`
-    : p.checkin_key ? `${site}${lang === "en" ? "/en/checkin/" : "/checkin/"}?p=${encodeURIComponent(p.slug)}&k=${p.checkin_key}` : "";
+  const ciTok = token || await bookingCheckinToken(p, b.code);
+  const checkinHref = ciTok
+    ? `${site}${lang === "en" ? "/en/checkin/" : "/checkin/"}?b=${encodeURIComponent(b.code)}&t=${encodeURIComponent(ciTok)}`
+    : "";
   const checkin = (kind === "confirmed" || kind === "received") && checkinHref
     ? `<p style="margin-top:18px">${lang === "en" ? "Save time on arrival: send a photo of your ID and confirm the house rules online." : "Câștigi timp la sosire: trimite poza buletinului și confirmă regulamentul online."}</p><p><a href="${esc(checkinHref)}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${lang === "en" ? "Online check-in" : "Check-in online"}</a></p>`
     : "";
