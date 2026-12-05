@@ -58,6 +58,16 @@
       <a href="{{ home }}" class="brand">
         <img class="brand-full" src="/assets/img/brand/logo-full.png?v=3" width="147" height="90" alt="{{ site.name }}">
       </a>
+      <div class="nav-apps">
+        <a class="nav-app" href="https://apps.apple.com/us/app/green-future-sinaia/id6831655414" target="_blank" rel="noopener">
+          <img src="/assets/img/brand/qr-ios.png?v=1" width="68" height="68" alt="{{ 'Cod QR App Store' if lang == 'ro' else 'App Store QR code' }}">
+          <span><small>{{ 'Descarcă din' if lang == 'ro' else 'Download on the' }}</small><b>App Store</b></span>
+        </a>
+        <a class="nav-app" href="/android/" target="_blank" rel="noopener">
+          <img src="/assets/img/brand/qr-android.png?v=1" width="68" height="68" alt="{{ 'Cod QR Android' if lang == 'ro' else 'Android QR code' }}">
+          <span><small>{{ 'Descarcă pentru' if lang == 'ro' else 'Download for' }}</small><b>Android</b></span>
+        </a>
+      </div>
       <nav class="nav-links">
         {% if backLink %}<a href="{{ backLink }}" class="back-pill">&larr; <span class="hide-sm">{{ t.back_apts }}</span></a>{% endif %}
         <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a>

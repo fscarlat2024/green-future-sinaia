@@ -1464,3 +1464,16 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
 .brand-full { height: 68px; width: auto; display: block; }
 :root[data-theme="light"] .brand-full { background: #0D2A1D; border-radius: 10px; padding: 4px 8px; height: 62px; }
 @media (max-width: 619px) { .brand-full { height: 52px; } :root[data-theme="light"] .brand-full { height: 48px; padding: 3px 6px; } }
+
+/* coduri QR aplicatie in antet (doar pe ecrane mari, nu in aplicatie) */
+.nav-apps { display: none; }
+@media (min-width: 1320px) and (pointer: fine) {
+  .nav-apps { display: flex; align-items: center; gap: 1.1rem; margin-left: 2rem; padding-left: 1.6rem; border-left: 1px solid color-mix(in srgb, var(--ink-soft) 25%, transparent); }
+  .nav-app { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--ink); }
+  .nav-app img { width: 68px; height: 68px; border-radius: 8px; background: #fff; padding: 3px; box-shadow: 0 0 0 1px rgba(201,162,77,.45); transition: transform .15s ease; }
+  .nav-app:hover img { transform: scale(1.06); }
+  .nav-app span { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
+  .nav-app small { font-size: .72rem; color: var(--ink-soft); letter-spacing: .02em; }
+  .nav-app b { font-size: .95rem; font-weight: 600; color: var(--accent-strong); }
+}
+html.gf-app .nav-apps { display: none !important; }
