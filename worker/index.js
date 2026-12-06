@@ -1773,6 +1773,30 @@ async function sendCheckinReminders(env) {
       url: `${en ? "/en/checkin/" : "/checkin/"}?b=${encodeURIComponent(b.code)}&t=${token}`,
     }).catch(() => {});
   }
+
+  // a doua reamintire, cu o zi inainte de sosire, daca check-in-ul tot nu e facut.
+  // Linkul e cel derivat din rezervare, ca sa ramana valabile si linkurile trimise inainte.
+  const late = (await env.DB.prepare(
+    `SELECT b.*, p.name AS p_name, p.owner_email AS p_owner, p.checkin_key AS p_key FROM bookings b JOIN properties p ON p.slug = b.property_slug
+     WHERE b.status = 'confirmed' AND b.checkin_sent2_at IS NULL AND b.checkin = ? AND b.created_at < ?
+       AND (b.checkin_sent_at IS NULL OR b.checkin_sent_at < ?)
+       AND NOT EXISTS (SELECT 1 FROM checkins c WHERE c.booking_code = b.code)
+     ORDER BY b.checkin LIMIT 15`
+  ).bind(addDays(now, 1), Date.now() - 12 * 3600000, Date.now() - 12 * 3600000).all()).results;
+  for (const b of late) {
+    const p = { slug: b.property_slug, name: b.p_name, owner_email: b.p_owner, checkin_key: b.p_key };
+    const token = await bookingCheckinToken(p, b.code);
+    if (!token) continue;
+    const r = await env.DB.prepare("UPDATE bookings SET checkin_sent2_at = ? WHERE id = ? AND checkin_sent2_at IS NULL").bind(Date.now(), b.id).run();
+    if (!r.meta.changes) continue;
+    await mailCheckinReminder(env, p, b, token).catch((e) => console.error("checkin reminder 2", e));
+    const en = b.lang === "en";
+    await pushTo(env, [b.push_token], {
+      title: en ? `Check-in for ${p.name}, tomorrow` : `Check-in pentru ${p.name}, mâine`,
+      body: en ? "You arrive tomorrow: send your ID photo and confirm the rules." : "Sosiți mâine: trimiteți poza buletinului și confirmați regulamentul.",
+      url: `${en ? "/en/checkin/" : "/checkin/"}?b=${encodeURIComponent(b.code)}&t=${token}`,
+    }).catch(() => {});
+  }
 }
 
 // ---------- recenzii dupa sejur ----------
