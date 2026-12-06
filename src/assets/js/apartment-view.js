@@ -12,6 +12,8 @@
   fetch(`/api/properties/${encodeURIComponent(slug)}/details?lang=${lang}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((p) => {
     // titlul complet (pentru Google) il pune serverul; aici doar daca lipseste
     if (!document.title.includes(p.name)) document.title = `${p.name} - Green Future Sinaia`;
+    // continutul trimis de server (pentru motoarele de cautare) se reface aici, fara dubluri
+    ["dotari", "ap-desc", "ap-story"].forEach((id) => $(id)?.replaceChildren());
     $("ap-name").textContent = p.name;
     $("ap-sub").textContent = [lang === "en" ? `${p.capacity} guests` : `${p.capacity} persoane`, p.roomType].filter(Boolean).join(" · ");
     $("ap-tagline").textContent = p.tagline || "";

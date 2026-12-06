@@ -1159,11 +1159,36 @@ async function seoApartment(req, env, url) {
   const lang = url.pathname.startsWith("/en/") ? "en" : "ro";
   const tx = listingText(p, lang);
   const title = lang === "en" ? `${p.name} – accommodation in Sinaia with pool | Green Future Sinaia` : `${p.name} – cazare în Sinaia cu piscină | Green Future Sinaia`;
+  const en = lang === "en";
+  const extra = [en ? `${p.capacity} guests` : `${p.capacity} persoane`, p.base_price ? (en ? `from ${p.base_price} lei/night` : `de la ${p.base_price} lei/noapte`) : "",
+    en ? "pool, saunas and gym in the complex" : "piscină, saune și sală în complex"].filter(Boolean).join(" · ");
   const firstLine = (tx.tagline || tx.description || "").replace(/\s+/g, " ").trim();
-  const desc = (firstLine.length > 150 ? firstLine.slice(0, 147).replace(/\s\S*$/, "") + "…" : firstLine) || (lang === "en" ? `Apartment in Green Future Sinaia, with indoor pool, saunas and gym in the complex.` : `Apartament în Green Future Sinaia, cu piscină interioară, saune și sală de forță în complex.`);
+  const base = firstLine.length > 110 ? firstLine.slice(0, 107).replace(/\s\S*$/, "") + "…" : firstLine;
+  const desc = base ? `${base}${/[.!?…]$/.test(base) ? "" : "."} ${extra}.` : (en ? `Apartment in Green Future Sinaia, Str. Walter Mărăcineanu 20. ${extra}.` : `Apartament în Green Future Sinaia, Str. Walter Mărăcineanu 20. ${extra}.`);
   const canon = env.SITE_URL + aptPath(p.slug, lang);
-  const photo = (await photoIds(env, p.slug))[0];
+  const photos = await photoIds(env, p.slug);
+  const photo = photos[0];
   const setAttr = (attr, value) => ({ element(e) { e.setAttribute(attr, value); } });
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const paras = (s) => String(s || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${h(x)}</p>`).join("");
+  const unhide = { element(e) { e.removeAttribute("hidden"); } };
+  // continutul se trimite direct in pagina, ca sa-l vada si robotii fara JavaScript (ChatGPT, Bing, Google); scriptul il reface la fel
+  const amen = tx.amenities.map((a) => `<span><span class="ck">✓</span>${h(a)}</span>`).join("");
+  const bk = bookingOf(p);
+  let quotes = [];
+  try { quotes = (JSON.parse(p.booking_reviews || "[]") || []).slice(0, 6); } catch {}
+  const ld = {
+    "@context": "https://schema.org", "@type": "LodgingBusiness", name: p.name, url: canon,
+    description: (tx.description || tx.tagline || "").replace(/\s+/g, " ").trim().slice(0, 900),
+    image: photos.slice(0, 6).map((id) => env.SITE_URL + photoUrl(id)),
+    address: { "@type": "PostalAddress", streetAddress: "Str. Walter Mărăcineanu nr. 20", addressLocality: "Sinaia", addressRegion: "Prahova", addressCountry: "RO" },
+    containedInPlace: { "@type": "LodgingBusiness", name: "Green Future Sinaia", url: env.SITE_URL + "/" },
+    amenityFeature: tx.amenities.slice(0, 30).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+    ...(p.base_price ? { priceRange: en ? `from ${p.base_price} RON per night` : `de la ${p.base_price} lei / noapte` } : {}),
+    ...(bk ? { aggregateRating: { "@type": "AggregateRating", ratingValue: bk.score, bestRating: 10, worstRating: 1, reviewCount: bk.count } } : {}),
+    ...(quotes.length ? { review: quotes.map((q) => ({ "@type": "Review", reviewBody: q.text, author: { "@type": "Person", name: q.author || (en ? `${bk?.source || "Booking"} guest` : `Oaspete pe ${bk?.source || "Booking"}`) } })) } : {}),
+  };
+  const ldJson = JSON.stringify(ld).replace(/</g, "\\u003c");
   return new HTMLRewriter()
     .on('meta[name="robots"]', { element(e) { e.remove(); } })
     .on("title", { element(e) { e.setInnerContent(title); } })
@@ -1176,7 +1201,68 @@ async function seoApartment(req, env, url) {
     .on('link[hreflang="ro"]', setAttr("href", env.SITE_URL + aptPath(p.slug, "ro")))
     .on('link[hreflang="en"]', setAttr("href", env.SITE_URL + aptPath(p.slug, "en")))
     .on('link[hreflang="x-default"]', setAttr("href", env.SITE_URL + aptPath(p.slug, "ro")))
+    .on("head", { element(e) { e.append(`<script type="application/ld+json">${ldJson}</script>`, { html: true }); } })
+    .on("main[data-apartment]", unhide)
+    .on("#ap-name", { element(e) { e.setInnerContent(p.name); } })
+    .on("#ap-sub", { element(e) { e.setInnerContent([en ? `${p.capacity} guests` : `${p.capacity} persoane`, tx.roomType].filter(Boolean).join(" · ")); } })
+    .on("#ap-tagline", { element(e) { e.setInnerContent(tx.tagline || ""); } })
+    .on("#ap-price", p.base_price ? { element(e) { e.setInnerContent(en ? `From ${p.base_price} lei / night` : `De la ${p.base_price} lei / noapte`); e.removeAttribute("hidden"); } } : {})
+    .on("#dotari", amen ? { element(e) { e.setInnerContent(amen, { html: true }); e.removeAttribute("hidden"); } } : {})
+    .on("#ap-desc", tx.description ? { element(e) { e.setInnerContent(paras(tx.description), { html: true }); } } : {})
+    .on("#despre", tx.description ? unhide : {})
     .transform(page);
+}
+
+// rezumat pentru asistentii AI (ChatGPT, Perplexity etc.), cu toate apartamentele publicate
+async function llmsTxt(env) {
+  let rows = [];
+  try { rows = (await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND dynamic = 1 ORDER BY name").all()).results; } catch {}
+  const S = env.SITE_URL;
+  const apts = rows.map((p) => {
+    const tx = listingText(p, "ro");
+    const bk = bookingOf(p);
+    const bits = [`${p.capacity} persoane`, p.base_price ? `de la ${p.base_price} lei/noapte` : "", bk ? `nota ${bk.score}/10 din ${bk.count} recenzii pe ${bk.source}` : ""].filter(Boolean).join(", ");
+    return `- [${p.name}](${S}${aptPath(p.slug, "ro")}): ${bits}. ${(tx.tagline || "").replace(/\s+/g, " ").trim()}`;
+  }).join("\n");
+  const body = `# Green Future Sinaia
+
+> Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, jacuzzi, saune, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
+
+## Rezervare și contact
+- Rezervări directe: ${S}/#apartamente (plata se face direct proprietarului, prin transfer bancar sau Revolut)
+- Check-in online cu 2 zile înainte de sosire; check-in de obicei de la 15:00
+- Email: rezervari@greenfuturesinaia.com
+- Aplicația Green Future: App Store (https://apps.apple.com/us/app/green-future-sinaia/id6831655414) și Android (${S}/android/)
+
+## Apartamente
+${apts}
+
+## Facilități în complex
+- [Piscină, saune și sală de forță](${S}/abonamente/)
+- [Bistro](${S}/restaurant/)
+
+## English
+- [English version of the site](${S}/en/)
+`;
+  return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
+// prima pagina: lista tuturor apartamentelor publicate, ca linkuri simple in HTML (robotii nu ruleaza JavaScript)
+async function seoHome(req, env, url) {
+  const page = await env.ASSETS.fetch(req);
+  if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
+  const en = url.pathname.startsWith("/en/");
+  let rows = [];
+  try { rows = (await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND dynamic = 1 ORDER BY name").all()).results; } catch { return page; }
+  if (!rows.length) return page;
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const items = rows.map((p) => {
+    const tx = listingText(p, en ? "en" : "ro");
+    const info = [en ? `${p.capacity} guests` : `${p.capacity} persoane`, p.base_price ? (en ? `from ${p.base_price} lei/night` : `de la ${p.base_price} lei/noapte`) : ""].filter(Boolean).join(", ");
+    return `<li><a href="${h(aptPath(p.slug, en ? "en" : "ro"))}">${h(p.name)}</a> <small>${h(info)}${tx.tagline ? ` · ${h(tx.tagline)}` : ""}</small></li>`;
+  }).join("");
+  const block = `<nav class="apt-index" aria-label="${en ? "All apartments" : "Toate apartamentele"}"><h3>${en ? "All apartments in Green Future Sinaia" : "Toate apartamentele din Green Future Sinaia"}</h3><ul>${items}</ul></nav>`;
+  return new HTMLRewriter().on("#apartamente .apts", { element(e) { e.after(block, { html: true }); } }).transform(page);
 }
 
 // ---------- traducerea automata in engleza a textelor apartamentelor ----------
@@ -2709,6 +2795,8 @@ export default {
     if (ics) return icalExport(env, ics[1]);
     if (url.pathname === "/sitemap.xml") return seoSitemap(req, env);
     if ((url.pathname === "/apartament/" || url.pathname === "/en/apartment/") && url.searchParams.get("p")) return seoApartment(req, env, url);
+    if (url.pathname === "/llms.txt") return llmsTxt(env);
+    if (url.pathname === "/" || url.pathname === "/en/" || url.pathname === "/index.html" || url.pathname === "/en/index.html") return seoHome(req, env, url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     try {
