@@ -110,6 +110,7 @@
     const accUrl = en ? "/en/account/" : "/cont/";
     const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const box = mk("section", "mg-account");
+    box.id = "cont";
     const acc = b.account || {};
     if (acc.exists) {
       const a = mk("a", "btn btn-outline", A.login); a.href = accUrl;
@@ -183,7 +184,11 @@
     if (b.orders?.length) root.append(ordersBox(b.orders));
     let hasSession = false, later = false;
     try { hasSession = !!localStorage.getItem("gf_guest_token"); later = !!localStorage.getItem("gf_acc_later"); } catch {}
-    if (!hasSession && b.account && (b.account.exists || !later) && b.status !== "declined" && b.status !== "expired") root.append(accountBox(b));
+    const wantAcc = location.hash === "#cont";
+    if (!hasSession && b.account && (b.account.exists || !later || wantAcc) && b.status !== "declined" && b.status !== "expired") {
+      root.append(accountBox(b));
+      if (wantAcc) requestAnimationFrame(() => document.getElementById("cont")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
     if (b.canCancel) {
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "btn btn-ghost"; btn.textContent = T.cancel;

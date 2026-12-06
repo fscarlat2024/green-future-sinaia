@@ -134,7 +134,20 @@ export async function mailGuest(env, p, b, kind, token) {
   } else if (kind === "received" && !isTest && b.payment_status !== "paid" && await ownerPayment(env, p.slug)) {
     pay = `<p style="margin-top:16px">${lang === "en" ? "After the host confirms the booking, you will receive by email how to pay: bank transfer or Revolut. Once the host receives the payment, you will get a final confirmation email." : "După ce proprietarul confirmă rezervarea, primești pe email cum faci plata: transfer bancar sau Revolut. Când proprietarul primește plata, primești un ultim email de confirmare."}</p>`;
   }
-  return send(env, b.guest_email, `${isTest ? "[TEST] " : ""}${title} - ${b.code}`, wrap(esc(title), `${testBanner}<p>${esc(text)}</p>${details(p, b, lang, brand)}${pay}${isTest ? "" : manage}${isTest ? "" : checkin}`, brand), p.owner_email, brand.name);
+  // invitatie la cont (Green Future Club) pentru oaspetii fara cont; contul se face din pagina rezervarii, cu datele deja completate
+  let club = "";
+  if ((kind === "received" || kind === "confirmed") && !isTest && mTok && !brand.siteUrl && !b.guest_id) {
+    const has = await env.DB.prepare("SELECT 1 FROM guests WHERE lower(email) = lower(?) UNION SELECT 1 FROM admins WHERE lower(email) = lower(?) LIMIT 1").bind(b.guest_email, b.guest_email).first().catch(() => null);
+    if (!has) {
+      const href = `${site}${path}?cod=${encodeURIComponent(b.code)}&t=${encodeURIComponent(mTok)}#cont`;
+      club = `<div style="margin-top:20px;padding:14px 16px;border:1px solid ${brand.line};border-radius:10px">
+    <p style="margin:0 0 8px"><b>${lang === "en" ? `Join ${brand.clubName}, it's free` : `Intră în ${brand.clubName}, e gratuit`}</b></p>
+    <p style="margin:0 0 12px">${lang === "en" ? "Create an account in one minute, with your booking details already filled in. Members get 5% off stays after 2 stays and 10% after 5, at participating apartments, plus member-only offers at the bistro. You can also see your bookings and message the host in the app." : "Faceți-vă cont într-un minut, cu datele din rezervare deja completate. Membrii primesc 5% reducere la cazare după 2 sejururi și 10% după 5, la apartamentele participante, plus oferte doar pentru membri la bistro. În cont vedeți rezervările și puteți scrie proprietarului."}</p>
+    <p style="margin:0"><a href="${esc(href)}" style="background:${brand.buttonBg};color:${brand.buttonFg};padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block">${lang === "en" ? "Create my account" : "Îmi fac cont"}</a></p>
+  </div>`;
+    }
+  }
+  return send(env, b.guest_email, `${isTest ? "[TEST] " : ""}${title} - ${b.code}`, wrap(esc(title), `${testBanner}<p>${esc(text)}</p>${details(p, b, lang, brand)}${pay}${isTest ? "" : manage}${isTest ? "" : checkin}${club}`, brand), p.owner_email, brand.name);
 }
 
 function paymentHtml(d, b, lang, site) {
