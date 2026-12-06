@@ -2801,7 +2801,6 @@ export default {
     if (url.pathname === "/sitemap.xml") return seoSitemap(req, env);
     if ((url.pathname === "/apartament/" || url.pathname === "/en/apartment/") && url.searchParams.get("p")) return seoApartment(req, env, url);
     if (url.pathname === "/llms.txt") return llmsTxt(env);
-    if (url.pathname === "/" || url.pathname === "/en/" || url.pathname === "/index.html" || url.pathname === "/en/index.html") return seoHome(req, env, url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     try {
