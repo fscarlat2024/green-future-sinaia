@@ -104,6 +104,7 @@ async function bookableProperty(env, slug) {
 const extraFeeOn = (p) => !!(p.included_guests && p.extra_guest_fee > 0 && p.included_guests < p.capacity);
 const publicProperty = (p) => ({
   slug: p.slug, name: p.name, capacity: p.capacity, basePrice: p.base_price, cleaningFee: p.cleaning_fee,
+  weekendPrice: p.weekend_price > 0 ? p.weekend_price : null,
   includedGuests: extraFeeOn(p) ? p.included_guests : null, extraGuestFee: extraFeeOn(p) ? p.extra_guest_fee : 0,
   minNights: p.min_nights, instantBook: !!p.instant_book, freeCancelDays: p.free_cancel_days,
   checkinTime: p.checkin_time, checkoutTime: p.checkout_time, currency: "lei", loyalty: !!p.loyalty_enabled,
@@ -121,6 +122,10 @@ const rateFor = (rates, day) => {
   for (let i = rates.length - 1; i >= 0; i--) if (rates[i].date_from <= day && day < rates[i].date_to) return rates[i];
   return null;
 };
+
+// noaptea de vineri si de sambata e weekend; o perioada cu pret setat are prioritate
+const isWeekendNight = (day) => { const w = new Date(`${day}T00:00:00Z`).getUTCDay(); return w === 5 || w === 6; };
+const nightPrice = (p, rates, day) => rateFor(rates, day)?.price ?? (p.weekend_price > 0 && isWeekendNight(day) ? p.weekend_price : p.base_price);
 
 async function isFree(env, slug, checkin, checkout) {
   const r = await env.DB.prepare(
@@ -149,7 +154,7 @@ async function quote(env, p, checkin, checkout, guests, deal) {
   const nightly = [];
   for (let i = 0; i < nights; i++) {
     const d = addDays(checkin, i);
-    nightly.push({ date: d, price: (rateFor(rates, d)?.price ?? p.base_price) + extraPerNight });
+    nightly.push({ date: d, price: nightPrice(p, rates, d) + extraPerNight });
   }
   const subtotal = nightly.reduce((sum, n) => sum + n.price, 0);
   // reducerea se aplica pe nopti, nu si pe curatenie, si doar daca proprietarul participa
@@ -178,7 +183,7 @@ async function calendar(env, p) {
   const days = [];
   for (let d = from; d < to; d = addDays(d, 1)) {
     const rate = rateFor(rates, d);
-    days.push({ d, p: rate?.price ?? p.base_price, m: rate?.min_nights || p.min_nights, a: taken.has(d) ? 0 : 1 });
+    days.push({ d, p: nightPrice(p, rates, d), m: rate?.min_nights || p.min_nights, a: taken.has(d) ? 0 : 1 });
   }
   return { property: publicProperty(p), days };
 }
@@ -364,14 +369,15 @@ async function updateProperty(env, p, b) {
   const capacity = int(b.capacity, 1, 30);
   const included = b.includedGuests === null || b.includedGuests === undefined || b.includedGuests === "" ? null : int(b.includedGuests, 1, capacity);
   const extraFee = included ? int(b.extraGuestFee || 0, 0, 10000) : 0;
+  const weekendPrice = b.weekendPrice === null || b.weekendPrice === undefined || b.weekendPrice === "" ? null : int(b.weekendPrice, 1, 100000);
   await env.DB.prepare(
     `UPDATE properties SET active=?, capacity=?, base_price=?, cleaning_fee=?, min_nights=?, instant_book=?,
        free_cancel_days=?, checkin_time=?, checkout_time=?, owner_email=?, owner_phone=?, ical_import_url=?, loyalty_enabled=?, ical_paused=?,
-       included_guests=?, extra_guest_fee=? WHERE slug=?`
+       included_guests=?, extra_guest_fee=?, weekend_price=? WHERE slug=?`
   ).bind(b.active ? 1 : 0, capacity, basePrice, int(b.cleaningFee || 0, 0, 100000), int(b.minNights, 1, 30),
     b.instantBook ? 1 : 0, int(b.freeCancelDays, 0, 60), time(b.checkinTime), time(b.checkoutTime),
     String(b.ownerEmail || "").trim() || null, String(b.ownerPhone || "").trim() || null, icalUrl || null, b.loyalty ? 1 : 0, b.icalPaused ? 1 : 0,
-    included, extraFee, p.slug).run();
+    included, extraFee, weekendPrice, p.slug).run();
 }
 
 async function adminRoutes(req, env, ctx, parts) {

@@ -715,6 +715,7 @@
       await api(`properties/${slug}`, "PATCH", {
         active: f.get("active") === "on", instantBook: f.get("instantBook") === "on", loyalty: f.get("loyalty") === "on", icalPaused: f.get("icalPaused") === "on",
         basePrice: f.get("basePrice") === "" ? null : Number(f.get("basePrice")), cleaningFee: Number(f.get("cleaningFee") || 0),
+        weekendPrice: f.get("weekendPrice") === "" ? null : Number(f.get("weekendPrice")),
         includedGuests: f.get("includedGuests") === "" ? null : Number(f.get("includedGuests")), extraGuestFee: Number(f.get("extraGuestFee") || 0),
         capacity: Number(f.get("capacity")), minNights: Number(f.get("minNights")), freeCancelDays: Number(f.get("freeCancelDays")),
         checkinTime: f.get("checkinTime"), checkoutTime: f.get("checkoutTime"),
@@ -728,6 +729,7 @@
       check("Particip la Green Future Club: oaspeții Silver primesc 5%, iar cei Gold 10% din prețul nopților, din încasarea proprietarului", "loyalty", p.loyalty),
       h("div", { class: "adm-row" },
         input("Preț pe noapte (lei)", "basePrice", p.basePrice, { type: "number", min: "1" }),
+        input("Preț weekend: vineri și sâmbătă noaptea (lei)", "weekendPrice", p.weekendPrice, { type: "number", min: "1", placeholder: "la fel" }),
         input("Curățenie (lei)", "cleaningFee", p.cleaningFee, { type: "number", min: "0" }),
         input("Persoane incluse în preț", "includedGuests", p.includedGuests, { type: "number", min: "1", placeholder: "toate" }),
         input("Fiecare persoană în plus (lei / noapte)", "extraGuestFee", p.extraGuestFee || "", { type: "number", min: "0", placeholder: "0" }),
@@ -736,6 +738,7 @@
         input("Anulare gratuită (zile înainte)", "freeCancelDays", p.freeCancelDays, { type: "number", min: "0", required: true }),
         input("Ora de sosire", "checkinTime", p.checkinTime, { type: "time", required: true }),
         input("Ora de plecare", "checkoutTime", p.checkoutTime, { type: "time", required: true })),
+      h("p", { class: "adm-note" }, "Prețul de weekend se aplică singur pe toate weekendurile din următorul an. Unde ai pus un preț pe perioadă (sărbători, sezon), contează prețul perioadei."),
       h("div", { class: "adm-row" },
         input("Email proprietar (primește rezervările)", "ownerEmail", p.ownerEmail, { type: "email" }),
         input("Telefon proprietar (îl vede oaspetele confirmat)", "ownerPhone", p.ownerPhone, { type: "tel" })),
