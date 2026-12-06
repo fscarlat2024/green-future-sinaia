@@ -1144,7 +1144,7 @@ async function seoSitemap(req, env) {
   const base = await env.ASSETS.fetch(new Request(new URL("/sitemap.xml", req.url)));
   let xml = await base.text();
   try {
-    const { results } = await env.DB.prepare("SELECT slug FROM properties WHERE status = 'published' AND dynamic = 1 ORDER BY name").all();
+    const { results } = await env.DB.prepare("SELECT slug FROM properties WHERE status = 'published' AND dynamic = 1 AND slug NOT LIKE 'test-%' ORDER BY name").all();
     const esc = (s) => s.replace(/&/g, "&amp;");
     const extra = results.flatMap((p) => ["ro", "en"].map((l) => `  <url><loc>${esc(env.SITE_URL + aptPath(p.slug, l))}</loc></url>`)).join("\n");
     if (extra) xml = xml.replace("</urlset>", `${extra}\n</urlset>`);
@@ -1156,6 +1156,7 @@ async function seoApartment(req, env, url) {
   const page = await env.ASSETS.fetch(new Request(new URL(url.pathname, req.url), { headers: req.headers }));
   const p = await getProperty(env, String(url.searchParams.get("p")));
   if (!page.ok || !p || !p.dynamic || p.status !== "published") return page;
+  if (p.slug.startsWith("test-")) { const r = new Response(page.body, page); r.headers.set("X-Robots-Tag", "noindex, nofollow"); return r; }
   const lang = url.pathname.startsWith("/en/") ? "en" : "ro";
   const tx = listingText(p, lang);
   const title = lang === "en" ? `${p.name} – accommodation in Sinaia with pool | Green Future Sinaia` : `${p.name} – cazare în Sinaia cu piscină | Green Future Sinaia`;
@@ -1221,7 +1222,7 @@ async function seoApartment(req, env, url) {
 // rezumat pentru asistentii AI (ChatGPT, Perplexity etc.), cu toate apartamentele publicate
 async function llmsTxt(env) {
   let rows = [];
-  try { rows = (await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND dynamic = 1 ORDER BY name").all()).results; } catch {}
+  try { rows = (await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND dynamic = 1 AND slug NOT LIKE 'test-%' ORDER BY name").all()).results; } catch {}
   const S = env.SITE_URL;
   const apts = rows.map((p) => {
     const tx = listingText(p, "ro");
