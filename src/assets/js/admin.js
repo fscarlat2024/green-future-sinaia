@@ -715,6 +715,7 @@
       await api(`properties/${slug}`, "PATCH", {
         active: f.get("active") === "on", instantBook: f.get("instantBook") === "on", loyalty: f.get("loyalty") === "on", icalPaused: f.get("icalPaused") === "on",
         basePrice: f.get("basePrice") === "" ? null : Number(f.get("basePrice")), cleaningFee: Number(f.get("cleaningFee") || 0),
+        includedGuests: f.get("includedGuests") === "" ? null : Number(f.get("includedGuests")), extraGuestFee: Number(f.get("extraGuestFee") || 0),
         capacity: Number(f.get("capacity")), minNights: Number(f.get("minNights")), freeCancelDays: Number(f.get("freeCancelDays")),
         checkinTime: f.get("checkinTime"), checkoutTime: f.get("checkoutTime"),
         ownerEmail: f.get("ownerEmail"), ownerPhone: f.get("ownerPhone"), icalImportUrl: f.get("icalImportUrl"),
@@ -728,6 +729,8 @@
       h("div", { class: "adm-row" },
         input("Preț pe noapte (lei)", "basePrice", p.basePrice, { type: "number", min: "1" }),
         input("Curățenie (lei)", "cleaningFee", p.cleaningFee, { type: "number", min: "0" }),
+        input("Persoane incluse în preț", "includedGuests", p.includedGuests, { type: "number", min: "1", placeholder: "toate" }),
+        input("Fiecare persoană în plus (lei / noapte)", "extraGuestFee", p.extraGuestFee || "", { type: "number", min: "0", placeholder: "0" }),
         input("Oaspeți maxim", "capacity", p.capacity, { type: "number", min: "1", required: true }),
         input("Nopți minim", "minNights", p.minNights, { type: "number", min: "1", required: true }),
         input("Anulare gratuită (zile înainte)", "freeCancelDays", p.freeCancelDays, { type: "number", min: "0", required: true }),

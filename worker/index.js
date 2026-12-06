@@ -100,8 +100,11 @@ async function bookableProperty(env, slug) {
   if (!isBookable(p)) fail(404, "not_bookable");
   return p;
 }
+// pretul pe noapte include primele included_guests persoane; fiecare persoana in plus costa extra_guest_fee pe noapte
+const extraFeeOn = (p) => !!(p.included_guests && p.extra_guest_fee > 0 && p.included_guests < p.capacity);
 const publicProperty = (p) => ({
   slug: p.slug, name: p.name, capacity: p.capacity, basePrice: p.base_price, cleaningFee: p.cleaning_fee,
+  includedGuests: extraFeeOn(p) ? p.included_guests : null, extraGuestFee: extraFeeOn(p) ? p.extra_guest_fee : 0,
   minNights: p.min_nights, instantBook: !!p.instant_book, freeCancelDays: p.free_cancel_days,
   checkinTime: p.checkin_time, checkoutTime: p.checkout_time, currency: "lei", loyalty: !!p.loyalty_enabled,
   stripeEnabled: !!p.stripe_enabled,
@@ -141,17 +144,19 @@ async function quote(env, p, checkin, checkout, guests, deal) {
   const minNights = rateFor(rates, checkin)?.min_nights || p.min_nights;
   if (nights < minNights) fail(400, "min_nights", { minNights });
 
+  const extraGuests = extraFeeOn(p) ? Math.max(0, guests - p.included_guests) : 0;
+  const extraPerNight = extraGuests * (extraGuests ? p.extra_guest_fee : 0);
   const nightly = [];
   for (let i = 0; i < nights; i++) {
     const d = addDays(checkin, i);
-    nightly.push({ date: d, price: rateFor(rates, d)?.price ?? p.base_price });
+    nightly.push({ date: d, price: (rateFor(rates, d)?.price ?? p.base_price) + extraPerNight });
   }
   const subtotal = nightly.reduce((sum, n) => sum + n.price, 0);
   // reducerea se aplica pe nopti, nu si pe curatenie, si doar daca proprietarul participa
   const pct = p.loyalty_enabled && deal ? deal.pct : 0;
   const discount = Math.round(subtotal * pct / 100);
   return {
-    checkin, checkout, nights, guests, nightly, subtotal, discount, discountPct: pct, level: discount ? deal.key : undefined,
+    checkin, checkout, nights, guests, nightly, subtotal, extraGuests, extraGuestFee: extraGuests ? p.extra_guest_fee : 0, extraTotal: extraPerNight * nights, discount, discountPct: pct, level: discount ? deal.key : undefined,
     offerId: discount ? deal.offerId : undefined, offerTitle: discount ? deal.title : undefined,
     cleaningFee: p.cleaning_fee, total: subtotal - discount + p.cleaning_fee, currency: "lei",
     available: await isFree(env, p.slug, checkin, checkout),
@@ -337,7 +342,7 @@ async function login(req, env) {
 }
 
 const adminProperty = (p, env) => ({
-  ...publicProperty(p), active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
+  ...publicProperty(p), includedGuests: p.included_guests, extraGuestFee: p.extra_guest_fee || 0, active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
   bookingUrl: p.booking_url, bookingScore: p.booking_score, bookingCount: p.booking_count,
   houseRules: p.house_rules || "", houseRulesDefault: DEFAULT_HOUSE_RULES.ro, guestInfo: p.guest_info || "", checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
   icalImportUrl: p.ical_import_url, icalExportUrl: `${env.SITE_URL}/ical/${p.ical_token}.ics`,
@@ -356,12 +361,17 @@ async function updateProperty(env, p, b) {
   const time = (v) => { if (!/^\d{2}:\d{2}$/.test(v)) fail(400, "invalid_value"); return v; };
   const basePrice = b.basePrice === null || b.basePrice === "" ? null : int(b.basePrice, 1, 100000);
   if (b.active && !basePrice) fail(400, "price_required");
+  const capacity = int(b.capacity, 1, 30);
+  const included = b.includedGuests === null || b.includedGuests === undefined || b.includedGuests === "" ? null : int(b.includedGuests, 1, capacity);
+  const extraFee = included ? int(b.extraGuestFee || 0, 0, 10000) : 0;
   await env.DB.prepare(
     `UPDATE properties SET active=?, capacity=?, base_price=?, cleaning_fee=?, min_nights=?, instant_book=?,
-       free_cancel_days=?, checkin_time=?, checkout_time=?, owner_email=?, owner_phone=?, ical_import_url=?, loyalty_enabled=?, ical_paused=? WHERE slug=?`
-  ).bind(b.active ? 1 : 0, int(b.capacity, 1, 30), basePrice, int(b.cleaningFee || 0, 0, 100000), int(b.minNights, 1, 30),
+       free_cancel_days=?, checkin_time=?, checkout_time=?, owner_email=?, owner_phone=?, ical_import_url=?, loyalty_enabled=?, ical_paused=?,
+       included_guests=?, extra_guest_fee=? WHERE slug=?`
+  ).bind(b.active ? 1 : 0, capacity, basePrice, int(b.cleaningFee || 0, 0, 100000), int(b.minNights, 1, 30),
     b.instantBook ? 1 : 0, int(b.freeCancelDays, 0, 60), time(b.checkinTime), time(b.checkoutTime),
-    String(b.ownerEmail || "").trim() || null, String(b.ownerPhone || "").trim() || null, icalUrl || null, b.loyalty ? 1 : 0, b.icalPaused ? 1 : 0, p.slug).run();
+    String(b.ownerEmail || "").trim() || null, String(b.ownerPhone || "").trim() || null, icalUrl || null, b.loyalty ? 1 : 0, b.icalPaused ? 1 : 0,
+    included, extraFee, p.slug).run();
 }
 
 async function adminRoutes(req, env, ctx, parts) {
