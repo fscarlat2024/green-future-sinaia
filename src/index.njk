@@ -8,7 +8,7 @@ layout: base.njk
 scripts: ["/assets/js/search.js"]
 eleventyComputed:
   title: "{{ site[lang].seoTitle }}"
-  description: "{{ site[lang].intro }}"
+  description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, jacuzzi, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, jacuzzi, gym and a bistro. You book directly with no commission.' }}"
   urlRo: "/"
   urlEn: "/en/"
 ---

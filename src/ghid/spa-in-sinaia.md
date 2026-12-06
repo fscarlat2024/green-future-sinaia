@@ -13,6 +13,7 @@ intrebari:
     a: "La data scrierii, 90 de lei de luni până joi și 120 de lei de vineri până duminică pentru adulți, cu tarif redus pentru copii și elevi. Prețurile actuale sunt pe pagina Piscină & Spa."
   - q: "Trebuie să rezerv masajul dinainte?"
     a: "Da, masajele se programează cu cel puțin 24 de ore înainte."
+meta: "Unde te relaxezi în Sinaia după schi sau drumeție: cum folosești sauna și jacuzzi-ul, ce masaje poți programa, cât costă intrarea la spa și programul."
 ---
 După o zi pe pârtiile de la Cota 1400 sau pe un traseu prin Bucegi, mușchii își cer dreptul. Un spa bun în Sinaia face diferența dintre a doua zi cu febră musculară și a doua zi în care ai chef să ieși din nou.
 

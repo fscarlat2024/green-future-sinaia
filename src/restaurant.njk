@@ -8,7 +8,7 @@ layout: base.njk
 scripts: ["/assets/js/menu-view.js", "/assets/js/restaurant.js", "/assets/js/menu-live.js"]
 eleventyComputed:
   title: "{{ restaurant[lang].eyebrow }} - {{ site.name }}"
-  description: "{{ restaurant[lang].lead }}"
+  description: "{{ 'Attitude Bistro din Green Future Sinaia: alegi din meniu, comanda ajunge la apartament, iar plata se trece pe nota camerei. Vezi meniul complet și prețurile.' if lang == 'ro' else 'Attitude Bistro at Green Future Sinaia: choose from the menu, your order comes to your apartment and payment is added to your room bill. See the full menu.' }}"
   urlRo: "/restaurant/"
   urlEn: "/en/restaurant/"
 ---

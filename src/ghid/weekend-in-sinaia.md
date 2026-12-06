@@ -1,7 +1,7 @@
 ---
 titlu: "Weekend în Sinaia: ce să vezi în două zile"
 seoTitle: "Weekend în Sinaia: ce să vezi în 2 zile, vară și iarnă | Green Future"
-rezumat: "Un plan simplu pentru două zile în Sinaia: Castelul Peleș și Pelișor, Mănăstirea Sinaia, telecabina spre Cota 2000, Sfinxul din Bucegi și unde te relaxezi seara."
+rezumat: "Un plan simplu pentru două zile în Sinaia: Castelul Peleș și Pelișor, Mănăstirea Sinaia, telecabina spre Cota 2000, Sfinxul din Bucegi și unde te relaxezi seara la spa."
 eticheta: "Ce să vezi"
 imagine: /assets/img/sinaia/peles.jpg
 imagineAlt: "Castelul Peleș din Sinaia"
@@ -11,6 +11,7 @@ intrebari:
     a: "Castelul Peleș și Castelul Pelișor, Mănăstirea Sinaia, telecabina spre Cota 1400 și Cota 2000, iar dacă ai timp, Sfinxul și Babele din Bucegi, cu telecabina din Bușteni."
   - q: "Ce fac în Sinaia dacă plouă?"
     a: "Vizitezi castelele și mănăstirea, iei un brunch lung și petreci după-amiaza la o piscină interioară cu spa."
+meta: "Un plan simplu, de două zile, în Sinaia: Peleș și Pelișor, Mănăstirea Sinaia, telecabina spre Cota 2000, Sfinxul din Bucegi și unde te relaxezi seara."
 ---
 Sinaia e destul de mică încât s-o vezi într-un weekend și destul de bogată încât să vrei să revii. Mai jos e un plan simplu pentru două zile, care merge și vara, și iarna.
 

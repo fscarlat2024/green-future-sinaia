@@ -11,6 +11,7 @@ intrebari:
     a: "La Attitude Bistro, chiar în complex. Meniul de mic dejun are omletă, eggs Benedict, eggs Florentine, shakshuka, scrambled eggs cu somon și avocado, club sandwich și croque monsieur."
   - q: "Pot comanda la apartament?"
     a: "Comanda din aplicație direct la apartament este în pregătire. Până atunci, meniul e pe pagina Bistro a site-ului."
+meta: "Ce mănânci dimineața în Sinaia înainte de pârtie sau de traseu: mic dejun consistent, brunch fără grabă și bistro-ul Attitude din complexul Green Future."
 ---
 Într-o zi la munte, micul dejun nu e un detaliu. Dacă pleci spre Cota 2000 sau pe un traseu de câteva ore, ai nevoie de o masă consistentă. Iar în ziua liberă îți dorești un brunch lung, fără grabă, cu cafea bună.
 

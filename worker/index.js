@@ -1163,8 +1163,13 @@ async function seoApartment(req, env, url) {
   const extra = [en ? `${p.capacity} guests` : `${p.capacity} persoane`, p.base_price ? (en ? `from ${p.base_price} lei/night` : `de la ${p.base_price} lei/noapte`) : "",
     en ? "pool, saunas and gym in the complex" : "piscină, saune și sală în complex"].filter(Boolean).join(" · ");
   const firstLine = (tx.tagline || tx.description || "").replace(/\s+/g, " ").trim();
-  const base = firstLine.length > 110 ? firstLine.slice(0, 107).replace(/\s\S*$/, "") + "…" : firstLine;
-  const desc = base ? `${base}${/[.!?…]$/.test(base) ? "" : "."} ${extra}.` : (en ? `Apartment in Green Future Sinaia, Str. Walter Mărăcineanu 20. ${extra}.` : `Apartament în Green Future Sinaia, Str. Walter Mărăcineanu 20. ${extra}.`);
+  const tail = ` ${extra}.`;
+  const fit = (t, max) => t.length <= max ? t : t.slice(0, max - 1).replace(/\s\S*$/, "").replace(/[\s,;:–—-]+$/, "") + "…";
+  const end = (t) => t ? `${t}${/[.!?…]$/.test(t) ? "" : "."}` : "";
+  let desc = end(fit(firstLine, 159 - tail.length)) + tail;
+  if (!firstLine) desc = (en ? "Apartment in Green Future Sinaia." : "Apartament în Green Future Sinaia.") + tail;
+  const pads = en ? [" Green Future Sinaia, Str. Walter Mărăcineanu 20.", " Book directly, no commission.", " In Green Future Sinaia.", " Direct booking.", " Sinaia."] : [" Green Future Sinaia, Str. Walter Mărăcineanu 20.", " Rezervare directă, fără comision.", " În Green Future Sinaia.", " Rezervare directă.", " Sinaia."];
+  for (const pad of pads) if (desc.length < 150 && desc.length + pad.length <= 160) desc += pad;
   const canon = env.SITE_URL + aptPath(p.slug, lang);
   const photos = await photoIds(env, p.slug);
   const photo = photos[0];

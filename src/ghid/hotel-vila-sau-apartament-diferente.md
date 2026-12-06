@@ -15,6 +15,7 @@ intrebari:
     a: "Da. Apartamentele și camerele de închiriat se clasifică de la 1 la 3 stele. Nu pot primi 4 sau 5 stele, oricât de bine ar fi amenajate."
   - q: "Ce aleg pentru o familie?"
     a: "Un apartament sau un hotel-apartament îți dă bucătărie și cameră separată pentru copii. Dacă vrei și piscină sau restaurant, caută o clădire care le are în incintă."
+meta: "Hotel, vilă sau apartament? Ce înseamnă fiecare tip de cazare după normele românești, când e obligatoriu restaurantul și cum se clasifică un apartament."
 ---
 Pe platformele de rezervări, aproape orice se numește „vilă”, „apart” sau „residence”. În acte, însă, fiecare cazare din România are un tip precis, cu reguli proprii. Tipul îți spune multe despre ce primești: cât de mare e clădirea, dacă ai restaurant, recepție sau bucătărie.
 

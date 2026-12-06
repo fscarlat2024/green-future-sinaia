@@ -1,7 +1,7 @@
 ---
 titlu: "Cazare de 3 stele sau de 4 stele: ce înseamnă stelele în România"
 seoTitle: "Hotel 3 stele vs 4 stele: ce trebuie să aibă | Green Future"
-rezumat: "Ce cer normele românești pentru o cazare de 3 și de 4 stele: suprafața camerei, baia, recepția, restaurantul, liftul. Și ce nu garantează stelele, de exemplu piscina sau spa-ul."
+rezumat: "Ce cer normele românești pentru o cazare de 3 și de 4 stele: suprafața camerei, baia, recepția, restaurantul, liftul. Și ce nu garantează stelele, precum piscina sau spa-ul."
 eticheta: "Clasificare"
 imagine: /assets/img/complex/complex-fatada.jpg
 imagineAlt: "Fațada complexului Green Future Sinaia"
@@ -17,6 +17,7 @@ intrebari:
     a: "Nu. Green Future Sinaia e un complex de apartamente, fără categorie cu stele. Oaspeții primesc totuși dotări pe care le găsești de obicei la hotelurile de 4 stele: piscină interioară de 140 m², saune, jacuzzi, sală de forță și bistro în clădire."
   - q: "Cine dă stelele?"
     a: "Ministerul care răspunde de turism eliberează certificatul de clasificare. Unitatea trebuie să-l afișeze la recepție, iar tipul și categoria trebuie să apară și la intrare."
+meta: "Ce cer normele românești pentru cazare de 3 și 4 stele: camera, baia, recepția, restaurantul, liftul. Și ce nu garantează stelele, precum piscina sau spa-ul."
 ---
 Când compari cazări, stelele par cel mai simplu criteriu: patru e mai bine decât trei. Dar ce înseamnă concret o stea în plus? În România, stelele nu le dă nici Booking, nici proprietarul. Le dă statul, după o listă de criterii minime publicate în **Normele metodologice de clasificare** (Ordinul ANT nr. 65/2013, modificat în iunie 2026 prin Ordinul nr. 948/2026).
 

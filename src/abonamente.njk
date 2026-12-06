@@ -8,7 +8,7 @@ layout: base.njk
 scripts: ["/assets/js/passes.js"]
 eleventyComputed:
   title: "{{ 'Abonamente' if lang == 'ro' else 'Passes' }} - {{ site.name }}"
-  description: "{{ passes[lang].lead }}"
+  description: "{{ 'Abonamente Attitude Wellness la piscina interioară, saunele și sala de fitness din Green Future Sinaia: prețuri pentru adulți, copii și elevi, plus masaj.' if lang == 'ro' else 'Attitude Wellness passes for the indoor pool, saunas and fitness room at Green Future Sinaia: prices for adults, children and students, plus a massage service.' }}"
   urlRo: "/abonamente/"
   urlEn: "/en/passes/"
 ---

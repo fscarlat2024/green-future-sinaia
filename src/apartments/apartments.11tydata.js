@@ -21,7 +21,7 @@ module.exports = {
     title: (data) => `${data.name} - ${data.site.name}`,
     // Campuri rezolvate pe limba curenta, ca sablonul sa foloseasca nume simple
     tagline: (data) => (data.lang === "ro" ? data.tagline_ro : data.tagline_en),
-    description: (data) => (data.lang === "ro" ? data.tagline_ro : data.tagline_en),
+    description: (data) => (data.lang === "ro" ? (data.meta_ro || data.tagline_ro) : (data.meta_en || data.tagline_en)),
     capacity: (data) => (data.lang === "ro" ? data.capacity_ro : data.capacity_en),
     roomType: (data) => (data.lang === "ro" ? data.roomType_ro : data.roomType_en),
     metaExtra: (data) => (data.lang === "ro" ? data.metaExtra_ro : data.metaExtra_en),

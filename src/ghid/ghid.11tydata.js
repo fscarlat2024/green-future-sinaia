@@ -6,7 +6,7 @@ module.exports = {
   eleventyComputed: {
     permalink: (data) => `/ghid/${data.page.fileSlug}/`,
     title: (data) => data.seoTitle || `${data.titlu} | Green Future Sinaia`,
-    description: (data) => data.rezumat,
+    description: (data) => data.meta || data.rezumat,
     ogImage: (data) => data.imagine,
   },
 };
