@@ -134,7 +134,6 @@
     const extra = TAB_LIST().filter((t) => !t.main);
     fill(h("div", { class: "adm-head" }, h("h1", null, "Mai mult")),
       h("div", { class: "pn-hub" }, extra.map((t) => h("button", { type: "button", on: { click: () => openTab(t.tab, true) } }, h("b", null, t.label), h("span", null, t.hint))),
-        h("a", { href: "/" }, h("b", null, "Înapoi la aplicație"), h("span", null, "Apartamente, bistro, spa")),
         h("button", { type: "button", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, h("b", null, "Ieși din cont"), h("span", null, "Te deconectezi de pe acest telefon"))));
   }
 
@@ -159,7 +158,7 @@
     fill(
       h("div", { class: "adm-head" }, h("h1", null, "Recenzii"), h("p", null, "Alege apartamentul ca să-i vezi recenziile.")),
       h("p", { class: "pn-note" }, "Emailul pleacă a doua zi după plecare, pentru rezervările directe confirmate."),
-      props.length ? h("div", { class: "pn-apts" }, props.map((x) => h("button", { type: "button", class: "pn-apt", on: { click: () => go(() => renderReviewsFor(x.slug, x.name)) } },
+      props.length ? h("div", { class: "pn-apts" }, props.map((x) => h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderReviewsFor(x.slug, x.name)) } },
         h("span", null, h("b", null, x.name),
           h("small", null, x.n ? (x.avg ? `${x.avg}/10 · ${x.n} ${x.n === 1 ? "recenzie" : "recenzii"}` : `${x.n} ${x.n === 1 ? "recenzie ascunsă" : "recenzii ascunse"}`) : "Nicio recenzie încă")),
         h("i", { "aria-hidden": "true" }, "›")))) : h("p", { class: "adm-card" }, "Nu ai încă niciun apartament."));
@@ -181,10 +180,12 @@
 
   // ---------- contacte echipa ----------
   async function renderContacts() {
-    const { contacts } = await api("contacts");
+    const { contacts, defaults } = await api("contacts");
     const say = h("p", { role: "status" });
-    const field = (key, label) => h("label", { class: "bk-field" }, h("span", null, label), h("input", { name: key, type: "tel", value: contacts[key] || "", maxlength: 25, autocomplete: "off" }));
-    fill(h("div", { class: "adm-head" }, h("h1", null, "Echipa"), h("p", null, "Numerele apar ca butoane de apel la toți proprietarii.")),
+    const field = (key, label) => h("label", { class: "bk-field" }, h("span", null, label),
+      h("input", { name: key, type: "tel", value: contacts[key] || "", maxlength: 25, autocomplete: "off", placeholder: defaults && defaults[key] ? `${defaults[key]} (al complexului)` : "Ex.: 0722 123 456" }));
+    fill(h("div", { class: "adm-head" }, h("h1", null, "Administrativ"),
+        h("p", null, defaults ? "Numerele tale pentru femeia de serviciu, tehnician și spălătorie. Apar ca butoane de apel pe pagina Acasă. Dacă lași un câmp gol, apare numărul complexului, dacă există." : "Numerele complexului. Apar ca butoane de apel pe pagina Acasă la proprietarii care nu și-au pus numerele lor.")),
       h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
         ev.preventDefault();
         await api("contacts", "POST", Object.fromEntries(new FormData(ev.currentTarget).entries()));
@@ -774,7 +775,7 @@
     const me = await api("me");
     const STATUS = { draft: "Ciornă", pending: "Așteaptă aprobarea", published: "Publicat" };
     fill(h("div", { class: "adm-head" }, h("h1", null, "Apartamentele mele")),
-      me.properties.length ? h("div", { class: "pn-apts" }, me.properties.map((x) => h("button", { type: "button", class: "pn-apt", on: { click: () => go(() => renderSettings(x.slug)) } },
+      me.properties.length ? h("div", { class: "pn-apts" }, me.properties.map((x) => h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(x.slug)) } },
         h("span", null, h("b", null, x.name),
           h("small", null, h("span", null, STATUS[x.status] || x.status), x.status === "published" ? [" · ", h("span", null, x.active ? "rezervări pornite" : "rezervări oprite")] : null)),
         h("i", { "aria-hidden": "true" }, "›")))) : h("p", null, "Nu ai încă niciun apartament."),
@@ -1335,10 +1336,10 @@ Contact gazdă: `;
       { tab: "guests", label: "Oaspeți", hint: "Conturi și nivele" },
       { tab: "offers", label: "Oferte", hint: "Reduceri personalizate" },
       { tab: "push", label: "Notificări", hint: "Anunț în aplicație" },
-      { tab: "contacts", label: "Echipa", hint: "Numere de telefon" },
     ] : [
       { tab: "ownerpush", label: "Notificări", hint: "Mesaj către oaspeții tăi" },
     ]),
+    { tab: "contacts", label: "Administrativ", hint: "Femeia de serviciu, tehnician, spălătorie" },
     { tab: "help", label: "Ajutor", hint: "Mesaje, check-in, notificări" },
     { tab: "profile", label: "Profilul meu", hint: "Nume, telefon, poză" },
     { tab: "password", label: "Parola mea", hint: "Schimbă parola" },

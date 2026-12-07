@@ -671,20 +671,25 @@ async function adminRoutes(req, env, ctx, parts) {
     }
   }
   if (first === "contacts") {
-    if (req.method === "GET") return json({ contacts: await staffContacts(env) });
+    // administratorul pune numerele complexului; proprietarul isi pune numerele lui (gol = numarul complexului)
+    const own = a.role !== "admin";
+    const read = async () => own ? { contacts: await ownContacts(env, a.id), defaults: await staffContacts(env) } : { contacts: await staffContacts(env) };
+    if (req.method === "GET") return json(await read());
     if (req.method === "POST") {
-      if (a.role !== "admin") fail(403, "forbidden");
       const b = await readJson(req);
       const stmts = [];
       for (const k of STAFF) {
         const phone = String(b[k] || "").trim();
         if (phone && (!/^\+?[\d\s().-]{6,25}$/.test(phone))) fail(400, "invalid_phone");
-        stmts.push(phone
+        if (own) stmts.push(phone
+          ? env.DB.prepare("INSERT INTO owner_contacts (admin_id, key, phone) VALUES (?1, ?2, ?3) ON CONFLICT(admin_id, key) DO UPDATE SET phone = ?3").bind(a.id, k, phone)
+          : env.DB.prepare("DELETE FROM owner_contacts WHERE admin_id = ? AND key = ?").bind(a.id, k));
+        else stmts.push(phone
           ? env.DB.prepare("INSERT INTO staff_contacts (key, phone) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET phone = ?2").bind(k, phone)
           : env.DB.prepare("DELETE FROM staff_contacts WHERE key = ?").bind(k));
       }
       await env.DB.batch(stmts);
-      return json({ contacts: await staffContacts(env) });
+      return json(await read());
     }
   }
 
@@ -1965,6 +1970,17 @@ async function staffContacts(env) {
   const { results } = await env.DB.prepare("SELECT key, phone FROM staff_contacts").all();
   return Object.fromEntries(STAFF.map((k) => [k, results.find((r) => r.key === k)?.phone || ""]));
 }
+async function ownContacts(env, adminId) {
+  const { results } = await env.DB.prepare("SELECT key, phone FROM owner_contacts WHERE admin_id = ?").bind(adminId).all();
+  return Object.fromEntries(STAFF.map((k) => [k, results.find((r) => r.key === k)?.phone || ""]));
+}
+// ce vede proprietarul pe pagina Acasa: numarul lui, altfel cel al complexului
+async function contactsFor(env, a) {
+  const base = await staffContacts(env);
+  if (a.role === "admin") return base;
+  const own = await ownContacts(env, a.id);
+  return Object.fromEntries(STAFF.map((k) => [k, own[k] || base[k]]));
+}
 // Ocupare: nopti din rezervari confirmate si din calendarele externe, o noapte numarata o singura data.
 // Venit: doar rezervarile directe; calendarele Booking/Airbnb nu transmit preturi.
 async function dashboard(env, a) {
@@ -1973,7 +1989,7 @@ async function dashboard(env, a) {
   const month = now.slice(0, 7);
   const from = `${month}-01`, to = `${nextMonth(month)}-01`, prevFrom = `${prevMonth(month)}-01`;
   const days = diffDays(from, to);
-  const contacts = await staffContacts(env);
+  const contacts = await contactsFor(env, a);
   if (!slugs.length) return { month, days, properties: [], pending: 0, unread: 0, upcoming: [], contacts };
   const marks = slugs.map(() => "?").join(",");
   const [props, bookings, blocks, owners, unread, upcoming] = await Promise.all([

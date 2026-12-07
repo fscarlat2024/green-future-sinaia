@@ -1499,10 +1499,10 @@ html.gf-app .nav-apps { display: none !important; }
 /* panou proprietar: lista apartamente, inapoi, calendar preturi */
 .adm-back { margin-bottom: .6rem; font-size: 1rem; }
 .pn-apts { display: grid; gap: .6rem; }
-.pn-apt { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; font: inherit; cursor: pointer; }
-.pn-apt:hover { border-color: var(--accent); }
-.pn-apt > span:first-child { flex: 1; display: grid; gap: .15rem; }
-.pn-apt small { color: var(--muted); }
+.pn-pick { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; font: inherit; cursor: pointer; }
+.pn-pick:hover { border-color: var(--accent); }
+.pn-pick > span:first-child { flex: 1; display: grid; gap: .15rem; }
+.pn-pick small { color: var(--muted); }
 .oc-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .oc-title { font-size: 1.05rem; }
 .oc-nav { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 1.3rem; cursor: pointer; }
