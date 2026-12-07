@@ -2257,8 +2257,11 @@ const OWNERS_NEW = `admin_id IN (SELECT a.id FROM admins a WHERE a.role = 'owner
 async function sendOwnerNotices(env) {
   const { results } = await env.DB.prepare("SELECT * FROM owner_notices WHERE sent_at IS NULL ORDER BY id LIMIT 3").all();
   for (const n of results) {
-    const where = n.audience === "owners_new" ? `WHERE ${OWNERS_NEW}` : "WHERE admin_id IS NOT NULL";
-    const { results: devs } = await env.DB.prepare(`SELECT token FROM push_devices ${where}`).all();
+    // audience: owners_new, admin:<id> (un singur cont) sau, implicit, toti proprietarii
+    const one = /^admin:(\d+)$/.exec(n.audience || "");
+    const where = one ? "WHERE admin_id = ?" : n.audience === "owners_new" ? `WHERE ${OWNERS_NEW}` : "WHERE admin_id IS NOT NULL";
+    const q = env.DB.prepare(`SELECT token FROM push_devices ${where}`);
+    const { results: devs } = await (one ? q.bind(Number(one[1])) : q).all();
     const r = devs.length ? await pushTo(env, devs.map((d) => d.token), { title: n.title, body: n.body, url: n.url || "/admin/" }) : { sent: 0, failed: 0 };
     await env.DB.prepare("UPDATE owner_notices SET sent_at = ?, sent = ?, failed = ? WHERE id = ?").bind(Date.now(), r.sent || 0, r.failed || 0, n.id).run();
   }
