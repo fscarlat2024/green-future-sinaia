@@ -147,19 +147,36 @@
   }
 
   // ---------- recenzii ----------
+  // intai apartamentele (cu media si numarul de recenzii), apoi recenziile apartamentului ales
   async function renderReviews() {
-    const { reviews } = await api("reviews");
+    const [{ reviews }, me] = await Promise.all([api("reviews"), api("me")]);
+    const stats = (slug) => {
+      const all = reviews.filter((r) => r.property_slug === slug), shown = all.filter((r) => !r.hidden);
+      return { n: all.length, avg: shown.length ? (shown.reduce((sum, r) => sum + r.score, 0) / shown.length).toFixed(1) : null };
+    };
+    const props = me.properties.map((x) => ({ slug: x.slug, name: x.name, ...stats(x.slug) }))
+      .sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, "ro"));
+    fill(
+      h("div", { class: "adm-head" }, h("h1", null, "Recenzii"), h("p", null, "Alege apartamentul ca să-i vezi recenziile.")),
+      h("p", { class: "pn-note" }, "Emailul pleacă a doua zi după plecare, pentru rezervările directe confirmate."),
+      props.length ? h("div", { class: "pn-apts" }, props.map((x) => h("button", { type: "button", class: "pn-apt", on: { click: () => go(() => renderReviewsFor(x.slug, x.name)) } },
+        h("span", null, h("b", null, x.name),
+          h("small", null, x.n ? (x.avg ? `${x.avg}/10 · ${x.n} ${x.n === 1 ? "recenzie" : "recenzii"}` : `${x.n} ${x.n === 1 ? "recenzie ascunsă" : "recenzii ascunse"}`) : "Nicio recenzie încă")),
+        h("i", { "aria-hidden": "true" }, "›")))) : h("p", { class: "adm-card" }, "Nu ai încă niciun apartament."));
+  }
+
+  async function renderReviewsFor(slug, name) {
+    const reviews = (await api("reviews")).reviews.filter((r) => r.property_slug === slug);
     const shown = reviews.filter((r) => !r.hidden);
     const avg = shown.length ? (shown.reduce((sum, r) => sum + r.score, 0) / shown.length).toFixed(1) : null;
     fill(
-      h("div", { class: "adm-head" }, h("h1", null, "Recenzii"), h("p", null, avg ? `Media ${avg} din ${shown.length} recenzii vizibile.` : "Nu există recenzii încă.")),
-      h("p", { class: "pn-note" }, "Emailul pleacă a doua zi după plecare, pentru rezervările directe confirmate."),
+      h("div", { class: "adm-head" }, h("h1", null, name), h("p", null, avg ? `Media ${avg} din ${shown.length} recenzii vizibile.` : "Nu există recenzii încă.")),
       reviews.length ? h("div", { class: "adm-list" }, reviews.map((r) => h("article", { class: "adm-card adm-booking" },
         h("div", { class: "adm-bk-top" }, h("b", null, `${r.score}/10 · ${r.author}`), r.hidden ? h("span", { class: "mg-status is-cancelled" }, "Ascunsă") : null),
-        h("p", null, `${r.property_name} · ${date(r.checkin)} – ${date(r.checkout)} · ${r.code}`),
+        h("p", null, `${date(r.checkin)} – ${date(r.checkout)} · ${r.code}`),
         r.cleanliness ? h("p", null, `Curățenie ${r.cleanliness} · confort ${r.comfort} · facilități ${r.facilities} · locație ${r.location} · gazda ${r.host} · calitate-preț ${r.value}`) : null,
         r.body ? h("p", { class: "adm-note" }, r.body) : null,
-        isAdmin ? h("div", { class: "adm-actions" }, h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api(`reviews/${r.id}`, "POST", { hidden: !r.hidden }); renderReviews(); }) } }, r.hidden ? "Afișează" : "Ascunde")) : null))) : null);
+        isAdmin ? h("div", { class: "adm-actions" }, h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api(`reviews/${r.id}`, "POST", { hidden: !r.hidden }); renderReviewsFor(slug, name); }) } }, r.hidden ? "Afișează" : "Ascunde")) : null))) : null);
   }
 
   // ---------- contacte echipa ----------

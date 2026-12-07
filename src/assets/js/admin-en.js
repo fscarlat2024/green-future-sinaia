@@ -165,6 +165,7 @@
     "Poți trimite o notificare pe săptămână. O poți trimite acum sau o poți programa la o dată și oră, o singură dată sau repetat. Folosește-o pentru lucruri utile: o perioadă liberă, o reducere, o veste despre apartament.": "You can send one notification a week. Send it now or schedule it for a date and time, once or repeated. Use it for useful things: a free period, a discount, news about the apartment.",
     "Momentan niciun oaspete al apartamentului tău nu are aplicația cu notificări. Poți programa notificarea; ajunge la oaspeții care au aplicația în momentul trimiterii.": "Right now no guest of your apartment has the app with notifications. You can schedule the notification; it reaches the guests who have the app when it is sent.",
     "Alege o dată și o oră din viitor, în următorul an.": "Choose a future date and time, within the next year.", "Poți avea cel mult 5 notificări programate. Anulează una ca să adaugi alta.": "You can have at most 5 scheduled notifications. Cancel one to add another.",
+    "Alege apartamentul ca să-i vezi recenziile.": "Choose an apartment to see its reviews.", "Nicio recenzie încă": "No reviews yet",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -216,6 +217,8 @@
     [/^ · (\d+) nopți$/, (m) => ` · ${m[1]} nights`], [/^ · 1 noapte$/, () => " · 1 night"],
     [/^Următoarea notificare imediată o poți trimite după (.*)\. O poți programa oricând\.$/, (m) => `You can send the next immediate notification after ${m[1]}. You can schedule one any time.`],
     [/^(.*) · (O singură dată|Săptămânal|Lunar|Anual) · următoarea: (.*)$/, (m) => `${m[1]} · ${({ "O singură dată": "Once", "Săptămânal": "Weekly", "Lunar": "Monthly", "Anual": "Yearly" })[m[2]]} · next: ${m[3]}`],
+    [/^(.*)\/10 · (\d+) (recenzie|recenzii)$/, (m) => `${m[1]}/10 · ${m[2]} review${m[2] === "1" ? "" : "s"}`],
+    [/^(\d+) (recenzie ascunsă|recenzii ascunse)$/, (m) => `${m[1]} hidden review${m[1] === "1" ? "" : "s"}`],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {

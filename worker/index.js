@@ -655,7 +655,7 @@ async function adminRoutes(req, env, ctx, parts) {
     if (!second && req.method === "GET") {
       if (!slugs.length) return json({ reviews: [] });
       const { results } = await env.DB.prepare(
-        `SELECT r.id, r.score, r.body, r.author, r.hidden, r.created_at, r.cleanliness, r.comfort, r.facilities, r.location, r.host, r.value, b.code, b.checkin, b.checkout, p.name AS property_name
+        `SELECT r.id, r.score, r.body, r.author, r.hidden, r.created_at, r.cleanliness, r.comfort, r.facilities, r.location, r.host, r.value, b.code, b.checkin, b.checkout, p.name AS property_name, r.property_slug
          FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN properties p ON p.slug = r.property_slug
          WHERE r.property_slug IN (${slugs.map(() => "?").join(",")}) ORDER BY r.created_at DESC LIMIT 200`
       ).bind(...slugs).all();
