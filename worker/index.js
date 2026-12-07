@@ -384,6 +384,24 @@ async function updateProperty(env, p, b) {
     included, extraFee, weekendPrice, p.slug).run();
 }
 
+// scoate intervalul [from, to) din perioadele cu pret ("rates") sau din inchiderile manuale ("blocks"),
+// pastrand bucatile din afara lui (o perioada care trece peste interval se rupe in doua)
+async function cutRange(env, table, slug, from, to) {
+  const manual = table === "blocks" ? " AND source = 'manual'" : "";
+  const { results } = await env.DB.prepare(`SELECT * FROM ${table} WHERE property_slug = ? AND date_from < ? AND date_to > ?${manual}`).bind(slug, to, from).all();
+  for (const r of results) {
+    await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(r.id).run();
+    for (const [a, b] of [[r.date_from, from], [to, r.date_to]]) {
+      if (a >= b) continue;
+      if (table === "rates") {
+        await env.DB.prepare("INSERT INTO rates (property_slug, date_from, date_to, price, min_nights, label) VALUES (?,?,?,?,?,?)").bind(slug, a, b, r.price, r.min_nights, r.label).run();
+      } else {
+        await env.DB.prepare("INSERT INTO blocks (property_slug, date_from, date_to, source, note) VALUES (?,?,?, 'manual', ?)").bind(slug, a, b, r.note).run();
+      }
+    }
+  }
+}
+
 async function adminRoutes(req, env, ctx, parts) {
   if (parts[0] === "login" && req.method === "POST") return login(req, env);
   const a = await adminAuth(req, env);
@@ -841,6 +859,13 @@ async function adminRoutes(req, env, ctx, parts) {
       await updateProperty(env, p, await readJson(req));
       return json({ property: adminProperty(await getProperty(env, p.slug), env) });
     }
+    // golesc intervalul [dateFrom, dateTo) din perioadele cu pret sau din inchiderile manuale; ce iese din interval ramane
+    if ((third === "rates-clear" || third === "unblock") && req.method === "POST") {
+      const b = await readJson(req);
+      if (!isDate(b.dateFrom) || !isDate(b.dateTo) || b.dateFrom >= b.dateTo) fail(400, "invalid_dates");
+      await cutRange(env, third === "unblock" ? "blocks" : "rates", p.slug, b.dateFrom, b.dateTo);
+      return json({ ok: true });
+    }
     if (third === "rates" && req.method === "POST") {
       const b = await readJson(req);
       if (!isDate(b.dateFrom) || !isDate(b.dateTo) || b.dateFrom >= b.dateTo) fail(400, "invalid_dates");
@@ -848,6 +873,7 @@ async function adminRoutes(req, env, ctx, parts) {
       if (!Number.isInteger(price) || price < 1) fail(400, "invalid_value");
       const minNights = b.minNights ? Number(b.minNights) : null;
       if (minNights !== null && (!Number.isInteger(minNights) || minNights < 1 || minNights > 30)) fail(400, "invalid_value");
+      await cutRange(env, "rates", p.slug, b.dateFrom, b.dateTo);
       await env.DB.prepare("INSERT INTO rates (property_slug, date_from, date_to, price, min_nights, label) VALUES (?,?,?,?,?,?)")
         .bind(p.slug, b.dateFrom, b.dateTo, price, minNights, String(b.label || "").slice(0, 60) || null).run();
       return json({ ok: true }, 201);

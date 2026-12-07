@@ -29,7 +29,15 @@
     return el;
   };
   // replaceChildren ar scrie "null" pe pagina pentru blocurile care lipsesc
-  const fill = (...kids) => root.replaceChildren(...kids.filter((c) => c != null && c !== false));
+  // Navigare cu "Înapoi": fiecare ecran deschis dintr-un alt ecran tine minte ecranul de dinainte.
+  // Butonul din pagina si butonul Inapoi al telefonului (istoricul browserului) duc la el.
+  let trail = [], current = null;
+  const go = (fn) => { if (current) { trail.push(current); history.pushState({ adm: trail.length }, ""); } current = fn; window.scrollTo(0, 0); return guarded(fn)(); };
+  const goRoot = (fn) => { trail = []; current = fn; return guarded(fn)(); };
+  const goBack = () => { if (!trail.length) return; current = trail.pop(); window.scrollTo(0, 0); guarded(current)(); };
+  window.addEventListener("popstate", () => { if (trail.length) goBack(); });
+  const backBtn = () => trail.length ? h("button", { type: "button", class: "bk-back adm-back", on: { click: () => history.back() } }, "‹ Înapoi") : null;
+  const fill = (...kids) => root.replaceChildren(...[backBtn(), ...kids].filter((c) => c != null && c !== false));
   const date = (d) => new Date(d + "T00:00:00Z").toLocaleDateString((window.gfAdminLang === "en" ? "en-GB" : "ro-RO"), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   async function api(path, method = "GET", body) {
@@ -125,7 +133,7 @@
   function renderMore() {
     const extra = TAB_LIST().filter((t) => !t.main);
     fill(h("div", { class: "adm-head" }, h("h1", null, "Mai mult")),
-      h("div", { class: "pn-hub" }, extra.map((t) => h("button", { type: "button", on: { click: () => openTab(t.tab) } }, h("b", null, t.label), h("span", null, t.hint))),
+      h("div", { class: "pn-hub" }, extra.map((t) => h("button", { type: "button", on: { click: () => openTab(t.tab, true) } }, h("b", null, t.label), h("span", null, t.hint))),
         h("a", { href: "/" }, h("b", null, "Înapoi la aplicație"), h("span", null, "Apartamente, bistro, spa")),
         h("button", { type: "button", on: { click: guarded(async () => { await api("logout", "POST"); logout(); }) } }, h("b", null, "Ieși din cont"), h("span", null, "Te deconectezi de pe acest telefon"))));
   }
@@ -632,12 +640,106 @@
     if (f.has("bookingScore")) Object.assign(body, { bookingScore: f.get("bookingScore"), bookingCount: f.get("bookingCount"), bookingUrl: f.get("bookingUrl") });
     return body;
   };
+  // ---------- calendarul proprietarului: alegi zilele, apoi pui pret sau inchizi ----------
+  // Zilele sunt nopti: ziua aleasa = noaptea de la acea data. Intervalul trimis e [prima zi, ultima zi + 1).
+  const calMonth = {};
+  function ownerCalendar(p, data, slug, reload) {
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const plus = (s, n) => iso(new Date(Date.parse(s + "T00:00:00Z") + n * 86400000));
+    const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
+    const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+    const rateOf = (d) => { for (let i = data.rates.length - 1; i >= 0; i--) { const r = data.rates[i]; if (r.date_from <= d && d < r.date_to) return r; } return null; };
+    const weekend = (d) => { const w = new Date(d + "T00:00:00Z").getUTCDay(); return w === 5 || w === 6; };
+    const priceOf = (d) => rateOf(d)?.price ?? (p.weekendPrice && weekend(d) ? p.weekendPrice : p.basePrice);
+    const bookingOf = (d) => data.bookings.find((b) => b.checkin <= d && d < b.checkout);
+    const blockOf = (d) => data.blocks.find((b) => b.date_from <= d && d < b.date_to);
+    let month = calMonth[slug] || todayStr.slice(0, 7) + "-01";
+    const lastMonth = plus(todayStr.slice(0, 7) + "-01", 400).slice(0, 7) + "-01";
+    let a = null, b = null;
+    const say = h("p", { role: "status", class: "oc-say" });
+    const grid = h("div", { class: "oc-grid" });
+    const title = h("b", { class: "oc-title" });
+    const panel = h("div", { class: "oc-panel", hidden: true });
+    const prev = h("button", { type: "button", class: "oc-nav", "aria-label": "Luna trecută", on: { click: () => { month = plus(month, -1).slice(0, 7) + "-01"; draw(); } } }, "‹");
+    const next = h("button", { type: "button", class: "oc-nav", "aria-label": "Luna următoare", on: { click: () => { month = plus(month, 32).slice(0, 7) + "-01"; draw(); } } }, "›");
+    const range = () => (a && b ? (a <= b ? [a, b] : [b, a]) : a ? [a, a] : null);
+    const pick = (d) => {
+      say.textContent = "";
+      const bk = bookingOf(d);
+      if (bk) { say.textContent = `Rezervat: ${bk.guest_name || ""} (${bk.code}), ${date(bk.checkin)} – ${date(bk.checkout)}.`; return; }
+      if (!a || b) { a = d; b = null; } else b = d;
+      draw();
+    };
+    function draw() {
+      calMonth[slug] = month;
+      const [y, m] = month.split("-").map(Number);
+      title.textContent = `${MONTHS[m - 1]} ${y}`;
+      prev.disabled = month <= todayStr.slice(0, 7) + "-01";
+      next.disabled = month >= lastMonth;
+      const first = new Date(Date.UTC(y, m - 1, 1));
+      const lead = (first.getUTCDay() + 6) % 7;
+      const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const sel = range();
+      const cells = ["L", "Ma", "Mi", "J", "V", "S", "D"].map((w) => h("span", { class: "oc-wd" }, w));
+      for (let i = 0; i < lead; i++) cells.push(h("span", { class: "oc-empty" }));
+      for (let n = 1; n <= days; n++) {
+        const d = `${month.slice(0, 8)}${String(n).padStart(2, "0")}`;
+        const past = d < todayStr, bk = bookingOf(d), bl = blockOf(d), rt = rateOf(d);
+        const cls = ["oc-day", past && "is-past", bk && "is-booked", !bk && bl && (bl.source === "ical" ? "is-ext" : "is-closed"), rt && "is-rate", sel && d >= sel[0] && d <= sel[1] && "is-sel"].filter(Boolean).join(" ");
+        cells.push(h("button", { type: "button", class: cls, disabled: past, on: { click: () => pick(d) }, "aria-label": `${n} ${MONTHS[m - 1]}` },
+          h("b", null, String(n)),
+          h("small", null, bk ? "rezervat" : bl ? (bl.source === "ical" ? "extern" : "închis") : `${priceOf(d)}`)));
+      }
+      grid.replaceChildren(...cells);
+      showPanel();
+    }
+    const priceIn = h("input", { type: "number", min: "1", inputmode: "numeric", placeholder: "lei / noapte", "aria-label": "Preț pe noapte" });
+    const minIn = h("input", { type: "number", min: "1", inputmode: "numeric", placeholder: "nopți minim", "aria-label": "Nopți minim" });
+    const labelIn = h("input", { maxlength: "60", placeholder: "Etichetă (ex. Revelion)", "aria-label": "Etichetă" });
+    const act = async (fn) => { try { await fn(); a = b = null; await reload(); } catch (e) { say.textContent = e.message; } };
+    function showPanel() {
+      const sel = range();
+      panel.hidden = !sel;
+      if (!sel) return;
+      const nights = Math.round((Date.parse(sel[1]) - Date.parse(sel[0])) / 86400000) + 1;
+      const body = { dateFrom: sel[0], dateTo: plus(sel[1], 1) };
+      panel.replaceChildren(
+        h("p", { class: "oc-range" }, h("b", null, `${date(sel[0])}${nights > 1 ? ` – ${date(sel[1])}` : ""}`), ` · ${nights === 1 ? "1 noapte" : `${nights} nopți`}`, b ? "" : " · apasă și ultima zi, dacă vrei mai multe"),
+        h("div", { class: "oc-row" }, priceIn, minIn, labelIn),
+        h("div", { class: "adm-actions" },
+          h("button", { type: "button", class: "btn btn-primary", on: { click: () => { if (!Number(priceIn.value)) { say.textContent = "Scrie prețul pe noapte."; priceIn.focus(); return; } act(() => api(`properties/${slug}/rates`, "POST", { ...body, price: Number(priceIn.value), minNights: minIn.value || null, label: labelIn.value })); } } }, "Setează prețul"),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => act(() => api(`properties/${slug}/rates-clear`, "POST", body)) } }, "Preț standard"),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => act(() => api(`properties/${slug}/blocks`, "POST", { ...body, note: labelIn.value })) } }, "Închide datele"),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => act(() => api(`properties/${slug}/unblock`, "POST", body)) } }, "Deschide datele"),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => { a = b = null; say.textContent = ""; draw(); } } }, "Anulează")));
+    }
+    draw();
+    return h("section", { class: "adm-card oc" }, h("h2", null, "Calendar și prețuri"),
+      h("p", null, `Apasă o zi, apoi ultima zi a perioadei. Pui prețul sau închizi datele. Preț de bază ${p.basePrice || "—"} lei${p.weekendPrice ? `, weekend ${p.weekendPrice} lei` : ""}.`),
+      h("div", { class: "oc-head" }, prev, title, next), grid,
+      h("div", { class: "oc-legend" }, h("span", { class: "oc-k is-rate" }, "preț special"), h("span", { class: "oc-k is-closed" }, "închis"), h("span", { class: "oc-k is-ext" }, "ocupat în Booking/Airbnb"), h("span", { class: "oc-k is-booked" }, "rezervat")),
+      say, panel);
+  }
+
+  // ---------- apartamente: intai lista, apoi apartamentul ales ----------
+  async function renderApartments() {
+    const me = await api("me");
+    const STATUS = { draft: "Ciornă", pending: "Așteaptă aprobarea", published: "Publicat" };
+    fill(h("div", { class: "adm-head" }, h("h1", null, "Apartamentele mele")),
+      me.properties.length ? h("div", { class: "pn-apts" }, me.properties.map((x) => h("button", { type: "button", class: "pn-apt", on: { click: () => go(() => renderSettings(x.slug)) } },
+        h("span", null, h("b", null, x.name),
+          h("small", null, h("span", null, STATUS[x.status] || x.status), x.status === "published" ? [" · ", h("span", null, x.active ? "rezervări pornite" : "rezervări oprite")] : null)),
+        h("i", { "aria-hidden": "true" }, "›")))) : h("p", null, "Nu ai încă niciun apartament."),
+      h("button", { type: "button", class: "btn btn-primary", on: { click: () => go(renderNewListing) } }, "Adaugă apartament"));
+  }
+
   function renderNewListing() {
     fill(h("div", { class: "adm-head" }, h("h1", null, "Apartament nou")),
       h("p", null, "Îl poți completa pe rând. Apare pe site abia după ce îl trimiți și e aprobat."),
       h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
         ev.preventDefault();
         const { slug } = await api("properties", "POST", listingBody(ev.currentTarget));
+        current = () => renderSettings(slug);
         await renderSettings(slug);
       }) } }, listingFields(), h("button", { class: "btn btn-primary", type: "submit" }, "Continuă cu pozele")));
   }
@@ -701,7 +803,7 @@
   // ---------- apartamente ----------
   async function renderSettings(slug) {
     const me = await api("me");
-    if (!me.properties.length) { renderNewListing(); return; }
+    if (!me.properties.length) { await renderApartments(); return; }
     slug = slug || me.properties[0].slug;
     const data = await api(`properties/${slug}`);
     const p = data.property;
@@ -765,18 +867,15 @@
     const del = (kind, id) => h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { await api(`${kind}/${id}`, "DELETE"); reload(); }) } }, "Șterge");
 
     const rates = h("section", { class: "adm-card" }, h("h2", null, "Prețuri pe perioade"),
-      h("p", null, "Sezon, sărbători, weekenduri. În afara acestor perioade se aplică prețul de bază."),
+      h("p", null, "Perioadele puse din calendar. În afara lor se aplică prețul de bază sau cel de weekend."),
       data.rates.map((r) => h("div", { class: "adm-item" }, h("span", null, `${date(r.date_from)} – ${date(r.date_to)}: ${r.price} lei${r.min_nights ? `, minim ${r.min_nights} nopți` : ""}${r.label ? ` (${r.label})` : ""}`), del("rates", r.id))),
-      rangeForm("rates", [input("Preț (lei)", "price", "", { type: "number", min: "1", required: true }), input("Nopți minim", "minNights", "", { type: "number", min: "1" }), input("Etichetă", "label", "", { maxlength: "60" })], "Adaugă perioada"));
+      data.rates.length ? null : h("p", { class: "adm-sub" }, "Nicio perioadă cu preț special."));
 
     const blocks = h("section", { class: "adm-card" }, h("h2", null, "Perioade închise"),
       data.blocks.map((b) => h("div", { class: "adm-item" }, h("span", null, `${date(b.date_from)} – ${date(b.date_to)}${b.source === "ical" ? " · din calendarul extern" : ""}${b.note ? ` (${b.note})` : ""}`), b.source === "manual" ? del("blocks", b.id) : null)),
-      rangeForm("blocks", [input("Motiv", "note", "", { maxlength: "100" })], "Închide perioada"));
+      data.blocks.length ? null : h("p", { class: "adm-sub" }, "Nicio perioadă închisă."));
+    const calendar = ownerCalendar(p, data, slug, reload);
 
-    const picker = me.properties.length > 1
-      ? h("select", { "aria-label": "Apartament", on: { change: (e) => guarded(renderSettings)(e.target.value) } }, me.properties.map((x) => h("option", { value: x.slug, selected: x.slug === slug }, x.name)))
-      : null;
-    const addBtn = h("button", { type: "button", class: "btn btn-ghost", on: { click: renderNewListing } }, "Adaugă apartament");
     const presentation = p.dynamic ? await listingEditor(p, slug, reload) : null;
     // apartamentele cu pagina fixa (ex. Studio Dandelion) isi schimba aici doar facilitatile
     let amenCard = null;
@@ -847,9 +946,9 @@ Contact gazdă: `;
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează informațiile"), infoSay));
 
     const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };
-    fill(h("div", { class: "adm-head" }, h("h1", null, p.name), picker, addBtn),
+    fill(h("div", { class: "adm-head" }, h("h1", null, p.name)),
       p.dynamic ? h("p", null, h("span", { class: `mg-status ${p.status === "published" ? "is-confirmed" : "is-pending"}` }, STATUS_LABEL[p.status])) : null,
-      presentation, amenCard, settings, checkin, infoCard, rates, blocks, cal);
+      calendar, presentation, amenCard, settings, checkin, infoCard, rates, blocks, cal);
   }
 
   // ---------- check-in-uri: buletin + regulament ----------
@@ -1141,7 +1240,7 @@ Contact gazdă: `;
         h("button", { class: "btn btn-primary", type: "submit" }, "Schimbă parola"), say));
   }
 
-  const TABS = { profile: renderProfile, spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: () => renderSettings(), push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews, help: renderHelp };
+  const TABS = { profile: renderProfile, spa: renderSpa, passes: renderPasses, checkin: renderCheckins, password: renderPassword, bookings: renderBookings, orders: renderOrders, menu: () => renderMenu(), settings: renderApartments, push: renderPush, ownerpush: renderOwnerPush, guests: renderGuests, offers: renderOffers, chats: renderChats, home: renderHome, more: renderMore, contacts: renderContacts, reviews: renderReviews, help: renderHelp };
   const ICON = {
     menu: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.500 10v10h13V10"/>',
@@ -1207,13 +1306,14 @@ Contact gazdă: `;
       nav.append(b);
     }
   }
-  function openTab(name) {
+  function openTab(name, fromMore) {
     stopChat();
     stopOrders();
     const inMore = !TAB_LIST().find((t) => t.tab === name)?.main;
     nav.querySelectorAll(".adm-tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === name || (inMore && b.dataset.tab === "more")));
     window.scrollTo(0, 0);
-    guarded(TABS[name])();
+    // din "Mai mult" se poate reveni in "Mai mult"; din bara de jos sau din meniul lateral se porneste de la zero
+    if (fromMore) { trail = []; current = TABS.more; go(TABS[name]); } else goRoot(TABS[name]);
   }
   document.getElementById("adm-logout").addEventListener("click", guarded(async () => { await api("logout", "POST"); logout(); }));
 

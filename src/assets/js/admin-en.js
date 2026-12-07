@@ -149,6 +149,14 @@
     "Preț adulți (lei)": "Adult price (lei)", "Preț copii (lei)": "Children price (lei)", "Preț elevi (lei)": "Student price (lei)",
     "Evidențiat": "Highlighted", "Ștergi abonamentul?": "Delete this pass?", "Adaugă abonament": "Add pass",
     "Masaj și închirieri": "Massage and rentals", "Adaugă": "Add", "Salvează prețurile": "Save prices",
+    "Apartamentele mele": "My apartments", "‹ Înapoi": "‹ Back", "Calendar și prețuri": "Calendar and prices", "Luna trecută": "Previous month", "Luna următoare": "Next month",
+    "preț special": "special price", "închis": "closed", "ocupat în Booking/Airbnb": "taken on Booking/Airbnb", "rezervat": "booked", "extern": "external",
+    "Setează prețul": "Set the price", "Preț standard": "Standard price", "Închide datele": "Close dates", "Deschide datele": "Open dates", "Scrie prețul pe noapte.": "Enter the nightly price.",
+    "lei / noapte": "lei / night", "nopți minim": "min nights", "Etichetă (ex. Revelion)": "Label (e.g. New Year)", "Preț pe noapte": "Nightly price", "Nopți minim": "Minimum nights",
+    "Nicio perioadă cu preț special.": "No special-price periods.", "Nicio perioadă închisă.": "No closed periods.",
+    "Perioadele puse din calendar. În afara lor se aplică prețul de bază sau cel de weekend.": "Periods set from the calendar. Outside them the base or weekend price applies.",
+    "rezervări pornite": "bookings on", "rezervări oprite": "bookings off", "Nu ai încă niciun apartament.": "You have no apartments yet.",
+    " · apasă și ultima zi, dacă vrei mai multe": " · tap the last day too, for more nights",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -194,6 +202,10 @@
     [/^Curățenie (\d+) · confort (\d+) · facilități (\d+) · locație (\d+) · gazda (\d+) · calitate-preț (\d+)$/, (m) => `Cleanliness ${m[1]} · comfort ${m[2]} · facilities ${m[3]} · location ${m[4]} · host ${m[5]} · value ${m[6]}`],
     [/^(.*) pe nota camerei · (.*)$/, (m) => `${m[1]} on the room bill · ${m[2]}`],
     [/^Mută mai (sus|jos) (.*)$/, (m) => `Move ${m[1] === "sus" ? "up" : "down"} ${m[2]}`],
+    [/^Apasă o zi, apoi ultima zi a perioadei\. Pui prețul sau închizi datele\. Preț de bază (.*) lei(?:, weekend (.*) lei)?\.$/, (m) => `Tap a day, then the last day of the period. Set a price or close the dates. Base price ${m[1]} lei${m[2] ? `, weekend ${m[2]} lei` : ""}.`],
+    [/^Rezervat: (.*) \((GF-\w+)\), (.*) – (.*)\.$/, (m) => `Booked: ${m[1]} (${m[2]}), ${m[3]} – ${m[4]}.`],
+    [/^(\d+) nopți$/, (m) => `${m[1]} nights`], [/^1 noapte$/, () => "1 night"],
+    [/^ · (\d+) nopți$/, (m) => ` · ${m[1]} nights`], [/^ · 1 noapte$/, () => " · 1 night"],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {
