@@ -402,6 +402,80 @@ async function cutRange(env, table, slug, from, to) {
   }
 }
 
+// ---------- notificari de la proprietari: publicul, trimiterea, programarea ----------
+async function ownerPushAudience(env, slugs) {
+  if (!slugs.length) return [];
+  const q = slugs.map(() => "?").join(",");
+  const { results } = await env.DB.prepare(
+    `SELECT DISTINCT d.token, d.lang FROM push_devices d
+     WHERE d.admin_id IS NULL AND (
+       d.token IN (SELECT push_token FROM bookings WHERE property_slug IN (${q}) AND status = 'confirmed' AND push_token IS NOT NULL)
+       OR d.guest_id IN (SELECT guest_id FROM bookings WHERE property_slug IN (${q}) AND status = 'confirmed' AND guest_id IS NOT NULL))
+     LIMIT 200`
+  ).bind(...slugs, ...slugs).all();
+  return results;
+}
+async function ownerPushSend(env, adminId, slug, title, body) {
+  const list = await ownerPushAudience(env, [slug]);
+  let sent = 0, failed = 0;
+  for (const lang of ["ro", "en"]) {
+    const tokens = list.filter((d) => (d.lang === "en" ? "en" : "ro") === lang).map((d) => d.token);
+    for (let i = 0; i < tokens.length; i += 40) {
+      const r = await pushTo(env, tokens.slice(i, i + 40), { title, body, url: aptPath(slug, lang) });
+      sent += r.sent; failed += r.failed;
+    }
+  }
+  await env.DB.prepare("INSERT INTO owner_pushes (admin_id, property_slug, title, body, sent, failed, created_at) VALUES (?,?,?,?,?,?,?)")
+    .bind(adminId, slug, title, body, sent, failed, Date.now()).run();
+  return { sent, failed, devices: list.length };
+}
+const OWNER_PUSH_WEEK = 7 * 86400000;
+// ora din Romania (data + HH:MM) -> milisecunde, cu ora de vara inclusa
+function bucharestMs(date, time) {
+  const off = (ms) => {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Bucharest", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(ms);
+    const g = (t) => p.find((x) => x.type === t).value;
+    return Date.parse(`${g("year")}-${g("month")}-${g("day")}T${g("hour")}:${g("minute")}:00Z`) - ms;
+  };
+  const guess = Date.parse(`${date}T${time}:00Z`);
+  return guess - off(guess - off(guess));
+}
+function nextPushDate(date, repeat, anchorDay) {
+  const [y, m, d] = date.split("-").map(Number);
+  const fmt = (Y, M, D) => `${Y}-${String(M).padStart(2, "0")}-${String(D).padStart(2, "0")}`;
+  const dim = (Y, M) => new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  if (repeat === "weekly") return new Date(Date.UTC(y, m - 1, d + 7)).toISOString().slice(0, 10);
+  if (repeat === "monthly") { const Y = m === 12 ? y + 1 : y, M = m === 12 ? 1 : m + 1; return fmt(Y, M, Math.min(anchorDay, dim(Y, M))); }
+  if (repeat === "yearly") return fmt(y + 1, m, Math.min(anchorDay, dim(y + 1, m)));
+  return null;
+}
+// Trimite notificarile programate ajunse la ora lor. Proprietarii (nu administratorul) raman la cel mult una pe saptamana:
+// daca au trimis deja in ultimele 7 zile, trimiterea se muta la 7 zile dupa cea precedenta.
+async function sendScheduledOwnerPushes(env) {
+  const now = Date.now();
+  const { results } = await env.DB.prepare(
+    `SELECT s.*, a.role FROM owner_push_schedules s JOIN admins a ON a.id = s.admin_id WHERE s.next_at <= ? ORDER BY s.next_at LIMIT 5`).bind(now).all();
+  for (const s of results) {
+    if (s.role !== "admin") {
+      const last = await env.DB.prepare("SELECT created_at FROM owner_pushes WHERE admin_id = ? ORDER BY created_at DESC LIMIT 1").bind(s.admin_id).first();
+      const allowed = last ? last.created_at + OWNER_PUSH_WEEK - 3600000 : 0;
+      if (allowed > now) {
+        await env.DB.prepare("UPDATE owner_push_schedules SET next_at = ? WHERE id = ?").bind(allowed + 3600000, s.id).run();
+        continue;
+      }
+    }
+    const r = await ownerPushSend(env, s.admin_id, s.property_slug, s.title, s.body);
+    const nd = nextPushDate(s.send_date, s.repeat, s.anchor_day);
+    if (!nd) await env.DB.prepare("DELETE FROM owner_push_schedules WHERE id = ?").bind(s.id).run();
+    else {
+      let next = bucharestMs(nd, s.send_time), date = nd;
+      while (next <= now) { date = nextPushDate(date, s.repeat, s.anchor_day); next = bucharestMs(date, s.send_time); }
+      await env.DB.prepare("UPDATE owner_push_schedules SET send_date = ?, next_at = ?, last_sent_at = ? WHERE id = ?").bind(date, next, now, s.id).run();
+    }
+    await telegram(env, `📣 Notificare programată (${s.repeat}) · ${s.property_slug}\nTrimisă la ${r.sent} telefoane\n${s.title}\n${s.body}`).catch(() => {});
+  }
+}
+
 async function adminRoutes(req, env, ctx, parts) {
   if (parts[0] === "login" && req.method === "POST") return login(req, env);
   const a = await adminAuth(req, env);
@@ -727,26 +801,18 @@ async function adminRoutes(req, env, ctx, parts) {
     const owned = a.role === "admin"
       ? (await env.DB.prepare("SELECT slug, name FROM properties WHERE status = 'published' ORDER BY name").all()).results
       : (await env.DB.prepare("SELECT p.slug, p.name FROM admin_properties ap JOIN properties p ON p.slug = ap.property_slug WHERE ap.admin_id = ? AND p.status = 'published' ORDER BY p.name").bind(a.id).all()).results;
-    const audience = async (slugs) => {
-      if (!slugs.length) return [];
-      const q = slugs.map(() => "?").join(",");
-      const { results } = await env.DB.prepare(
-        `SELECT DISTINCT d.token, d.lang FROM push_devices d
-         WHERE d.admin_id IS NULL AND (
-           d.token IN (SELECT push_token FROM bookings WHERE property_slug IN (${q}) AND status = 'confirmed' AND push_token IS NOT NULL)
-           OR d.guest_id IN (SELECT guest_id FROM bookings WHERE property_slug IN (${q}) AND status = 'confirmed' AND guest_id IS NOT NULL))
-         LIMIT 200`
-      ).bind(...slugs, ...slugs).all();
-      return results;
-    };
-    const WEEK = 7 * 86400000;
     const last = await env.DB.prepare("SELECT created_at FROM owner_pushes WHERE admin_id = ? ORDER BY created_at DESC LIMIT 1").bind(a.id).first();
-    const nextAt = last && a.role !== "admin" ? last.created_at + WEEK : 0;
+    const nextAt = last && a.role !== "admin" ? last.created_at + OWNER_PUSH_WEEK : 0;
+    if (req.method === "DELETE" && second) {
+      await env.DB.prepare("DELETE FROM owner_push_schedules WHERE id = ? AND admin_id = ?").bind(Number(second), a.id).run();
+      return json({ ok: true });
+    }
     if (req.method === "GET") {
       const per = [];
-      for (const p of owned) per.push({ slug: p.slug, name: p.name, devices: (await audience([p.slug])).length });
+      for (const p of owned) per.push({ slug: p.slug, name: p.name, devices: (await ownerPushAudience(env, [p.slug])).length });
       const { results: history } = await env.DB.prepare("SELECT property_slug, title, body, sent, created_at FROM owner_pushes WHERE admin_id = ? ORDER BY created_at DESC LIMIT 10").bind(a.id).all();
-      return json({ properties: per, nextAt: nextAt > Date.now() ? nextAt : 0, history, enabled: pushEnabled(env) });
+      const { results: scheduled } = await env.DB.prepare("SELECT id, property_slug, title, body, send_date, send_time, repeat, next_at FROM owner_push_schedules WHERE admin_id = ? ORDER BY next_at").bind(a.id).all();
+      return json({ properties: per, nextAt: nextAt > Date.now() ? nextAt : 0, history, scheduled, enabled: pushEnabled(env) });
     }
     if (req.method === "POST") {
       const b = await readJson(req);
@@ -756,21 +822,24 @@ async function adminRoutes(req, env, ctx, parts) {
       const p = owned.find((x) => x.slug === b.slug);
       if (!p) fail(403, "forbidden");
       if (!pushEnabled(env)) fail(409, "push_off");
-      if (nextAt > Date.now()) fail(429, "owner_push_wait", { nextAt });
-      const list = await audience([p.slug]);
-      if (!list.length) fail(409, "no_audience");
-      let sent = 0, failed = 0;
-      for (const lang of ["ro", "en"]) {
-        const tokens = list.filter((d) => (d.lang === "en" ? "en" : "ro") === lang).map((d) => d.token);
-        for (let i = 0; i < tokens.length; i += 40) {
-          const r = await pushTo(env, tokens.slice(i, i + 40), { title, body, url: aptPath(p.slug, lang) });
-          sent += r.sent; failed += r.failed;
-        }
+      const repeat = ["weekly", "monthly", "yearly"].includes(b.repeat) ? b.repeat : "none";
+      if (b.sendDate || repeat !== "none") {
+        const date = String(b.sendDate || ""), time = String(b.sendTime || "");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fail(400, "invalid_value");
+        const at = bucharestMs(date, time);
+        if (!(at > Date.now() - 60000) || at > Date.now() + 400 * 86400000) fail(400, "schedule_time");
+        const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM owner_push_schedules WHERE admin_id = ?").bind(a.id).first();
+        if (n.n >= 5 && a.role !== "admin") fail(409, "schedule_limit");
+        await env.DB.prepare(`INSERT INTO owner_push_schedules (admin_id, property_slug, title, body, send_date, send_time, anchor_day, repeat, next_at, created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(a.id, p.slug, title, body, date, time, Number(date.slice(8)), repeat, at, Date.now()).run();
+        ctx.waitUntil(telegram(env, `🗓 Notificare programată de ${a.email} · ${p.name}\n${date} ${time} · ${repeat}\n${title}\n${body}`));
+        return json({ scheduled: true });
       }
-      await env.DB.prepare("INSERT INTO owner_pushes (admin_id, property_slug, title, body, sent, failed, created_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(a.id, p.slug, title, body, sent, failed, Date.now()).run();
-      ctx.waitUntil(telegram(env, `📣 Notificare de la proprietar (${a.email}) · ${p.name}\nTrimisă la ${sent} telefoane\n${title}\n${body}`));
-      return json({ sent, failed });
+      if (nextAt > Date.now()) fail(429, "owner_push_wait", { nextAt });
+      if (!(await ownerPushAudience(env, [p.slug])).length) fail(409, "no_audience");
+      const r = await ownerPushSend(env, a.id, p.slug, title, body);
+      ctx.waitUntil(telegram(env, `📣 Notificare de la proprietar (${a.email}) · ${p.name}\nTrimisă la ${r.sent} telefoane\n${title}\n${body}`));
+      return json({ sent: r.sent, failed: r.failed });
     }
   }
   if (first === "push") {
@@ -2268,6 +2337,7 @@ async function freshen(env, ctx, p, maxAgeMs) {
 async function maintain(env, ctx) {
   if (await claim(env, "expire-pending", 10 * 60000)) ctx.waitUntil(expirePending(env));
   if (pushEnabled(env) && await claim(env, "owner-notices", 60000)) ctx.waitUntil(sendOwnerNotices(env).catch((e) => console.error("owner notices", e)));
+  if (pushEnabled(env) && await claim(env, "owner-push-schedules", 60000)) ctx.waitUntil(sendScheduledOwnerPushes(env).catch((e) => console.error("owner push schedules", e)));
   if (env.BREVO_API_KEY && await claim(env, "brevo-keepalive", 30 * 86400000)) ctx.waitUntil(brevoKeepAlive(env));
   if (await claim(env, "checkin-reminders", 30 * 60000)) ctx.waitUntil(sendCheckinReminders(env).catch((e) => console.error("checkin reminders", e)));
   if (await claim(env, "review-requests", 30 * 60000)) ctx.waitUntil(sendReviewRequests(env).catch((e) => console.error("review", e)));

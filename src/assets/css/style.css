@@ -1532,3 +1532,6 @@ html.gf-app .nav-apps { display: none !important; }
 .oc-row { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: .5rem; }
 .oc-row input { min-width: 0; padding: .6rem .7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 16px; }
 @media (max-width: 560px) { .oc-row { grid-template-columns: 1fr 1fr; } .oc-row input:last-child { grid-column: 1 / -1; } .oc-day { min-height: 46px; } }
+.pn-sched { display: grid; gap: .8rem; }
+.pn-sched-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.pn-sched input, .pn-sched select { font-size: 16px; }

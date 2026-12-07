@@ -8,7 +8,7 @@
 
   const ERR = {
     invalid_phone: "Numărul de telefon nu pare corect.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză JPEG.",
-    owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
+    owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", schedule_time: "Alege o dată și o oră din viitor, în următorul an.", schedule_limit: "Poți avea cel mult 5 notificări programate. Anulează una ca să adaugi alta.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
     bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", invalid_iban: "IBAN-ul nu pare corect. Verifică cifrele.", invalid_revolut: "Linkul Revolut nu pare corect. Scrie de exemplu revolut.me/numele-tau.", holder_required: "Scrie titularul contului.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
     invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
@@ -243,28 +243,56 @@
     const status = h("p", { role: "status" });
     const when = (ms) => new Date(ms).toLocaleDateString("ro-RO", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const total = d.properties.reduce((s, p) => s + p.devices, 0);
-    const waitNote = d.nextAt ? h("p", { class: "bk-err" }, `Următoarea notificare o poți trimite după ${when(d.nextAt)}.`) : null;
+    const REPEAT = { none: "O singură dată", weekly: "Săptămânal", monthly: "Lunar", yearly: "Anual" };
+    const nameOf = (slug) => (d.properties.find((x) => x.slug === slug) || {}).name || slug;
+    const bucNow = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
+    const tomorrow = new Date(Date.parse(bucNow + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+    const waitNote = d.nextAt ? h("p", { class: "bk-err" }, `Următoarea notificare imediată o poți trimite după ${when(d.nextAt)}. O poți programa oricând.`) : null;
+    const dateIn = h("input", { type: "date", name: "sendDate", value: tomorrow, min: bucNow });
+    const timeIn = h("input", { type: "time", name: "sendTime", value: "10:00", step: "300" });
+    const repeatIn = h("select", { name: "repeat" }, Object.entries(REPEAT).map(([v, t]) => h("option", { value: v }, t)));
+    const schedBox = h("div", { class: "pn-sched", hidden: true },
+      h("div", { class: "pn-sched-row" },
+        h("label", { class: "bk-field" }, h("span", null, "Data"), dateIn),
+        h("label", { class: "bk-field" }, h("span", null, "Ora"), timeIn)),
+      h("label", { class: "bk-field" }, h("span", null, "Repetare"), repeatIn),
+      h("p", { class: "adm-sub" }, "Ora României. Notificarea pleacă în câteva minute după ora aleasă. La repetare, se trimite din nou în aceeași zi a săptămânii, lunii sau anului."));
+    const submitBtn = h("button", { class: "btn btn-primary btn-lg", type: "submit", disabled: !d.enabled || !d.properties.length }, "Trimite acum");
+    const modeIn = h("select", { name: "mode", on: { change: () => {
+      const later = modeIn.value === "later";
+      schedBox.hidden = !later;
+      submitBtn.textContent = later ? "Programează" : "Trimite acum";
+      submitBtn.disabled = !d.enabled || !d.properties.length || (!later && (!!d.nextAt || !total));
+    } } }, h("option", { value: "now" }, "Acum"), h("option", { value: "later" }, "La o dată și oră"));
+    submitBtn.disabled = !d.enabled || !d.properties.length || !!d.nextAt || !total;
     const send = async (ev) => {
       ev.preventDefault();
       const form = ev.currentTarget;
       const f = new FormData(form);
+      const later = f.get("mode") === "later";
       const p = d.properties.find((x) => x.slug === f.get("slug"));
-      if (!confirm(`Trimiți notificarea la ${p ? p.devices : 0} ${p && p.devices === 1 ? "telefon" : "telefoane"}? Nu poate fi retrasă și următoarea o poți trimite peste 7 zile.`)) return;
-      const btn = form.querySelector("[type=submit]");
-      btn.disabled = true;
-      status.textContent = "Se trimite...";
+      if (!later && !confirm(`Trimiți notificarea la ${p ? p.devices : 0} ${p && p.devices === 1 ? "telefon" : "telefoane"}? Nu poate fi retrasă și următoarea o poți trimite peste 7 zile.`)) return;
+      if (later && (!f.get("sendDate") || !f.get("sendTime"))) { status.textContent = "Alege data și ora."; return; }
+      submitBtn.disabled = true;
+      status.textContent = later ? "Se programează..." : "Se trimite...";
       try {
-        const r = await api("owner-push", "POST", { slug: f.get("slug"), title: f.get("title"), body: f.get("body") });
-        status.textContent = `Trimisă la ${r.sent} ${r.sent === 1 ? "telefon" : "telefoane"}${r.failed ? `, nereușite: ${r.failed}` : ""}.`;
+        const body = { slug: f.get("slug"), title: f.get("title"), body: f.get("body") };
+        if (later) Object.assign(body, { sendDate: f.get("sendDate"), sendTime: f.get("sendTime"), repeat: f.get("repeat") });
+        const r = await api("owner-push", "POST", body);
+        status.textContent = later ? "Notificarea a fost programată." : `Trimisă la ${r.sent} ${r.sent === 1 ? "telefon" : "telefoane"}${r.failed ? `, nereușite: ${r.failed}` : ""}.`;
         form.reset();
-        setTimeout(() => guarded(renderOwnerPush)(), 1500);
-      } catch (e) { status.textContent = e.message; btn.disabled = false; }
+        setTimeout(() => guarded(renderOwnerPush)(), 1200);
+      } catch (e) { status.textContent = e.message; submitBtn.disabled = false; }
     };
+    const scheduled = d.scheduled && d.scheduled.length ? h("section", { class: "adm-card" }, h("h2", null, "Programate"),
+      d.scheduled.map((x) => h("div", { class: "adm-item" },
+        h("span", null, h("b", null, x.title), h("br"), h("small", null, `${nameOf(x.property_slug)} · ${REPEAT[x.repeat] || x.repeat} · următoarea: ${when(x.next_at)}`)),
+        h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => { if (confirm("Anulezi notificarea programată?")) { await api(`owner-push/${x.id}`, "DELETE"); renderOwnerPush(); } }) } }, "Anulează")))) : null;
     fill(
       h("div", { class: "adm-head" }, h("h1", null, "Notificări"), h("p", null, "Trimite un mesaj pe telefon oaspeților care au stat sau vor sta la apartamentul tău.")),
       h("div", { class: "adm-card" },
         h("p", null, "Notificarea ajunge doar la oaspeții cu rezervare confirmată la apartamentul tău care au aplicația Green Future cu notificările pornite. La apăsare, se deschide pagina apartamentului."),
-        h("p", null, "Poți trimite o notificare pe săptămână. Folosește-o pentru lucruri utile: o perioadă liberă, o reducere, o veste despre apartament.")),
+        h("p", null, "Poți trimite o notificare pe săptămână. O poți trimite acum sau o poți programa la o dată și oră, o singură dată sau repetat. Folosește-o pentru lucruri utile: o perioadă liberă, o reducere, o veste despre apartament.")),
       h("form", { class: "adm-card adm-login", on: { submit: send } },
         d.enabled ? null : h("p", { class: "bk-err" }, "Notificările nu sunt pornite pe server."),
         !d.properties.length ? h("p", { class: "bk-err" }, "Nu ai încă un apartament publicat. Poți trimite notificări după ce apartamentul apare pe site și primește rezervări.") : null,
@@ -272,9 +300,12 @@
         h("label", { class: "bk-field" }, h("span", null, "Apartamentul"), h("select", { name: "slug", disabled: !d.properties.length }, d.properties.length ? d.properties.map((p) => h("option", { value: p.slug }, `${p.name} (${p.devices} ${p.devices === 1 ? "telefon" : "telefoane"})`)) : h("option", { value: "" }, "Niciun apartament publicat"))),
         h("label", { class: "bk-field" }, h("span", null, "Titlu"), h("input", { name: "title", required: true, maxlength: 80, placeholder: "Ex.: Weekend liber la 1 decembrie" })),
         h("label", { class: "bk-field" }, h("span", null, "Mesaj"), h("textarea", { name: "body", rows: 3, required: true, maxlength: 240, placeholder: "Ex.: Apartamentul e liber de vineri până duminică. Rezervă direct din aplicație, fără comision." })),
+        h("label", { class: "bk-field" }, h("span", null, "Când trimiți"), modeIn),
+        schedBox,
         status,
-        h("button", { class: "btn btn-primary btn-lg", type: "submit", disabled: !d.enabled || !!d.nextAt || !total }, "Trimite"),
-        d.properties.length && !total ? h("p", null, "Momentan niciun oaspete al apartamentului tău nu are aplicația cu notificări. Pe măsură ce oaspeții rezervă din aplicație, vor apărea aici.") : null),
+        submitBtn,
+        d.properties.length && !total ? h("p", null, "Momentan niciun oaspete al apartamentului tău nu are aplicația cu notificări. Poți programa notificarea; ajunge la oaspeții care au aplicația în momentul trimiterii.") : null),
+      scheduled,
       d.history.length ? h("section", { class: "adm-card" }, h("h2", null, "Trimise"), d.history.map((x) => h("div", { class: "adm-item" }, h("span", null, `${when(x.created_at)} · ${x.title} · ${x.sent} ${x.sent === 1 ? "telefon" : "telefoane"}`)))) : null);
   }
 

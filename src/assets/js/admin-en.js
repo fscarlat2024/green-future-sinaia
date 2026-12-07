@@ -157,6 +157,14 @@
     "Perioadele puse din calendar. În afara lor se aplică prețul de bază sau cel de weekend.": "Periods set from the calendar. Outside them the base or weekend price applies.",
     "rezervări pornite": "bookings on", "rezervări oprite": "bookings off", "Nu ai încă niciun apartament.": "You have no apartments yet.",
     " · apasă și ultima zi, dacă vrei mai multe": " · tap the last day too, for more nights",
+    "O singură dată": "Once", "Săptămânal": "Weekly", "Lunar": "Monthly", "Anual": "Yearly", "Data": "Date", "Ora": "Time", "Repetare": "Repeat",
+    "Când trimiți": "When to send", "Acum": "Now", "La o dată și oră": "At a date and time", "Trimite acum": "Send now", "Programează": "Schedule", "Programate": "Scheduled",
+    "Se programează...": "Scheduling...", "Notificarea a fost programată.": "The notification was scheduled.", "Alege data și ora.": "Choose the date and time.",
+    "Anulezi notificarea programată?": "Cancel the scheduled notification?",
+    "Ora României. Notificarea pleacă în câteva minute după ora aleasă. La repetare, se trimite din nou în aceeași zi a săptămânii, lunii sau anului.": "Romanian time. The notification goes out a few minutes after the chosen time. When repeated, it is sent again on the same day of the week, month or year.",
+    "Poți trimite o notificare pe săptămână. O poți trimite acum sau o poți programa la o dată și oră, o singură dată sau repetat. Folosește-o pentru lucruri utile: o perioadă liberă, o reducere, o veste despre apartament.": "You can send one notification a week. Send it now or schedule it for a date and time, once or repeated. Use it for useful things: a free period, a discount, news about the apartment.",
+    "Momentan niciun oaspete al apartamentului tău nu are aplicația cu notificări. Poți programa notificarea; ajunge la oaspeții care au aplicația în momentul trimiterii.": "Right now no guest of your apartment has the app with notifications. You can schedule the notification; it reaches the guests who have the app when it is sent.",
+    "Alege o dată și o oră din viitor, în următorul an.": "Choose a future date and time, within the next year.", "Poți avea cel mult 5 notificări programate. Anulează una ca să adaugi alta.": "You can have at most 5 scheduled notifications. Cancel one to add another.",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -206,6 +214,8 @@
     [/^Rezervat: (.*) \((GF-\w+)\), (.*) – (.*)\.$/, (m) => `Booked: ${m[1]} (${m[2]}), ${m[3]} – ${m[4]}.`],
     [/^(\d+) nopți$/, (m) => `${m[1]} nights`], [/^1 noapte$/, () => "1 night"],
     [/^ · (\d+) nopți$/, (m) => ` · ${m[1]} nights`], [/^ · 1 noapte$/, () => " · 1 night"],
+    [/^Următoarea notificare imediată o poți trimite după (.*)\. O poți programa oricând\.$/, (m) => `You can send the next immediate notification after ${m[1]}. You can schedule one any time.`],
+    [/^(.*) · (O singură dată|Săptămânal|Lunar|Anual) · următoarea: (.*)$/, (m) => `${m[1]} · ${({ "O singură dată": "Once", "Săptămânal": "Weekly", "Lunar": "Monthly", "Anual": "Yearly" })[m[2]]} · next: ${m[3]}`],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {
