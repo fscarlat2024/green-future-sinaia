@@ -94,7 +94,11 @@ const clientIp = (req) => req.headers.get("cf-connecting-ip") || "local";
 // ---------- apartamente, preturi, disponibilitate ----------
 const getProperty = (env, slug) => env.DB.prepare("SELECT * FROM properties WHERE slug = ?").bind(slug).first();
 // un apartament adaugat din panou se poate rezerva doar dupa aprobare
-const isBookable = (p) => p && p.status === "published" && p.active === 1 && p.base_price > 0;
+// Rezervarile directe sunt deschise doar aici, pana se leaga calendarele Airbnb/Booking (decizia lui Florin, 7 dec 2026).
+// Celelalte apartamente arata calendarul si trimit mesaj proprietarului. Lista goala = deschis pentru toate.
+const BOOKING_OPEN_ONLY = new Set(["studio-dandelion"]);
+const isBookable = (p) => p && p.status === "published" && p.active === 1 && p.base_price > 0
+  && (!BOOKING_OPEN_ONLY.size || BOOKING_OPEN_ONLY.has(p.slug));
 async function bookableProperty(env, slug) {
   const p = await getProperty(env, slug);
   if (!isBookable(p)) fail(404, "not_bookable");
@@ -2447,7 +2451,8 @@ ${q.message.slice(0, 600)}`));
       return json(await publicReviews(env, p.slug));
     }
     if (!second) {
-      const { results } = await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND active = 1 AND base_price > 0 ORDER BY name").all();
+      const { results: all } = await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND active = 1 AND base_price > 0 ORDER BY name").all();
+    const results = all.filter(isBookable);
       return json({ properties: results.map(publicProperty) });
     }
     if (third === "calendar") {
@@ -2471,7 +2476,8 @@ ${q.message.slice(0, 600)}`));
     const checkout = url.searchParams.get("checkout");
     const guests = Math.trunc(Number(url.searchParams.get("guests"))) || 1;
     if (!isDate(checkin) || !isDate(checkout) || checkin >= checkout) fail(400, "invalid_dates");
-    const { results } = await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND active = 1 AND base_price > 0").all();
+    const { results: all } = await env.DB.prepare("SELECT * FROM properties WHERE status = 'published' AND active = 1 AND base_price > 0").all();
+    const results = all.filter(isBookable);
     await Promise.all(results.map((p) => freshen(env, ctx, p, ICAL_MAX_AGE_MS)));
     const out = [];
     for (const p of results) {
