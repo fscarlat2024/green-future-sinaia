@@ -131,7 +131,7 @@ eleventyComputed:
       <div class="attr-card act">
         <img src="{{ a.img }}" alt="{{ a[lang].name }} - Sinaia" loading="lazy">
         <span class="veil"></span>
-        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><span class="attr-tels">{% if a.mapDialog %}<button type="button" class="attr-tel attr-map" data-map-open="{{ a.mapDialog }}">{{ a[lang].link }}</button>{% endif %}{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% endif %}{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{% if a.contacts.length > 1 %}{{ c.name }} · {% endif %}{{ c.show }}</a>{% endfor %}{% if a.tel %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}{% if a.email %}<a class="attr-tel attr-mail" href="mailto:{{ a.email }}">{{ a.email }}</a>{% endif %}</span></span>
+        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><span class="attr-tels">{% if a.mapDialog %}<button type="button" class="attr-tel attr-map{% if a.videoBtn %} attr-video{% endif %}" data-map-open="{{ a.mapDialog }}">{{ a[lang].link }}</button>{% endif %}{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% endif %}{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{% if a.contacts.length > 1 or a.tel %}{{ c.name }} · {% endif %}{{ c.show }}</a>{% endfor %}{% if a.tel %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}{% if a.email %}<a class="attr-tel attr-mail" href="mailto:{{ a.email }}">{{ a.email }}</a>{% endif %}</span></span>
       </div>
       {% endfor %}
       {% for a in site.attractions %}
@@ -186,6 +186,22 @@ eleventyComputed:
           <a class="btn btn-ghost" href="tel:0725826668">⛑ Salvamont · 0725 826 668</a>
         </div>
         <p class="trails-src">{{ 'Hărți și date: Pârtiile de ski Sinaia / Transport Urban Sinaia. Verifică pe sinaiago.ro ce pârtii sunt deschise azi.' if lang == 'ro' else 'Maps and data: Pârtiile de ski Sinaia / Transport Urban Sinaia. Check sinaiago.ro for which slopes are open today.' }}</p>
+      </div>
+    </dialog>
+    <dialog class="trails-dlg" id="atv-dlg" aria-labelledby="atv-title">
+      <div class="trails-head">
+        <h3 id="atv-title">{{ 'Ture cu ATV-ul în Bucegi' if lang == 'ro' else 'ATV rides in the Bucegi' }}</h3>
+        <button type="button" class="trails-x" data-map-close aria-label="{{ 'Închide' if lang == 'ro' else 'Close' }}">✕</button>
+      </div>
+      <div class="trails-body">
+        <div class="tt-frame"><iframe data-src="https://www.tiktok.com/embed/@bucegi_experience" title="Bucegi Experience pe TikTok" allow="autoplay; encrypted-media; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <p class="trails-hint">{{ 'Filmulețe de pe TikTok-ul Bucegi Experience: traseele prin pădure și cum arată sus, pe munte. Dacă îți place, sună-l pe Cristi și te programează.' if lang == 'ro' else 'Videos from the Bucegi Experience TikTok: the forest trails and the view up the mountain. If you like it, call Cristi to book.' }}</p>
+        <div class="trails-contact">
+          <a class="btn btn-primary" href="tel:+40734307750">☎ Cristi · 0734 307 750</a>
+          <a class="btn btn-ghost" href="https://waze.com/ul?q=Casa%20Ligiana%2C%20Strada%2030%20Decembrie%2011A%2C%20Bu%C8%99teni&navigate=yes" target="_blank" rel="noopener">📍 {{ 'Casa Ligiana, Bușteni (Waze)' if lang == 'ro' else 'Casa Ligiana, Bușteni (Waze)' }}</a>
+          <a class="btn btn-ghost" href="https://www.tiktok.com/@bucegi_experience" target="_blank" rel="noopener">▶ TikTok @bucegi_experience</a>
+        </div>
+        <p class="trails-src">{{ 'Bucegi Experience, închirieri ATV, Str. 30 Decembrie nr. 11A, Bușteni.' if lang == 'ro' else 'Bucegi Experience, ATV rental, 11A Strada 30 Decembrie, Bușteni.' }}</p>
       </div>
     </dialog>
     <p class="attr-note">{{ t.sinaia_attr }} · {{ t.act_note }}</p>

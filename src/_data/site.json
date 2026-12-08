@@ -161,12 +161,23 @@
       "tel": "+40741012129",
       "ro": {
         "name": "Plimbări cu ATV-ul",
-        "desc": "Ture cu ATV prin Bucegi, pornind din Sinaia."
+        "desc": "Ture cu ATV prin Bucegi. Bucegi Experience închiriază ATV-uri în Bușteni, cu ture prin pădure până sus, pe munte.",
+        "link": "Vezi filmulețe"
       },
       "en": {
         "name": "ATV rides",
-        "desc": "ATV tours through the Bucegi, starting from Sinaia."
-      }
+        "desc": "ATV tours through the Bucegi. Bucegi Experience rents ATVs in Bușteni, with rides through the forest up the mountain.",
+        "link": "Watch the videos"
+      },
+      "mapDialog": "atv-dlg",
+      "videoBtn": true,
+      "contacts": [
+        {
+          "name": "Cristi · Bucegi Experience",
+          "show": "0734 307 750",
+          "tel": "+40734307750"
+        }
+      ]
     },
     {
       "img": "/assets/img/activitati/snowmobil.jpg",

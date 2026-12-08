@@ -9,6 +9,8 @@ date: 2026-12-08
 intrebari:
   - q: "Unde închiriez ATV în Sinaia?"
     a: "Pentru ture cu ATV-ul prin Bucegi, care pornesc din Sinaia, suni la 0741 012 129."
+  - q: "Unde închiriez ATV în Bușteni?"
+    a: "Bucegi Experience, la Casa Ligiana, Str. 30 Decembrie nr. 11A, Bușteni. Rezervări la Cristi, 0734 307 750."
   - q: "Se poate merge cu snowmobilul în Sinaia?"
     a: "Da, iarna. Plimbările cu snowmobilul le rezervi la 0749 772 233."
   - q: "Există excursii cu mașina pe munte?"
@@ -21,6 +23,12 @@ Dacă vrei altceva decât schi și drumeții, Sinaia are și variante cu motor: 
 Turele cu ATV-ul pornesc din Sinaia și urcă prin pădure și pe drumurile de munte din Bucegi.
 
 **Rezervări: 0741 012 129.**
+
+### Bucegi Experience, Bușteni
+
+**Bucegi Experience** închiriază ATV-uri în Bușteni, la Casa Ligiana (Str. 30 Decembrie nr. 11A), la câteva minute de Sinaia. Turele urcă prin pădure până sus, pe munte. Pe TikTok, la [@bucegi_experience](https://www.tiktok.com/@bucegi_experience), vezi traseele și cum arată turele; filmulețele le poți vedea și pe [prima pagină](/#sinaia), la butonul „Vezi filmulețe” de pe cardul ATV.
+
+**Rezervări: Cristi, 0734 307 750.**
 
 ## Plimbări cu snowmobilul
 
