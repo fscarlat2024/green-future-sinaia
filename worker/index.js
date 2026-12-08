@@ -1334,7 +1334,7 @@ async function seoApartment(req, env, url) {
   const paras = (s) => String(s || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${h(x)}</p>`).join("");
   const unhide = { element(e) { e.removeAttribute("hidden"); } };
   // continutul se trimite direct in pagina, ca sa-l vada si robotii fara JavaScript (ChatGPT, Bing, Google); scriptul il reface la fel
-  const amen = tx.amenities.map((a) => `<span><span class="ck">✓</span>${h(a)}</span>`).join("");
+  const amen = withComplex(tx.amenities, lang).map((a) => `<span><span class="ck">✓</span>${h(a)}</span>`).join("");
   const bk = bookingOf(p);
   let quotes = [];
   try { quotes = (JSON.parse(p.booking_reviews || "[]") || []).slice(0, 6); } catch {}
@@ -1455,8 +1455,8 @@ async function translateListing(env, slug) {
 // textele pentru pagina in engleza; ce nu s-a tradus inca ramane in romana
 // facilitatile complexului apar la toate apartamentele, chiar daca proprietarul nu le-a scris
 const COMPLEX_AMEN = {
-  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi/i, "Spa: saune și jacuzzi (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"]],
-  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub/i, "Spa: saunas and jacuzzi (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"]],
+  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi/i, "Spa: saune și jacuzzi (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"], [/schi|\bski/i, "Boxă de schiuri"], [/bagaj/i, "Depozit de bagaje"]],
+  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub/i, "Spa: saunas and jacuzzi (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"], [/\bski/i, "Ski storage room"], [/luggage|baggage/i, "Luggage storage"]],
 };
 function withComplex(list, lang) {
   const out = [...(list || [])];

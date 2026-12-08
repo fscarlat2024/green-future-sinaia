@@ -131,7 +131,7 @@ eleventyComputed:
       <div class="attr-card act">
         <img src="{{ a.img }}" alt="{{ a[lang].name }} - Sinaia" loading="lazy">
         <span class="veil"></span>
-        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><span class="attr-tels">{% if a.trails %}<button type="button" class="attr-tel attr-map" data-trails-open>{{ a[lang].link }}</button>{% endif %}{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% endif %}{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{% if a.contacts.length > 1 %}{{ c.name }} · {% endif %}{{ c.show }}</a>{% endfor %}{% if a.tel %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}{% if a.email %}<a class="attr-tel attr-mail" href="mailto:{{ a.email }}">{{ a.email }}</a>{% endif %}</span></span>
+        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><span class="attr-tels">{% if a.mapDialog %}<button type="button" class="attr-tel attr-map" data-map-open="{{ a.mapDialog }}">{{ a[lang].link }}</button>{% endif %}{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% endif %}{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{% if a.contacts.length > 1 %}{{ c.name }} · {% endif %}{{ c.show }}</a>{% endfor %}{% if a.tel %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}{% if a.email %}<a class="attr-tel attr-mail" href="mailto:{{ a.email }}">{{ a.email }}</a>{% endif %}</span></span>
       </div>
       {% endfor %}
       {% for a in site.attractions %}
@@ -145,7 +145,7 @@ eleventyComputed:
     <dialog class="trails-dlg" id="trails-dlg" aria-labelledby="trails-title">
       <div class="trails-head">
         <h3 id="trails-title">{{ 'Trasee Bike Resort Sinaia' if lang == 'ro' else 'Bike Resort Sinaia trails' }}</h3>
-        <button type="button" class="trails-x" data-trails-close aria-label="{{ 'Închide' if lang == 'ro' else 'Close' }}">✕</button>
+        <button type="button" class="trails-x" data-map-close aria-label="{{ 'Închide' if lang == 'ro' else 'Close' }}">✕</button>
       </div>
       <div class="trails-body">
         <a class="trails-map" href="/assets/img/activitati/bike-harta.jpg" target="_blank" rel="noopener"><img src="/assets/img/activitati/bike-harta.jpg" alt="{{ 'Harta traseelor Bike Resort Sinaia' if lang == 'ro' else 'Bike Resort Sinaia trail map' }}" loading="lazy"></a>
@@ -163,6 +163,29 @@ eleventyComputed:
           <a class="btn btn-ghost" href="mailto:contact@tusinaia.ro">✉ contact@tusinaia.ro</a>
         </div>
         <p class="trails-src">{{ 'Hartă și fotografii: Bike Resort Sinaia / Transport Urban Sinaia.' if lang == 'ro' else 'Map and photos: Bike Resort Sinaia / Transport Urban Sinaia.' }}</p>
+      </div>
+    </dialog>
+    <dialog class="trails-dlg" id="slopes-dlg" aria-labelledby="slopes-title">
+      <div class="trails-head">
+        <h3 id="slopes-title">{{ 'Pârtiile de schi din Sinaia' if lang == 'ro' else 'Sinaia ski slopes' }}</h3>
+        <button type="button" class="trails-x" data-map-close aria-label="{{ 'Închide' if lang == 'ro' else 'Close' }}">✕</button>
+      </div>
+      <div class="trails-body">
+        <a class="trails-map" href="/assets/img/activitati/ski-harta.jpg" target="_blank" rel="noopener"><img src="/assets/img/activitati/ski-harta.jpg" alt="{{ 'Harta domeniului schiabil Sinaia' if lang == 'ro' else 'Sinaia ski area map' }}" loading="lazy"></a>
+        <p class="trails-hint">{{ 'Glisează harta stânga-dreapta sau atinge-o ca s-o vezi mare. Pârtiile coboară de la Cota 2000 la Cota 1000, plus Valea Soarelui și Valea Dorului.' if lang == 'ro' else 'Swipe the map sideways or tap it to see it full size. Slopes run from Cota 2000 down to Cota 1000, plus Valea Soarelui and Valea Dorului.' }}</p>
+        <div class="slope-legend"><span><i class="lv-g"></i>{{ 'ușoară' if lang == 'ro' else 'easy' }}</span><span><i class="lv-r"></i>{{ 'medie' if lang == 'ro' else 'medium' }}</span><span><i class="lv-b"></i>{{ 'dificilă' if lang == 'ro' else 'difficult' }}</span><span><i class="lv-y"></i>{{ 'traseu de schi' if lang == 'ro' else 'ski route' }}</span></div>
+        <div class="slope-list">
+          {% for s in site.ski_slopes %}
+          <div class="slope"><i class="lv-{{ s.lvl }}"></i><b>{{ s.nr }}. {{ s.name }}</b><span>{{ s.len }} m · {{ s.from }} → {{ s.to }} m · {{ s.lift }}</span></div>
+          {% endfor %}
+        </div>
+        <a class="trails-map slope-3d" href="/assets/img/activitati/ski-harta-3d.jpg" target="_blank" rel="noopener"><img src="/assets/img/activitati/ski-harta-3d.jpg" alt="{{ 'Harta 3D a pârtiilor din Sinaia' if lang == 'ro' else '3D map of the Sinaia slopes' }}" loading="lazy"></a>
+        <div class="trails-contact">
+          <a class="btn btn-primary" href="tel:+40730107507">☎ {{ 'Monitor' if lang == 'ro' else 'Instructor' }} Ravan · 0730 107 507</a>
+          <a class="btn btn-primary" href="tel:+40737207311">☎ {{ 'Monitor' if lang == 'ro' else 'Instructor' }} Vlad · 0737 207 311</a>
+          <a class="btn btn-ghost" href="tel:0725826668">⛑ Salvamont · 0725 826 668</a>
+        </div>
+        <p class="trails-src">{{ 'Hărți și date: Pârtiile de ski Sinaia / Transport Urban Sinaia. Verifică pe sinaiago.ro ce pârtii sunt deschise azi.' if lang == 'ro' else 'Maps and data: Pârtiile de ski Sinaia / Transport Urban Sinaia. Check sinaiago.ro for which slopes are open today.' }}</p>
       </div>
     </dialog>
     <p class="attr-note">{{ t.sinaia_attr }} · {{ t.act_note }}</p>

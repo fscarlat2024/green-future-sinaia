@@ -206,7 +206,6 @@
         "desc": "Bike Resort Sinaia: 4 forest trails from Cota 1400 down to the gondola, for every level.",
         "link": "See the trail map"
       },
-      "trails": true,
       "contacts": [
         {
           "name": "Bike Resort",
@@ -214,7 +213,8 @@
           "tel": "+40751257319"
         }
       ],
-      "email": "contact@tusinaia.ro"
+      "email": "contact@tusinaia.ro",
+      "mapDialog": "trails-dlg"
     },
     {
       "img": "/assets/img/activitati/ski.jpg",
@@ -232,12 +232,15 @@
       ],
       "ro": {
         "name": "Monitori de ski",
-        "desc": "Traistariu Ravan și Traistariu Vlad: 300 lei individual, 250 lei pentru 2 persoane."
+        "desc": "Traistariu Ravan și Traistariu Vlad: 300 lei individual, 250 lei pentru 2 persoane.",
+        "link": "Vezi harta pârtiilor"
       },
       "en": {
         "name": "Ski instructors",
-        "desc": "Traistariu Ravan and Traistariu Vlad: 300 lei one-to-one, 250 lei for 2 people."
-      }
+        "desc": "Traistariu Ravan and Traistariu Vlad: 300 lei one-to-one, 250 lei for 2 people.",
+        "link": "See the slope map"
+      },
+      "mapDialog": "slopes-dlg"
     },
     {
       "img": "/assets/img/activitati/eskimos.jpg",
@@ -425,6 +428,206 @@
         "level": "Medium",
         "type": "All Mountain"
       }
+    }
+  ],
+  "ski_slopes": [
+    {
+      "nr": "1",
+      "name": "Pârtia Nouă",
+      "len": "1800",
+      "from": "1416",
+      "to": "1026",
+      "lift": "Gondola Sinaia",
+      "lvl": "y"
+    },
+    {
+      "nr": "2",
+      "name": "Drumul de Vară",
+      "len": "2972",
+      "from": "2045",
+      "to": "1650",
+      "lift": "Gondola Carp",
+      "lvl": "r"
+    },
+    {
+      "nr": "3",
+      "name": "Furnica",
+      "len": "935",
+      "from": "2060",
+      "to": "1883",
+      "lift": "Gondola Carp",
+      "lvl": "r"
+    },
+    {
+      "nr": "4",
+      "name": "Papagal",
+      "len": "897",
+      "from": "2045",
+      "to": "1650",
+      "lift": "Gondola Carp",
+      "lvl": "b"
+    },
+    {
+      "nr": "5",
+      "name": "Târle",
+      "len": "543",
+      "from": "1870",
+      "to": "1649",
+      "lift": "Gondola Carp",
+      "lvl": "b"
+    },
+    {
+      "nr": "6",
+      "name": "Carp",
+      "len": "1382",
+      "from": "2056",
+      "to": "1607",
+      "lift": "Gondola Carp",
+      "lvl": "b"
+    },
+    {
+      "nr": "10",
+      "name": "Variantă",
+      "len": "2673",
+      "from": "2090",
+      "to": "1752",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "11",
+      "name": "Vâlcel",
+      "len": "978",
+      "from": "2017",
+      "to": "1825",
+      "lift": "Telescaunul Dorului",
+      "lvl": "r"
+    },
+    {
+      "nr": "12",
+      "name": "Valea Dorului 1",
+      "len": "775",
+      "from": "2040",
+      "to": "1822",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "13",
+      "name": "Valea Dorului 2",
+      "len": "804",
+      "from": "2049",
+      "to": "1819",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "14",
+      "name": "Floare de Colț",
+      "len": "1385",
+      "from": "2036",
+      "to": "1824",
+      "lift": "Telescaunul Dorului",
+      "lvl": "r"
+    },
+    {
+      "nr": "15",
+      "name": "Panoramic",
+      "len": "1191",
+      "from": "2035",
+      "to": "1821",
+      "lift": "Telescaunul și teleschiul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "16",
+      "name": "Valea Soarelui 1",
+      "len": "1191",
+      "from": "2035",
+      "to": "1821",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "17",
+      "name": "Valea Soarelui 2",
+      "len": "1200",
+      "from": "1960",
+      "to": "1760",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "g"
+    },
+    {
+      "nr": "18",
+      "name": "Lăptici 1",
+      "len": "1900",
+      "from": "2090",
+      "to": "1760",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "19",
+      "name": "Lăptici 2",
+      "len": "900",
+      "from": "2090",
+      "to": "1900",
+      "lift": "Telescaunul Soarelui",
+      "lvl": "r"
+    },
+    {
+      "nr": "20",
+      "name": "Cocora",
+      "len": "1053",
+      "from": "2086",
+      "to": "1831",
+      "lift": "Telescaunul Soarelui + teleschi Călugărul",
+      "lvl": "r"
+    },
+    {
+      "nr": "21",
+      "name": "Genune",
+      "len": "1971",
+      "from": "2088",
+      "to": "1780",
+      "lift": "Teleschi Călugărul",
+      "lvl": "r"
+    },
+    {
+      "nr": "22",
+      "name": "Călugărul 1",
+      "len": "617",
+      "from": "1903",
+      "to": "1780",
+      "lift": "Teleschi Călugărul",
+      "lvl": "r"
+    },
+    {
+      "nr": "23",
+      "name": "Călugărul 2",
+      "len": "620",
+      "from": "1903",
+      "to": "1780",
+      "lift": "Teleschi Călugărul",
+      "lvl": "r"
+    },
+    {
+      "nr": "24",
+      "name": "Călugărul 3",
+      "len": "654",
+      "from": "1903",
+      "to": "1780",
+      "lift": "Teleschi Călugărul",
+      "lvl": "r"
+    },
+    {
+      "nr": "25",
+      "name": "Lacului",
+      "len": "474",
+      "from": "1898",
+      "to": "1791",
+      "lift": "Teleschi Călugărul",
+      "lvl": "r"
     }
   ]
 }

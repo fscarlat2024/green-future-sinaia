@@ -1610,3 +1610,13 @@ button.pn-action.is-off { cursor: pointer; }
 .trails-src { font-size: .75rem; opacity: .6; margin: .9rem 0 0; }
 @media (max-width: 600px) { .trails-dlg { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; } .trails-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .trails-map { overflow-x: auto; -webkit-overflow-scrolling: touch; } .trails-map img { width: auto; height: 300px; max-width: none; } }
+.slope-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .82rem; margin-bottom: .7rem; }
+.slope-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.slope-legend i, .slope i { width: .75rem; height: .75rem; border-radius: 50%; flex: none; display: inline-block; }
+.lv-g { background: #1c7ed6; } .lv-r { background: #e03131; } .lv-b { background: #111; box-shadow: 0 0 0 1.5px #fff; } .lv-y { background: #f2b600; }
+.slope-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .4rem; }
+.slope { display: grid; grid-template-columns: auto 1fr; gap: .1rem .5rem; align-items: center; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 10px; }
+.slope b { font-size: .9rem; }
+.slope span { grid-column: 2; font-size: .76rem; opacity: .7; }
+.slope-3d { margin-top: 1rem; }
+@media (max-width: 600px) { .slope-3d img { height: auto; width: 100%; } .slope-3d { overflow: hidden; } }

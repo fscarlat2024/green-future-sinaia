@@ -45,6 +45,8 @@ amenities_ro:
   - Zonă de living cu canapea
   - Baie modernă
   - Lenjerie & prosoape incluse
+  - Boxă de schiuri
+  - Depozit de bagaje
   - Decor cald, inspirat din natură
   - Piscină interioară, jacuzzi și saune (contra cost)
   - Sală de fitness (contra cost)
@@ -60,6 +62,8 @@ amenities_en:
   - Warm, nature-inspired decor
   - Indoor pool, jacuzzi and saunas (extra fee)
   - Fitness room (extra fee)
+  - Ski storage room
+  - Luggage storage
 gallery:
   - { src: /assets/img/apartments/studio-dandelion/living-cozy.jpg, alt_ro: "Zona de living cu canapea muștar și perete decorat cu păpădii", alt_en: "Living area with mustard sofa and dandelion-decorated wall" }
   - { src: /assets/img/apartments/studio-dandelion/dandelion-detail.jpg, alt_ro: "Păpădie reală sub clopot de sticlă — simbolul studioului", alt_en: "A real dandelion under a glass dome — the studio's symbol" }
