@@ -247,6 +247,7 @@
       bookings.length ? h("div", { class: "adm-list" }, bookings.map((b) => h("article", { class: "adm-card adm-booking" },
         h("div", { class: "adm-bk-top" }, h("b", null, b.guest_name), h("span", { class: `mg-status is-${b.status}` }, STATUS[b.status] || b.status), b.status === "confirmed" ? h("span", { class: `adm-paid${b.payment_status === "paid" ? " is-paid" : ""}` }, b.payment_status === "paid" ? "Plătită" : "Neplătită") : null),
         h("p", null, `${b.property_name} · ${date(b.checkin)} – ${date(b.checkout)} · ${b.adults} adulți${b.children ? `, ${b.children} ${b.children === 1 ? "copil" : "copii"}${b.children_ages ? ` (${b.children_ages.split(",").map((a) => (a === "0" ? "sub 2 ani" : `${a} ani`)).join(", ")})` : ""}` : ""} · ${b.total} lei${b.discount ? ` (reducere club ${b.discount} lei)` : ""}`),
+        b.extras ? h("p", null, `Taxe suplimentare: ${b.extras}`) : null,
         h("p", null, h("a", { href: `tel:${b.guest_phone.replace(/[^+\d]/g, "")}` }, b.guest_phone), " · ", h("a", { href: `mailto:${b.guest_email}` }, b.guest_email), ` · ${b.code}`),
         b.note ? h("p", { class: "adm-note" }, b.note) : null,
         historyLine(b.history),
@@ -854,6 +855,42 @@
   }
 
   // ---------- apartamente ----------
+  // pretul dupa numarul de persoane si copii, ca la Booking
+  function guestsBox(p, input) {
+    const sel = (name, opts, value) => h("select", { name }, opts.map(([v, t]) => h("option", { value: v, selected: String(v) === String(value) }, t)));
+    const ages = []; for (let a = 2; a <= 15; a++) ages.push([a, a === 15 ? "toți copiii (până la 14 ani)" : `sub ${a} ani`]);
+    return h("div", { class: "adm-sub-card" },
+      h("h3", null, "Persoane și copii"),
+      h("p", { class: "adm-note" }, "Prețul pe noapte e pentru numărul de persoane de mai jos. Pentru fiecare persoană în plus adaugi o sumă sau un procent din prețul nopții. Lasă gol dacă prețul e același oricâte persoane vin."),
+      h("div", { class: "adm-row" },
+        input("Prețul de bază e pentru (persoane)", "includedGuests", p.includedGuests, { type: "number", min: "1", placeholder: "toate" }),
+        h("label", { class: "bk-field" }, h("span", null, "Fiecare persoană în plus"),
+          h("span", { class: "fee-pair" }, h("input", { name: "extraGuestFee", type: "number", min: "0", value: p.extraGuestFee || "", placeholder: "0" }),
+            sel("extraGuestMode", [["lei", "lei / noapte"], ["pct", "% din preț"]], p.extraGuestMode))),
+        h("label", { class: "bk-field" }, h("span", null, "Copii gratuit"), sel("childFreeAge", ages, p.childFreeAge || 2)),
+        input("Copiii mai mari plătesc (lei / noapte)", "childFee", p.childFee ?? "", { type: "number", min: "0", placeholder: "ca un adult" })),
+      h("p", { class: "adm-note" }, "Copiii sub vârsta aleasă stau gratuit. Cei mai mari plătesc prețul de copil doar dacă depășesc persoanele incluse; gol = la fel ca un adult."));
+  }
+  // taxe pe care oaspetele le bifeaza daca vrea (ex. animal de companie)
+  function feesBox(p) {
+    const list = h("div", { class: "fee-list" });
+    const addRow = (x = {}) => {
+      if (list.children.length >= 6) return;
+      const row = h("div", { class: "fee-row" },
+        h("input", { "data-n": "", maxlength: "60", placeholder: "Ex.: Animal de companie", value: x.name || "", "aria-label": "Denumire" }),
+        h("input", { "data-a": "", type: "number", min: "1", placeholder: "lei", value: x.amount || "", "aria-label": "Sumă (lei)" }),
+        h("select", { "data-p": "", "aria-label": "Cum se plătește" }, h("option", { value: "stay", selected: x.per !== "night" }, "pe sejur"), h("option", { value: "night", selected: x.per === "night" }, "pe noapte")),
+        h("button", { type: "button", class: "btn btn-ghost", "aria-label": "Șterge taxa", on: { click: () => row.remove() } }, "×"));
+      list.append(row);
+    };
+    (p.extraFees || []).forEach(addRow);
+    return h("div", { class: "adm-sub-card" },
+      h("h3", null, "Taxe suplimentare (la alegerea oaspetelui)"),
+      h("p", { class: "adm-note" }, "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total."),
+      list,
+      h("button", { type: "button", class: "btn btn-ghost", on: { click: () => addRow() } }, "+ Adaugă o taxă"));
+  }
+
   async function renderSettings(slug) {
     const me = await api("me");
     if (!me.properties.length) { await renderApartments(); return; }
@@ -872,6 +909,9 @@
         basePrice: f.get("basePrice") === "" ? null : Number(f.get("basePrice")), cleaningFee: Number(f.get("cleaningFee") || 0),
         weekendPrice: f.get("weekendPrice") === "" ? null : Number(f.get("weekendPrice")),
         includedGuests: f.get("includedGuests") === "" ? null : Number(f.get("includedGuests")), extraGuestFee: Number(f.get("extraGuestFee") || 0),
+        extraGuestMode: f.get("extraGuestMode"), childFee: f.get("childFee") === "" ? null : Number(f.get("childFee")), childFreeAge: Number(f.get("childFreeAge")),
+        extraFees: [...ev.currentTarget.querySelectorAll(".fee-row")].map((r) => ({ name: r.querySelector("[data-n]").value.trim(), amount: Number(r.querySelector("[data-a]").value), per: r.querySelector("[data-p]").value }))
+          .filter((x) => x.name || x.amount),
         capacity: Number(f.get("capacity")), minNights: Number(f.get("minNights")), freeCancelDays: Number(f.get("freeCancelDays")),
         checkinTime: f.get("checkinTime"), checkoutTime: f.get("checkoutTime"),
         ownerEmail: f.get("ownerEmail"), ownerPhone: f.get("ownerPhone"), icalImportUrl: f.get("icalImportUrl"),
@@ -886,14 +926,14 @@
         input("Preț pe noapte (lei)", "basePrice", p.basePrice, { type: "number", min: "1" }),
         input("Preț weekend: vineri și sâmbătă noaptea (lei)", "weekendPrice", p.weekendPrice, { type: "number", min: "1", placeholder: "la fel" }),
         input("Curățenie (lei)", "cleaningFee", p.cleaningFee, { type: "number", min: "0" }),
-        input("Persoane incluse în preț", "includedGuests", p.includedGuests, { type: "number", min: "1", placeholder: "toate" }),
-        input("Fiecare persoană în plus (lei / noapte)", "extraGuestFee", p.extraGuestFee || "", { type: "number", min: "0", placeholder: "0" }),
         input("Oaspeți maxim", "capacity", p.capacity, { type: "number", min: "1", required: true }),
         input("Nopți minim", "minNights", p.minNights, { type: "number", min: "1", required: true }),
         input("Anulare gratuită (zile înainte)", "freeCancelDays", p.freeCancelDays, { type: "number", min: "0", required: true }),
         input("Ora de sosire", "checkinTime", p.checkinTime, { type: "time", required: true }),
         input("Ora de plecare", "checkoutTime", p.checkoutTime, { type: "time", required: true })),
       h("p", { class: "adm-note" }, "Prețul de weekend se aplică singur pe toate weekendurile din următorul an. Unde ai pus un preț pe perioadă (sărbători, sezon), contează prețul perioadei."),
+      guestsBox(p, input),
+      feesBox(p),
       h("div", { class: "adm-row" },
         input("Email proprietar (primește rezervările)", "ownerEmail", p.ownerEmail, { type: "email" }),
         input("Telefon proprietar (îl vede oaspetele confirmat)", "ownerPhone", p.ownerPhone, { type: "tel" })),

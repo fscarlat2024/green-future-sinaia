@@ -170,6 +170,13 @@
     "Numerele tale pentru femeia de serviciu, tehnician și spălătorie. Apar ca butoane de apel pe pagina Acasă. Dacă lași un câmp gol, apare numărul complexului, dacă există.": "Your numbers for the cleaner, technician and laundry. They appear as call buttons on the Home page. If you leave a field empty, the complex's number is shown, if there is one.",
     "Numerele complexului. Apar ca butoane de apel pe pagina Acasă la proprietarii care nu și-au pus numerele lor.": "The complex's numbers. They appear as call buttons on the Home page for owners who have not set their own.",
     " · vezi pagina ›": " · view page ›", "Editează numerele de telefon ›": "Edit phone numbers ›", "Număr nesetat · adaugă-l": "Number not set · add it",
+    "Persoane și copii": "Guests and children", "Prețul de bază e pentru (persoane)": "Base price is for (guests)", "Fiecare persoană în plus": "Each extra guest",
+    "lei / noapte": "lei / night", "% din preț": "% of the price", "Copii gratuit": "Children free", "Copiii mai mari plătesc (lei / noapte)": "Older children pay (lei / night)", "ca un adult": "same as an adult",
+    "toți copiii (până la 14 ani)": "all children (up to 14)",
+    "Prețul pe noapte e pentru numărul de persoane de mai jos. Pentru fiecare persoană în plus adaugi o sumă sau un procent din prețul nopții. Lasă gol dacă prețul e același oricâte persoane vin.": "The nightly price is for the number of guests below. For each extra guest you add an amount or a percentage of the nightly price. Leave it empty if the price is the same however many guests come.",
+    "Copiii sub vârsta aleasă stau gratuit. Cei mai mari plătesc prețul de copil doar dacă depășesc persoanele incluse; gol = la fel ca un adult.": "Children under the chosen age stay free. Older children pay the child price only beyond the included guests; empty = same as an adult.",
+    "Taxe suplimentare (la alegerea oaspetelui)": "Extra fees (chosen by the guest)", "+ Adaugă o taxă": "+ Add a fee", "pe sejur": "per stay", "pe noapte": "per night", "Ex.: Animal de companie": "E.g.: Pet",
+    "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total.": "The guest ticks them when booking if needed, for example a pet, an extra bed or parking. They are added to the total.",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -223,6 +230,8 @@
     [/^(.*) · (O singură dată|Săptămânal|Lunar|Anual) · următoarea: (.*)$/, (m) => `${m[1]} · ${({ "O singură dată": "Once", "Săptămânal": "Weekly", "Lunar": "Monthly", "Anual": "Yearly" })[m[2]]} · next: ${m[3]}`],
     [/^(.*)\/10 · (\d+) (recenzie|recenzii)$/, (m) => `${m[1]}/10 · ${m[2]} review${m[2] === "1" ? "" : "s"}`],
     [/^(\d+) (recenzie ascunsă|recenzii ascunse)$/, (m) => `${m[1]} hidden review${m[1] === "1" ? "" : "s"}`],
+    [/^sub (\d+) ani$/, (m) => `under ${m[1]}`],
+    [/^Taxe suplimentare: (.*)$/, (m) => `Extra fees: ${m[1]}`],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {

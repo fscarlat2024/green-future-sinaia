@@ -1540,3 +1540,13 @@ html.gf-app .nav-apps { display: none !important; }
 .pn-edit { justify-self: end; background: none; border: 0; padding: .1rem 0; color: var(--accent-strong); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
 button.pn-action { font: inherit; cursor: pointer; }
 button.pn-action.is-off { cursor: pointer; }
+.adm-sub-card { display: grid; gap: .6rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.adm-sub-card h3 { margin: 0; font-size: 1rem; }
+.fee-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.fee-list { display: grid; gap: .5rem; }
+.fee-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .4rem; align-items: center; }
+.fee-row input, .fee-row select, .fee-pair input, .fee-pair select { min-width: 0; font-size: 16px; }
+@media (max-width: 560px) { .fee-row { grid-template-columns: 1fr 1fr auto; } .fee-row input[data-n] { grid-column: 1 / -1; } }
+.bk-extras { display: grid; gap: .4rem; margin: .4rem 0; }
+.bk-extras label { display: flex; gap: .5rem; align-items: center; font-size: .92rem; }
+.fee-row input { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .7rem; }

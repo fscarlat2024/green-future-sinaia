@@ -105,11 +105,16 @@ async function bookableProperty(env, slug) {
   return p;
 }
 // pretul pe noapte include primele included_guests persoane; fiecare persoana in plus costa extra_guest_fee pe noapte
-const extraFeeOn = (p) => !!(p.included_guests && p.extra_guest_fee > 0 && p.included_guests < p.capacity);
+// (lei, sau procent din pretul noptii daca extra_guest_mode = 'pct'); copiii peste varsta gratuita pot avea pretul lor (child_fee)
+const extraFeeOn = (p) => !!(p.included_guests && (p.extra_guest_fee > 0 || p.child_fee > 0) && p.included_guests < p.capacity);
+const extraFeesOf = (p) => { try { const a = JSON.parse(p.extra_fees || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+const childFreeAge = (p) => p.child_free_age || 2;
 const publicProperty = (p) => ({
   slug: p.slug, name: p.name, capacity: p.capacity, basePrice: p.base_price, cleaningFee: p.cleaning_fee,
   weekendPrice: p.weekend_price > 0 ? p.weekend_price : null,
   includedGuests: extraFeeOn(p) ? p.included_guests : null, extraGuestFee: extraFeeOn(p) ? p.extra_guest_fee : 0,
+  extraGuestMode: p.extra_guest_mode === "pct" ? "pct" : "lei", childFee: extraFeeOn(p) && p.child_fee > 0 ? p.child_fee : null,
+  childFreeAge: childFreeAge(p), extraFees: extraFeesOf(p),
   minNights: p.min_nights, instantBook: !!p.instant_book, freeCancelDays: p.free_cancel_days,
   checkinTime: p.checkin_time, checkoutTime: p.checkout_time, currency: "lei", loyalty: !!p.loyalty_enabled,
   stripeEnabled: !!p.stripe_enabled,
@@ -141,7 +146,8 @@ async function isFree(env, slug, checkin, checkout) {
 }
 
 // Toate regulile de pret si sejur; aceeasi functie e folosita la afisare si la rezervare.
-async function quote(env, p, checkin, checkout, guests, deal) {
+// opts: { adults, ages: varstele copiilor (0 = sub 2 ani), extras: indicii taxelor alese }; fara opts, toti oaspetii sunt adulti
+async function quote(env, p, checkin, checkout, guests, deal, opts = {}) {
   if (!isDate(checkin) || !isDate(checkout)) fail(400, "invalid_dates");
   const nights = diffDays(checkin, checkout);
   if (nights < 1 || nights > MAX_NIGHTS) fail(400, "invalid_dates");
@@ -153,21 +159,41 @@ async function quote(env, p, checkin, checkout, guests, deal) {
   const minNights = rateFor(rates, checkin)?.min_nights || p.min_nights;
   if (nights < minNights) fail(400, "min_nights", { minNights });
 
-  const extraGuests = extraFeeOn(p) ? Math.max(0, guests - p.included_guests) : 0;
-  const extraPerNight = extraGuests * (extraGuests ? p.extra_guest_fee : 0);
+  // cine plateste: adultii, apoi copiii peste varsta gratuita; locurile incluse in pret se dau intai adultilor
+  const ages = Array.isArray(opts.ages) ? opts.ages : [];
+  const adults = Number.isInteger(opts.adults) ? opts.adults : guests;
+  const payingKids = ages.filter((a) => a >= childFreeAge(p)).length;
+  let extraAdults = 0, extraKids = 0;
+  if (extraFeeOn(p)) {
+    extraAdults = Math.max(0, adults - p.included_guests);
+    extraKids = Math.max(0, payingKids - Math.max(0, p.included_guests - adults));
+  }
+  const pctMode = p.extra_guest_mode === "pct";
+  const adultFee = (night) => (pctMode ? Math.round(night * (p.extra_guest_fee || 0) / 100) : (p.extra_guest_fee || 0));
+  const kidFee = (night) => (p.child_fee > 0 ? p.child_fee : adultFee(night));
   const nightly = [];
+  let extraTotal = 0;
   for (let i = 0; i < nights; i++) {
     const d = addDays(checkin, i);
-    nightly.push({ date: d, price: nightPrice(p, rates, d) + extraPerNight });
+    const base = nightPrice(p, rates, d);
+    const extra = extraAdults * adultFee(base) + extraKids * kidFee(base);
+    extraTotal += extra;
+    nightly.push({ date: d, price: base + extra });
   }
+  const extraGuests = extraAdults + extraKids;
   const subtotal = nightly.reduce((sum, n) => sum + n.price, 0);
+  // taxe alese de oaspete (pe sejur sau pe noapte); nu intra la reducere
+  const fees = extraFeesOf(p);
+  const chosen = [...new Set((Array.isArray(opts.extras) ? opts.extras : []).map(Number))].filter((i) => Number.isInteger(i) && fees[i]);
+  const extras = chosen.map((i) => ({ i, name: fees[i].name, amount: fees[i].per === "night" ? fees[i].amount * nights : fees[i].amount, per: fees[i].per }));
+  const extrasTotal = extras.reduce((sum, x) => sum + x.amount, 0);
   // reducerea se aplica pe nopti, nu si pe curatenie, si doar daca proprietarul participa
   const pct = p.loyalty_enabled && deal ? deal.pct : 0;
   const discount = Math.round(subtotal * pct / 100);
   return {
-    checkin, checkout, nights, guests, nightly, subtotal, extraGuests, extraGuestFee: extraGuests ? p.extra_guest_fee : 0, extraTotal: extraPerNight * nights, discount, discountPct: pct, level: discount ? deal.key : undefined,
+    checkin, checkout, nights, guests, nightly, subtotal, extraGuests, extraAdults, extraKids, extraTotal, discount, discountPct: pct, level: discount ? deal.key : undefined,
     offerId: discount ? deal.offerId : undefined, offerTitle: discount ? deal.title : undefined,
-    cleaningFee: p.cleaning_fee, total: subtotal - discount + p.cleaning_fee, currency: "lei",
+    extras, extrasTotal, cleaningFee: p.cleaning_fee, total: subtotal - discount + p.cleaning_fee + extrasTotal, currency: "lei",
     available: await isFree(env, p.slug, checkin, checkout),
   };
 }
@@ -206,7 +232,7 @@ function cleanGuest(b) {
 const publicBooking = (b, p) => ({
   code: b.code, property: b.property_slug, propertyName: p?.name, checkin: b.checkin, checkout: b.checkout,
   nights: diffDays(b.checkin, b.checkout), adults: b.adults, children: b.children, childrenAges: b.children_ages || "", guestName: b.guest_name,
-  subtotal: b.subtotal, discount: b.discount, cleaningFee: b.cleaning_fee, total: b.total, currency: "lei", status: b.status, lang: b.lang,
+  subtotal: b.subtotal, discount: b.discount, cleaningFee: b.cleaning_fee, extras: b.extras || "", extrasTotal: b.extras_total || 0, total: b.total, currency: "lei", status: b.status, lang: b.lang,
   checkinTime: p?.checkin_time, checkoutTime: p?.checkout_time, freeCancelDays: p?.free_cancel_days,
   ownerPhone: b.status === "confirmed" ? p?.owner_phone : undefined,
   canCancel: guestCanCancel(b, p), paid: b.payment_status === "paid",
@@ -231,7 +257,7 @@ async function createBooking(req, env, ctx) {
   const guest = cleanGuest(b);
   await freshen(env, ctx, p, ICAL_BOOKING_AGE_MS);
   const account = await optionalGuest(req, env);
-  const q = await quote(env, p, b.checkin, b.checkout, adults + children - infants, await guestDeal(env, account, "stay"));
+  const q = await quote(env, p, b.checkin, b.checkout, adults + children - infants, await guestDeal(env, account, "stay"), { adults, ages, extras: b.extras });
   if (b.test !== true && !q.available) fail(409, "unavailable");
   // dupa validari, ca o greseala de tastare sa nu consume din limita
   await rateLimit(env, `book:${clientIp(req)}`, 5, 3600000);
@@ -267,6 +293,8 @@ async function createBooking(req, env, ctx) {
     if (!res.meta.changes) fail(409, "unavailable");
   }
   if (children) await env.DB.prepare("UPDATE bookings SET children_ages = ? WHERE code = ?").bind(ages.join(","), code).run();
+  if (q.extras.length) await env.DB.prepare("UPDATE bookings SET extras = ?, extras_total = ? WHERE code = ?")
+    .bind(q.extras.map((x) => `${x.name}: ${x.amount} lei`).join("; "), q.extrasTotal, code).run();
 
   const booking = await env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
   if (isTest) {
@@ -351,7 +379,7 @@ async function login(req, env) {
 }
 
 const adminProperty = (p, env) => ({
-  ...publicProperty(p), includedGuests: p.included_guests, extraGuestFee: p.extra_guest_fee || 0, active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
+  ...publicProperty(p), includedGuests: p.included_guests, extraGuestFee: p.extra_guest_fee || 0, childFee: p.child_fee || null, active: !!p.active, basePrice: p.base_price, ownerEmail: p.owner_email, ownerPhone: p.owner_phone,
   bookingUrl: p.booking_url, bookingScore: p.booking_score, bookingCount: p.booking_count,
   houseRules: p.house_rules || "", houseRulesDefault: DEFAULT_HOUSE_RULES.ro, guestInfo: p.guest_info || "", checkinUrl: p.checkin_key ? checkinUrl(env, p, p.checkin_key) : null,
   icalImportUrl: p.ical_import_url, icalExportUrl: `${env.SITE_URL}/ical/${p.ical_token}.ics`,
@@ -372,16 +400,23 @@ async function updateProperty(env, p, b) {
   if (b.active && !basePrice) fail(400, "price_required");
   const capacity = int(b.capacity, 1, 30);
   const included = b.includedGuests === null || b.includedGuests === undefined || b.includedGuests === "" ? null : int(b.includedGuests, 1, capacity);
-  const extraFee = included ? int(b.extraGuestFee || 0, 0, 10000) : 0;
+  const pctMode = b.extraGuestMode === "pct";
+  const extraFee = included ? int(b.extraGuestFee || 0, 0, pctMode ? 100 : 10000) : 0;
+  const childFee = included && b.childFee !== null && b.childFee !== undefined && b.childFee !== "" ? int(b.childFee, 0, 10000) : null;
+  const freeAge = int(b.childFreeAge ?? 2, 2, 15);
+  const rawFees = Array.isArray(b.extraFees) ? b.extraFees : [];
+  if (rawFees.length > 6) fail(400, "invalid_value");
+  const extraFees = rawFees.map((x) => ({ name: String(x.name || "").trim().slice(0, 60), amount: int(x.amount, 1, 100000), per: x.per === "night" ? "night" : "stay" }));
+  if (extraFees.some((x) => !x.name)) fail(400, "invalid_value");
   const weekendPrice = b.weekendPrice === null || b.weekendPrice === undefined || b.weekendPrice === "" ? null : int(b.weekendPrice, 1, 100000);
   await env.DB.prepare(
     `UPDATE properties SET active=?, capacity=?, base_price=?, cleaning_fee=?, min_nights=?, instant_book=?,
        free_cancel_days=?, checkin_time=?, checkout_time=?, owner_email=?, owner_phone=?, ical_import_url=?, loyalty_enabled=?, ical_paused=?,
-       included_guests=?, extra_guest_fee=?, weekend_price=? WHERE slug=?`
+       included_guests=?, extra_guest_fee=?, weekend_price=?, extra_guest_mode=?, child_fee=?, child_free_age=?, extra_fees=? WHERE slug=?`
   ).bind(b.active ? 1 : 0, capacity, basePrice, int(b.cleaningFee || 0, 0, 100000), int(b.minNights, 1, 30),
     b.instantBook ? 1 : 0, int(b.freeCancelDays, 0, 60), time(b.checkinTime), time(b.checkoutTime),
     String(b.ownerEmail || "").trim() || null, String(b.ownerPhone || "").trim() || null, icalUrl || null, b.loyalty ? 1 : 0, b.icalPaused ? 1 : 0,
-    included, extraFee, weekendPrice, p.slug).run();
+    included, extraFee, weekendPrice, pctMode ? "pct" : "lei", childFee, freeAge, extraFees.length ? JSON.stringify(extraFees) : null, p.slug).run();
 }
 
 // scoate intervalul [from, to) din perioadele cu pret ("rates") sau din inchiderile manuale ("blocks"),
@@ -2579,7 +2614,9 @@ ${q.message.slice(0, 600)}`));
     const b = await readJson(req);
     const p = await bookableProperty(env, String(b.slug || ""));
     const account = await optionalGuest(req, env);
-    return json(await quote(env, p, b.checkin, b.checkout, Math.trunc(Number(b.guests)) || 0, await guestDeal(env, account, "stay")));
+    const ages = Array.isArray(b.childrenAges) ? b.childrenAges.map((a) => Math.trunc(Number(a))).filter((a) => a === 0 || (a >= 2 && a <= 14)) : [];
+    const adults = Number.isInteger(b.adults) && b.adults > 0 ? b.adults : undefined;
+    return json(await quote(env, p, b.checkin, b.checkout, Math.trunc(Number(b.guests)) || 0, await guestDeal(env, account, "stay"), { adults, ages, extras: b.extras }));
   }
 
   if (first === "search" && req.method === "GET") {

@@ -63,7 +63,7 @@ const details = (p, b, lang, brand) => {
   return `<table style="border-collapse:collapse;font-size:15px">
     ${row(L.code, b.code)}${row(L.apt, p.name)}
     ${row(L.in, `${fmt(b.checkin, lang)}, ${p.checkin_time}`)}${row(L.out, `${fmt(b.checkout, lang)}, ${p.checkout_time}`)}
-    ${row(L.guests, guestsText(b, lang))}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid" : "plătit") : L.pay})`)}</table>`;
+    ${row(L.guests, guestsText(b, lang))}${b.extras ? row(lang === "en" ? "Extras" : "Taxe suplimentare", esc(b.extras)) : ""}${b.discount ? row(L.discount, `-${b.discount} lei`) : ""}${row(L.total, `${b.total} lei (${b.payment_status === "paid" ? (lang === "en" ? "paid" : "plătit") : L.pay})`)}</table>`;
 };
 
 // Fara email de proprietar, rezervarea ajunge la adresa site-ului, redirectionata catre administrator.
