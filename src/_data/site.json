@@ -351,6 +351,26 @@
         "How do I book, and can I come by car?",
         "You book directly on the site or in the Green Future app, from the owner, with no middleman commission. There is on-site parking, and the station is a few minutes away."
       ]
+    },
+    {
+      "ro": [
+        "Unde las schiurile?",
+        "Avem boxă de schiuri în complex. Îți lași acolo schiurile, clăparii și placa, ca să nu le urci în apartament. Mai multe în articolul despre schiuri din Ghid."
+      ],
+      "en": [
+        "Where do I leave my skis?",
+        "There is a ski storage room in the complex. You leave your skis, boots and board there, so you don't carry them up to the apartment."
+      ]
+    },
+    {
+      "ro": [
+        "Am check-out la 11 și trenul la 5. Ce fac cu bagajele?",
+        "Avem spațiu de bagaje. După check-out îți lași bagajele acolo, te plimbi prin Sinaia și treci după ele înainte de tren. Spune-i proprietarului din timp."
+      ],
+      "en": [
+        "My check-out is at 11 and my train is at 5. What do I do with my luggage?",
+        "There is a luggage room. After check-out you leave your bags there, enjoy Sinaia, and pick them up before your train. Just let the owner know in advance."
+      ]
     }
   ],
   "bike_trails": [
