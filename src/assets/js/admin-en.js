@@ -177,6 +177,8 @@
     "Copiii sub vârsta aleasă stau gratuit. Cei mai mari plătesc prețul de copil doar dacă depășesc persoanele incluse; gol = la fel ca un adult.": "Children under the chosen age stay free. Older children pay the child price only beyond the included guests; empty = same as an adult.",
     "Taxe suplimentare (la alegerea oaspetelui)": "Extra fees (chosen by the guest)", "+ Adaugă o taxă": "+ Add a fee", "pe sejur": "per stay", "pe noapte": "per night", "Ex.: Animal de companie": "E.g.: Pet",
     "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total.": "The guest ticks them when booking if needed, for example a pet, an extra bed or parking. They are added to the total.",
+    "Calendar": "Calendar", "Apasă pe o zi ca să vezi cine stă atunci.": "Tap a day to see who is staying then.", "confirmată": "confirmed", "de confirmat": "to confirm",
+    "Booking/Airbnb": "Booking/Airbnb", "Vezi rezervarea în listă": "See the booking in the list", "De confirmat": "To confirm", "Confirmată": "Confirmed", "liber": "free",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -232,6 +234,10 @@
     [/^(\d+) (recenzie ascunsă|recenzii ascunse)$/, (m) => `${m[1]} hidden review${m[1] === "1" ? "" : "s"}`],
     [/^sub (\d+) ani$/, (m) => `under ${m[1]}`],
     [/^Taxe suplimentare: (.*)$/, (m) => `Extra fees: ${m[1]}`],
+    [/^Ocupat din calendarul Booking \/ Airbnb, (.*) – (.*)\. Detaliile rezervării sunt în Booking sau Airbnb\.$/, (m) => `Taken in the Booking / Airbnb calendar, ${m[1]} – ${m[2]}. The booking details are in Booking or Airbnb.`],
+    [/^Închis de tine, (.*) – (.*?)( \((.*)\))?\.$/, (m) => `Closed by you, ${m[1]} – ${m[2]}${m[4] ? ` (${m[4]})` : ""}.`],
+    [/^Liber( · (\d+) lei \/ noapte)?\.$/, (m) => `Free${m[2] ? ` · ${m[2]} lei / night` : ""}.`],
+    [/^(Tot azi|Azi) pleacă (.*) \((GF-\w+)\)\.$/, (m) => `${m[1] === "Tot azi" ? "Also today" : "Today"} ${m[2]} checks out (${m[3]}).`],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {

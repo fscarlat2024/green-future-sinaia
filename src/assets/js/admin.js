@@ -234,8 +234,88 @@
       form);
   }
 
+  // calendarul de ocupare din Rezervari: apasi o zi si vezi cine sta atunci
+  const bkCalSlug = { v: null };
+  async function bookingsCalendar(bookings) {
+    const me = await api("me");
+    if (!me.properties.length) return null;
+    const slug = me.properties.some((x) => x.slug === bkCalSlug.v) ? bkCalSlug.v : me.properties[0].slug;
+    bkCalSlug.v = slug;
+    const data = await api(`properties/${slug}`);
+    const p = data.property;
+    const live = bookings.filter((b) => b.property_slug === slug && (b.status === "pending" || b.status === "confirmed"));
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const plus = (str, n) => iso(new Date(Date.parse(str + "T00:00:00Z") + n * 86400000));
+    const todayStr = todayIso();
+    const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+    const rateOf = (d) => { for (let i = data.rates.length - 1; i >= 0; i--) { const r = data.rates[i]; if (r.date_from <= d && d < r.date_to) return r; } return null; };
+    const wk = (d) => { const w = new Date(d + "T00:00:00Z").getUTCDay(); return w === 5 || w === 6; };
+    const priceOf = (d) => rateOf(d)?.price ?? (p.weekendPrice && wk(d) ? p.weekendPrice : p.basePrice);
+    const bookingOn = (d) => live.find((b) => b.checkin <= d && d < b.checkout);
+    const blockOn = (d) => data.blocks.find((b) => b.date_from <= d && d < b.date_to);
+    let month = todayStr.slice(0, 7) + "-01";
+    const firstMonth = plus(month, -180).slice(0, 7) + "-01", lastMonth = plus(month, 400).slice(0, 7) + "-01";
+    let picked = null;
+    const title = h("b", { class: "oc-title" });
+    const grid = h("div", { class: "oc-grid" });
+    const info = h("div", { class: "bkc-info", "aria-live": "polite" });
+    const prev = h("button", { type: "button", class: "oc-nav", "aria-label": "Luna trecută", on: { click: () => { month = plus(month, -1).slice(0, 7) + "-01"; draw(); } } }, "‹");
+    const next = h("button", { type: "button", class: "oc-nav", "aria-label": "Luna următoare", on: { click: () => { month = plus(month, 32).slice(0, 7) + "-01"; draw(); } } }, "›");
+    const STAT = { pending: "De confirmat", confirmed: "Confirmată" };
+    const put = (...kids) => info.replaceChildren(...kids.filter((k) => k != null));
+    function showDay(d) {
+      picked = d;
+      const b = bookingOn(d), bl = blockOn(d);
+      const leaving = live.find((x) => x.checkout === d);
+      const head = h("b", null, date(d));
+      if (b) {
+        put(head, h("div", { class: "bkc-card" },
+          h("div", { class: "adm-bk-top" }, h("b", null, b.guest_name), h("span", { class: `mg-status is-${b.status}` }, STAT[b.status])),
+          h("p", null, `${date(b.checkin)} – ${date(b.checkout)} · ${b.adults} adulți${b.children ? `, ${b.children} ${b.children === 1 ? "copil" : "copii"}` : ""} · ${b.total} lei · ${b.code}`),
+          h("p", null, h("a", { href: `tel:${b.guest_phone.replace(/[^+\d]/g, "")}` }, b.guest_phone), " · ", h("a", { href: `mailto:${b.guest_email}` }, b.guest_email)),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => document.getElementById(`bk-${b.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }) } }, "Vezi rezervarea în listă")),
+          leaving && leaving !== b ? h("p", { class: "adm-sub" }, `Tot azi pleacă ${leaving.guest_name} (${leaving.code}).`) : null);
+      } else if (bl) {
+        put(head, h("p", null, bl.source === "ical"
+          ? `Ocupat din calendarul Booking / Airbnb, ${date(bl.date_from)} – ${date(bl.date_to)}. Detaliile rezervării sunt în Booking sau Airbnb.`
+          : `Închis de tine, ${date(bl.date_from)} – ${date(bl.date_to)}${bl.note ? ` (${bl.note})` : ""}.`),
+          leaving ? h("p", { class: "adm-sub" }, `Azi pleacă ${leaving.guest_name} (${leaving.code}).`) : null);
+      } else {
+        put(head, h("p", null, `Liber${p.basePrice ? ` · ${priceOf(d)} lei / noapte` : ""}.`),
+          leaving ? h("p", { class: "adm-sub" }, `Azi pleacă ${leaving.guest_name} (${leaving.code}).`) : null);
+      }
+      draw();
+    }
+    function draw() {
+      const [y, m] = month.split("-").map(Number);
+      title.textContent = `${MONTHS[m - 1]} ${y}`;
+      prev.disabled = month <= firstMonth; next.disabled = month >= lastMonth;
+      const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+      const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const cells = ["L", "Ma", "Mi", "J", "V", "S", "D"].map((w) => h("span", { class: "oc-wd" }, w));
+      for (let i = 0; i < lead; i++) cells.push(h("span", { class: "oc-empty" }));
+      for (let n = 1; n <= days; n++) {
+        const d = `${month.slice(0, 8)}${String(n).padStart(2, "0")}`;
+        const b = bookingOn(d), bl = !b && blockOn(d);
+        const cls = ["oc-day", d < todayStr && "is-old", b && (b.status === "pending" ? "is-pending" : "is-booked"), bl && (bl.source === "ical" ? "is-ext" : "is-closed"), d === todayStr && "is-today", d === picked && "is-sel"].filter(Boolean).join(" ");
+        const label = b ? (b.checkin === d ? b.guest_name.split(" ")[0] : "·") : bl ? (bl.source === "ical" ? "extern" : "închis") : p.basePrice ? String(priceOf(d)) : "liber";
+        cells.push(h("button", { type: "button", class: cls, "aria-label": `${n} ${MONTHS[m - 1]}`, on: { click: () => showDay(d) } }, h("b", null, String(n)), h("small", null, label)));
+      }
+      grid.replaceChildren(...cells);
+    }
+    draw();
+    const picker = me.properties.length > 1 ? h("select", { "aria-label": "Apartamentul", on: { change: (ev) => { bkCalSlug.v = ev.target.value; guarded(renderBookings)(); } } },
+      me.properties.map((x) => h("option", { value: x.slug, selected: x.slug === slug }, x.name))) : null;
+    return h("section", { class: "adm-card oc" }, h("h2", null, "Calendar"),
+      picker ? h("label", { class: "bk-field" }, h("span", null, "Apartamentul"), picker) : h("p", null, p.name),
+      h("div", { class: "oc-head" }, prev, title, next), grid,
+      h("div", { class: "oc-legend" }, h("span", { class: "oc-k is-booked" }, "confirmată"), h("span", { class: "oc-k is-pending" }, "de confirmat"), h("span", { class: "oc-k is-ext" }, "Booking/Airbnb"), h("span", { class: "oc-k is-closed" }, "închis")),
+      h("p", { class: "adm-sub" }, "Apasă pe o zi ca să vezi cine stă atunci."), info);
+  }
+
   async function renderBookings() {
     const { bookings } = await api("bookings");
+    const calendarBox = await bookingsCalendar(bookings);
     const act = (b, action, label, cls, ask) => h("button", { type: "button", class: `btn ${cls}`, on: { click: guarded(async () => {
       if (ask && !confirm(ask)) return;
       await api(`bookings/${b.id}/${action}`, "POST");
@@ -244,7 +324,8 @@
     const pending = bookings.filter((b) => b.status === "pending").length;
     fill(
       h("div", { class: "adm-head" }, h("h1", null, "Rezervări"), h("p", null, pending ? `${pending} de confirmat. Cererile fără răspuns expiră după 24 de ore.` : "Nimic de confirmat.")),
-      bookings.length ? h("div", { class: "adm-list" }, bookings.map((b) => h("article", { class: "adm-card adm-booking" },
+      calendarBox,
+      bookings.length ? h("div", { class: "adm-list" }, bookings.map((b) => h("article", { class: "adm-card adm-booking", id: `bk-${b.id}` },
         h("div", { class: "adm-bk-top" }, h("b", null, b.guest_name), h("span", { class: `mg-status is-${b.status}` }, STATUS[b.status] || b.status), b.status === "confirmed" ? h("span", { class: `adm-paid${b.payment_status === "paid" ? " is-paid" : ""}` }, b.payment_status === "paid" ? "Plătită" : "Neplătită") : null),
         h("p", null, `${b.property_name} · ${date(b.checkin)} – ${date(b.checkout)} · ${b.adults} adulți${b.children ? `, ${b.children} ${b.children === 1 ? "copil" : "copii"}${b.children_ages ? ` (${b.children_ages.split(",").map((a) => (a === "0" ? "sub 2 ani" : `${a} ani`)).join(", ")})` : ""}` : ""} · ${b.total} lei${b.discount ? ` (reducere club ${b.discount} lei)` : ""}`),
         b.extras ? h("p", null, `Taxe suplimentare: ${b.extras}`) : null,
