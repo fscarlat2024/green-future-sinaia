@@ -1,0 +1,16 @@
+---
+permalink: /llms-extra.txt
+eleventyExcludeFromCollections: true
+---
+## Ghid Sinaia (articole)
+{% for a in collections.ghid | reverse %}- [{{ a.data.titlu }}]({{ site.url }}{{ a.url }}): {{ a.data.rezumat }}
+{% endfor %}
+## Activități în Sinaia (cu telefon)
+{% for a in site.activity_cards %}- {{ a.ro.name }}: {{ a.ro.desc }}{% for c in a.contacts %} Telefon {{ c.name }}: {{ c.show }}.{% endfor %}{% if a.tel %} Telefon: {{ a.show }}.{% endif %}{% if a.email %} Email: {{ a.email }}.{% endif %}
+{% endfor %}
+## Întrebări frecvente
+{% for q in site.faq %}- {{ q.ro[0] }} {{ q.ro[1] }}
+{% endfor %}
+## Facilități pentru oaspeți
+- Boxă de schiuri în complex.
+- Depozit de bagaje, util dacă ai check-out dimineața și pleci mai târziu (anunți proprietarul din timp).
