@@ -210,15 +210,17 @@
     },
     {
       "img": "/assets/img/activitati/ski.jpg",
-      "show": "0730 107 507",
-      "tel": "+40730107507",
+      "contacts": [
+        { "name": "Ravan", "show": "0730 107 507", "tel": "+40730107507" },
+        { "name": "Vlad", "show": "0737 207 311", "tel": "+40737207311" }
+      ],
       "ro": {
-        "name": "Monitor de ski",
-        "desc": "Traistariu Ravan: 300 lei individual, 250 lei pentru 2 persoane."
+        "name": "Monitori de ski",
+        "desc": "Traistariu Ravan și Traistariu Vlad: 300 lei individual, 250 lei pentru 2 persoane."
       },
       "en": {
-        "name": "Ski instructor",
-        "desc": "Traistariu Ravan: 300 lei one-to-one, 250 lei for 2 people."
+        "name": "Ski instructors",
+        "desc": "Traistariu Ravan and Traistariu Vlad: 300 lei one-to-one, 250 lei for 2 people."
       }
     }
   ],
