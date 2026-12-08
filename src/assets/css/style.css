@@ -1584,3 +1584,29 @@ button.pn-action.is-off { cursor: pointer; }
 .attr-card .cap .attr-map::before { content: "\2197"; }
 .attr-card .cap .attr-tels { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 0; }
 .attr-card .cap .attr-tels .attr-tel { margin-top: .55rem; }
+
+/* Trasee bicicleta - fereastra */
+.attr-card .cap button.attr-tel { border: 0; cursor: pointer; font-family: inherit; }
+.attr-card .cap .attr-mail::before { content: "\2709"; }
+.trails-dlg { width: min(960px, 94vw); max-height: 92vh; padding: 0; border: 0; border-radius: 18px; background: var(--surface, #fff); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); overflow: hidden; }
+.trails-dlg::backdrop { background: rgba(10,14,20,.65); }
+.trails-dlg[open] { display: flex; flex-direction: column; }
+.trails-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--line); }
+.trails-head h3 { margin: 0; font-size: 1.1rem; }
+.trails-x { border: 0; background: transparent; color: var(--ink); font-size: 1.3rem; line-height: 1; padding: .3rem .5rem; cursor: pointer; border-radius: 8px; }
+.trails-x:hover { background: var(--line); }
+.trails-body { overflow-y: auto; padding: 1rem 1.1rem 1.2rem; }
+.trails-map { display: block; border-radius: 12px; overflow: hidden; background: #6a1a8a; }
+.trails-map img { display: block; width: 100%; height: auto; }
+.trails-hint { font-size: .85rem; opacity: .75; margin: .55rem 0 1rem; }
+.trails-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; }
+.trail { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); text-decoration: none; color: inherit; }
+.trail img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+.trail-cap { display: block; padding: .55rem .7rem .65rem; }
+.trail-cap b { display: flex; align-items: center; gap: .45rem; font-size: .95rem; }
+.trail-cap b i { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
+.trail-cap span { font-size: .82rem; opacity: .75; }
+.trails-contact { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.trails-src { font-size: .75rem; opacity: .6; margin: .9rem 0 0; }
+@media (max-width: 600px) { .trails-dlg { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; } .trails-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .trails-map { overflow-x: auto; -webkit-overflow-scrolling: touch; } .trails-map img { width: auto; height: 300px; max-width: none; } }

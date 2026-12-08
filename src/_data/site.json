@@ -196,23 +196,39 @@
     },
     {
       "img": "/assets/img/activitati/bicicleta.jpg",
-      "url": "https://sinaiago.ro/bike-resort/trasee/",
       "ro": {
         "name": "Plimbări cu bicicleta",
-        "desc": "Trasee de bicicletă în jurul Sinaii, pentru toate nivelurile.",
+        "desc": "Bike Resort Sinaia: 4 trasee în pădure, de la Cota 1400 până la gondolă, pentru toate nivelurile.",
         "link": "Vezi harta cu trasee"
       },
       "en": {
         "name": "Bike rides",
-        "desc": "Bike trails around Sinaia, for every level.",
+        "desc": "Bike Resort Sinaia: 4 forest trails from Cota 1400 down to the gondola, for every level.",
         "link": "See the trail map"
-      }
+      },
+      "trails": true,
+      "contacts": [
+        {
+          "name": "Bike Resort",
+          "show": "0751 257 319",
+          "tel": "+40751257319"
+        }
+      ],
+      "email": "contact@tusinaia.ro"
     },
     {
       "img": "/assets/img/activitati/ski.jpg",
       "contacts": [
-        { "name": "Ravan", "show": "0730 107 507", "tel": "+40730107507" },
-        { "name": "Vlad", "show": "0737 207 311", "tel": "+40737207311" }
+        {
+          "name": "Ravan",
+          "show": "0730 107 507",
+          "tel": "+40730107507"
+        },
+        {
+          "name": "Vlad",
+          "show": "0737 207 311",
+          "tel": "+40737207311"
+        }
       ],
       "ro": {
         "name": "Monitori de ski",
@@ -221,6 +237,27 @@
       "en": {
         "name": "Ski instructors",
         "desc": "Traistariu Ravan and Traistariu Vlad: 300 lei one-to-one, 250 lei for 2 people."
+      }
+    },
+    {
+      "img": "/assets/img/activitati/eskimos.jpg",
+      "url": "https://eskimos.ro/",
+      "contacts": [
+        {
+          "name": "Eskimos",
+          "show": "0722 342 469",
+          "tel": "+40722342469"
+        }
+      ],
+      "ro": {
+        "name": "Închiriere ski și snowboard",
+        "desc": "Eskimos Ski Rental, la 50 m de gondolă. Echipament complet de la 90 lei / zi, copii 70 lei. Zilnic 8–17.",
+        "link": "Rezervă online"
+      },
+      "en": {
+        "name": "Ski & snowboard rental",
+        "desc": "Eskimos Ski Rental, 50 m from the gondola. Full gear from 90 lei / day, kids 70 lei. Daily 8–17.",
+        "link": "Book online"
       }
     }
   ],
@@ -314,6 +351,60 @@
         "How do I book, and can I come by car?",
         "You book directly on the site or in the Green Future app, from the owner, with no middleman commission. There is on-site parking, and the station is a few minutes away."
       ]
+    }
+  ],
+  "bike_trails": [
+    {
+      "img": "/assets/img/activitati/bike-happybear.jpg",
+      "name": "Happy Bear",
+      "color": "#e03131",
+      "ro": {
+        "level": "Dificil",
+        "type": "Downhill"
+      },
+      "en": {
+        "level": "Difficult",
+        "type": "Downhill"
+      }
+    },
+    {
+      "img": "/assets/img/activitati/bike-oldschooltrail.jpg",
+      "name": "Old School Trail",
+      "color": "#f2c200",
+      "ro": {
+        "level": "Ușor / mediu",
+        "type": "All Mountain"
+      },
+      "en": {
+        "level": "Easy / medium",
+        "type": "All Mountain"
+      }
+    },
+    {
+      "img": "/assets/img/activitati/bike-easybreezytrail.jpg",
+      "name": "Easy Breezy Trail",
+      "color": "#1c9bd8",
+      "ro": {
+        "level": "Ușor",
+        "type": "Cross-country"
+      },
+      "en": {
+        "level": "Easy",
+        "type": "Cross-country"
+      }
+    },
+    {
+      "img": "/assets/img/activitati/bike-fairytrail.jpg",
+      "name": "Fairy Trail",
+      "color": "#f2c200",
+      "ro": {
+        "level": "Mediu",
+        "type": "All Mountain"
+      },
+      "en": {
+        "level": "Medium",
+        "type": "All Mountain"
+      }
     }
   ]
 }

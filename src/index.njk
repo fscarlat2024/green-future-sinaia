@@ -5,7 +5,7 @@ pagination:
   alias: lang
 permalink: "{{ '/index.html' if lang == 'ro' else '/en/index.html' }}"
 layout: base.njk
-scripts: ["/assets/js/search.js"]
+scripts: ["/assets/js/search.js", "/assets/js/trails.js"]
 eleventyComputed:
   title: "{{ site[lang].seoTitle }}"
   description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, jacuzzi, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, jacuzzi, gym and a bistro. You book directly with no commission.' }}"
@@ -131,7 +131,7 @@ eleventyComputed:
       <div class="attr-card act">
         <img src="{{ a.img }}" alt="{{ a[lang].name }} - Sinaia" loading="lazy">
         <span class="veil"></span>
-        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span>{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% elif a.contacts %}<span class="attr-tels">{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{{ c.name }} · {{ c.show }}</a>{% endfor %}</span>{% else %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}</span>
+        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><span class="attr-tels">{% if a.trails %}<button type="button" class="attr-tel attr-map" data-trails-open>{{ a[lang].link }}</button>{% endif %}{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% endif %}{% for c in a.contacts %}<a class="attr-tel" href="tel:{{ c.tel }}">{% if a.contacts.length > 1 %}{{ c.name }} · {% endif %}{{ c.show }}</a>{% endfor %}{% if a.tel %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}{% if a.email %}<a class="attr-tel attr-mail" href="mailto:{{ a.email }}">{{ a.email }}</a>{% endif %}</span></span>
       </div>
       {% endfor %}
       {% for a in site.attractions %}
@@ -142,6 +142,29 @@ eleventyComputed:
       </div>
       {% endfor %}
     </div>
+    <dialog class="trails-dlg" id="trails-dlg" aria-labelledby="trails-title">
+      <div class="trails-head">
+        <h3 id="trails-title">{{ 'Trasee Bike Resort Sinaia' if lang == 'ro' else 'Bike Resort Sinaia trails' }}</h3>
+        <button type="button" class="trails-x" data-trails-close aria-label="{{ 'Închide' if lang == 'ro' else 'Close' }}">✕</button>
+      </div>
+      <div class="trails-body">
+        <a class="trails-map" href="/assets/img/activitati/bike-harta.jpg" target="_blank" rel="noopener"><img src="/assets/img/activitati/bike-harta.jpg" alt="{{ 'Harta traseelor Bike Resort Sinaia' if lang == 'ro' else 'Bike Resort Sinaia trail map' }}" loading="lazy"></a>
+        <p class="trails-hint">{{ 'Glisează harta stânga-dreapta sau atinge-o ca s-o vezi mare. Traseele pornesc de la Cota 1400 (gondola) și coboară spre Cota 1000.' if lang == 'ro' else 'Swipe the map sideways or tap it to see it full size. Trails start at Cota 1400 (gondola) and go down to Cota 1000.' }}</p>
+        <div class="trails-list">
+          {% for tr in site.bike_trails %}
+          <a class="trail" href="{{ tr.img }}" target="_blank" rel="noopener">
+            <img src="{{ tr.img }}" alt="{{ tr.name }}" loading="lazy">
+            <span class="trail-cap"><b><i style="background:{{ tr.color }}"></i>{{ loop.index }}. {{ tr.name }}</b><span>{{ tr[lang].level }} · {{ tr[lang].type }}</span></span>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="trails-contact">
+          <a class="btn btn-primary" href="tel:+40751257319">☎ Bike Resort · 0751 257 319</a>
+          <a class="btn btn-ghost" href="mailto:contact@tusinaia.ro">✉ contact@tusinaia.ro</a>
+        </div>
+        <p class="trails-src">{{ 'Hartă și fotografii: Bike Resort Sinaia / Transport Urban Sinaia.' if lang == 'ro' else 'Map and photos: Bike Resort Sinaia / Transport Urban Sinaia.' }}</p>
+      </div>
+    </dialog>
     <p class="attr-note">{{ t.sinaia_attr }} · {{ t.act_note }}</p>
   </div>
 </section>
