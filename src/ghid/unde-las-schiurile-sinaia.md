@@ -24,7 +24,7 @@ Așa apartamentul rămâne curat și uscat, iar echipamentul nu stă pe hol sau 
 
 ## Dacă nu ai echipament
 
-Nu trebuie să-l aduci de acasă. **Eskimos Ski Rental**, la 50 m de gondolă, închiriază echipament complet de la **90 lei pe zi**, iar pentru copii de la **70 lei**. Sunt deschiși zilnic între 8 și 17 și poți rezerva online. Îi suni la 0722 342 469.
+Nu trebuie să-l aduci de acasă. **Eskimos Ski Rental**, la 50 m de gondolă, închiriază echipament complet de la **90 lei pe zi**, iar pentru copii de la **70 lei**. Sunt deschiși zilnic între 8 și 17. Rezervi la telefon: 0722 342 469.
 
 ## Lecții de schi
 

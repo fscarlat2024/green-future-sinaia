@@ -255,7 +255,6 @@
     },
     {
       "img": "/assets/img/activitati/eskimos.jpg",
-      "url": "https://eskimos.ro/",
       "contacts": [
         {
           "name": "Eskimos",
@@ -265,13 +264,11 @@
       ],
       "ro": {
         "name": "Închiriere ski și snowboard",
-        "desc": "Eskimos Ski Rental, la 50 m de gondolă. Echipament complet de la 90 lei / zi, copii 70 lei. Zilnic 8–17.",
-        "link": "Rezervă online"
+        "desc": "Eskimos Ski Rental, la 50 m de gondolă. Echipament complet de la 90 lei / zi, copii 70 lei. Zilnic 8–17."
       },
       "en": {
         "name": "Ski & snowboard rental",
-        "desc": "Eskimos Ski Rental, 50 m from the gondola. Full gear from 90 lei / day, kids 70 lei. Daily 8–17.",
-        "link": "Book online"
+        "desc": "Eskimos Ski Rental, 50 m from the gondola. Full gear from 90 lei / day, kids 70 lei. Daily 8–17."
       }
     }
   ],
