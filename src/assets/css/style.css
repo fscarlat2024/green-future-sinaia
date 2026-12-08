@@ -1535,3 +1535,8 @@ html.gf-app .nav-apps { display: none !important; }
 .pn-sched { display: grid; gap: .8rem; }
 .pn-sched-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .pn-sched input, .pn-sched select { font-size: 16px; }
+.pn-apt-link { color: inherit; text-decoration: none; }
+.pn-apt-link .pn-view { color: var(--accent-strong); font-weight: 600; font-size: .85rem; }
+.pn-edit { justify-self: end; background: none; border: 0; padding: .1rem 0; color: var(--accent-strong); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+button.pn-action { font: inherit; cursor: pointer; }
+button.pn-action.is-off { cursor: pointer; }

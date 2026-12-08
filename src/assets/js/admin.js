@@ -100,9 +100,12 @@
     const kpi = (value, label, tab) => h(tab ? "button" : "div", { class: "pn-kpi", ...(tab ? { type: "button", on: { click: () => openTab(tab) } } : {}) }, h("b", null, value), h("span", null, label));
     const call = (key) => (d.contacts[key]
       ? h("a", { class: "pn-action", href: `tel:${d.contacts[key].replace(/[^+\d]/g, "")}` }, STAFF_LABEL[key])
-      : h("span", { class: "pn-action is-off" }, STAFF_LABEL[key], h("small", null, "Număr nesetat")));
-    const row = (p) => h("div", { class: "pn-apt" },
-      h("div", { class: "adm-bk-top" }, h("b", null, p.name), h("b", null, lei(p.revenue))),
+      : h("button", { type: "button", class: "pn-action is-off", on: { click: () => openTab("contacts", "home") } }, STAFF_LABEL[key], h("small", null, "Număr nesetat · adaugă-l")));
+    // pagina publica a apartamentului, cum o vede oaspetele
+    const en = window.gfAdminLang === "en";
+    const pubUrl = (p) => p.dynamic ? `${en ? "/en/apartment/" : "/apartament/"}?p=${encodeURIComponent(p.slug)}` : `${en ? "/en/apartments/" : "/apartamente/"}${p.slug}/`;
+    const row = (p) => h("a", { class: "pn-apt pn-apt-link", href: pubUrl(p), "aria-label": `Vezi pagina ${p.name}` },
+      h("div", { class: "adm-bk-top" }, h("b", null, p.name, h("span", { class: "pn-view" }, " · vezi pagina ›")), h("b", null, lei(p.revenue))),
       h("div", { class: "pn-bar", role: "img", "aria-label": `Ocupare ${p.occupancy}%` }, h("i", { style: `width:${p.occupancy}%` })),
       h("small", null, `${p.occupancy}% ocupare · ${p.nights} din ${d.days} nopți · luna trecută ${lei(p.prevRevenue)}`));
     // administratorul vede apartamentele grupate pe proprietar; proprietarul doar pe ale lui
@@ -120,6 +123,7 @@
       h("p", { class: "pn-note" }, `Luna trecută: ${lei(prev)} din platformă. Venitul include doar rezervările directe, pentru că Booking și Airbnb nu transmit prețuri în calendar. Ocuparea le include și pe ale lor.`),
       h("div", { class: "pn-actions" }, call("cleaner"), call("technician"), call("laundry"),
         h("button", { type: "button", class: "pn-action is-main", on: { click: () => openTab("chats") } }, "Chat cu chiriașii", d.unread ? h("span", { class: "chat-badge" }, String(d.unread)) : null)),
+      h("button", { type: "button", class: "pn-edit", on: { click: () => openTab("contacts", "home") } }, "Editează numerele de telefon ›"),
       ...[...groups].map(([title, list]) => h("section", { class: "adm-card pn-group" }, h("h2", null, title), list.map(row))),
       h("section", { class: "adm-card pn-group" }, h("h2", null, "Următorii oaspeți"),
         d.upcoming.length ? d.upcoming.map((b) => h("div", { class: "adm-bk-top pn-next" },
@@ -1362,7 +1366,8 @@ Contact gazdă: `;
     nav.querySelectorAll(".adm-tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === name || (inMore && b.dataset.tab === "more")));
     window.scrollTo(0, 0);
     // din "Mai mult" se poate reveni in "Mai mult"; din bara de jos sau din meniul lateral se porneste de la zero
-    if (fromMore) { trail = []; current = TABS.more; go(TABS[name]); } else goRoot(TABS[name]);
+    // fromMore: true = din "Mai mult", sau numele tabului din care vii (ex. "home"), ca Inapoi sa te duca acolo
+    if (fromMore) { trail = []; current = fromMore === true ? TABS.more : TABS[fromMore]; go(TABS[name]); } else goRoot(TABS[name]);
   }
   document.getElementById("adm-logout").addEventListener("click", guarded(async () => { await api("logout", "POST"); logout(); }));
 

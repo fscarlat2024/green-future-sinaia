@@ -1993,7 +1993,7 @@ async function dashboard(env, a) {
   if (!slugs.length) return { month, days, properties: [], pending: 0, unread: 0, upcoming: [], contacts };
   const marks = slugs.map(() => "?").join(",");
   const [props, bookings, blocks, owners, unread, upcoming] = await Promise.all([
-    env.DB.prepare(`SELECT slug, name FROM properties WHERE slug IN (${marks}) ORDER BY name`).bind(...slugs).all(),
+    env.DB.prepare(`SELECT slug, name, dynamic FROM properties WHERE slug IN (${marks}) ORDER BY name`).bind(...slugs).all(),
     env.DB.prepare(`SELECT property_slug AS slug, checkin, checkout, total, status FROM bookings WHERE property_slug IN (${marks}) AND status IN ${ACTIVE} AND checkout > ? AND checkin < ?`).bind(...slugs, prevFrom, to).all(),
     env.DB.prepare(`SELECT property_slug AS slug, date_from, date_to FROM blocks WHERE property_slug IN (${marks}) AND source = 'ical' AND date_to > ? AND date_from < ?`).bind(...slugs, from, to).all(),
     env.DB.prepare(`SELECT ap.property_slug AS slug, ad.email FROM admin_properties ap JOIN admins ad ON ad.id = ap.admin_id WHERE ap.property_slug IN (${marks}) AND ad.role = 'owner'`).bind(...slugs).all(),
@@ -2015,7 +2015,7 @@ async function dashboard(env, a) {
     }
     for (const x of blocks.results) if (x.slug === p.slug) mark(x.date_from, x.date_to);
     return {
-      slug: p.slug, name: p.name, owners: owners.results.filter((o) => o.slug === p.slug).map((o) => o.email),
+      slug: p.slug, name: p.name, dynamic: !!p.dynamic, owners: owners.results.filter((o) => o.slug === p.slug).map((o) => o.email),
       nights: taken.size, occupancy: Math.round(taken.size * 100 / days), revenue: Math.round(revenue), prevRevenue: Math.round(prevRevenue), pending,
     };
   });

@@ -169,6 +169,7 @@
     "Administrativ": "Admin", "Femeia de serviciu, tehnician, spălătorie": "Cleaner, technician, laundry", "Ex.: 0722 123 456": "E.g.: 0722 123 456",
     "Numerele tale pentru femeia de serviciu, tehnician și spălătorie. Apar ca butoane de apel pe pagina Acasă. Dacă lași un câmp gol, apare numărul complexului, dacă există.": "Your numbers for the cleaner, technician and laundry. They appear as call buttons on the Home page. If you leave a field empty, the complex's number is shown, if there is one.",
     "Numerele complexului. Apar ca butoane de apel pe pagina Acasă la proprietarii care nu și-au pus numerele lor.": "The complex's numbers. They appear as call buttons on the Home page for owners who have not set their own.",
+    " · vezi pagina ›": " · view page ›", "Editează numerele de telefon ›": "Edit phone numbers ›", "Număr nesetat · adaugă-l": "Number not set · add it",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
