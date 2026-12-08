@@ -1581,3 +1581,4 @@ button.pn-action.is-off { cursor: pointer; }
 .gym-pay label { display: flex; gap: .6rem; align-items: center; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 10px; }
 .gym-pay label.is-off { opacity: .55; }
 .gym-pay small { color: var(--muted); margin-left: auto; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }
+.attr-card .cap .attr-map::before { content: "\2197"; }

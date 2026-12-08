@@ -193,6 +193,33 @@
         "name": "Guided excursions",
         "desc": "Guided 4x4 off-road tours to the Bucegi plateau."
       }
+    },
+    {
+      "img": "/assets/img/activitati/bicicleta.jpg",
+      "url": "https://sinaiago.ro/bike-resort/trasee/",
+      "ro": {
+        "name": "Plimbări cu bicicleta",
+        "desc": "Trasee de bicicletă în jurul Sinaii, pentru toate nivelurile.",
+        "link": "Vezi harta cu trasee"
+      },
+      "en": {
+        "name": "Bike rides",
+        "desc": "Bike trails around Sinaia, for every level.",
+        "link": "See the trail map"
+      }
+    },
+    {
+      "img": "/assets/img/activitati/ski.jpg",
+      "show": "0730 107 507",
+      "tel": "+40730107507",
+      "ro": {
+        "name": "Monitor de ski",
+        "desc": "Traistariu Ravan: 300 lei individual, 250 lei pentru 2 persoane."
+      },
+      "en": {
+        "name": "Ski instructor",
+        "desc": "Traistariu Ravan: 300 lei one-to-one, 250 lei for 2 people."
+      }
     }
   ],
   "taxi": [

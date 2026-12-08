@@ -131,7 +131,7 @@ eleventyComputed:
       <div class="attr-card act">
         <img src="{{ a.img }}" alt="{{ a[lang].name }} - Sinaia" loading="lazy">
         <span class="veil"></span>
-        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span><a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a></span>
+        <span class="cap"><b>{{ a[lang].name }}</b><span>{{ a[lang].desc }}</span>{% if a.url %}<a class="attr-tel attr-map" href="{{ a.url }}" target="_blank" rel="noopener">{{ a[lang].link }}</a>{% else %}<a class="attr-tel" href="tel:{{ a.tel }}">{{ a.show }}</a>{% endif %}</span>
       </div>
       {% endfor %}
       {% for a in site.attractions %}
