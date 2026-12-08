@@ -1240,24 +1240,34 @@ Contact gazdă: `;
       h("p", { class: "pn-note" }, `Intervalele de acum: ${d.slots.map((x) => `${x.time}–${x.end}`).join(", ") || "niciunul (programul e prea scurt pentru durata aleasă)"}.`),
       h("button", { class: "btn btn-primary", type: "submit" }, "Salvează programul"), say);
 
-    const active = d.bookings.filter((b) => b.status === "confirmed");
+    const active = d.bookings.filter((b) => b.status === "confirmed" || b.status === "pending");
+    const pending = d.bookings.filter((b) => b.status === "pending").length;
     const byDay = new Map();
     for (const b of d.bookings) { if (!byDay.has(b.day)) byDay.set(b.day, []); byDay.get(b.day).push(b); }
+    const act = (b, path, label, cls, ask) => h("button", { type: "button", class: `btn ${cls}`, on: { click: guarded(async () => {
+      if (ask && !confirm(ask)) return;
+      await api(`spa/${b.id}/${path}`, "POST");
+      renderSpa();
+    }) } }, label);
+    const where = (b) => (b.area === "gym" ? `Fitness · toată ziua` : `Spa · ${b.slot}`);
+    const payText = (b) => (b.pay_method === "cash" ? "plata: cash la recepție" : b.status === "confirmed" ? "plata: încă nealeasă" : "");
     const list = [...byDay].map(([day, rows]) => h("section", { class: "adm-card" },
-      h("h2", null, `${date(day)} · ${rows.filter((r) => r.status === "confirmed").reduce((n, r) => n + r.people, 0)} persoane`),
+      h("h2", null, `${date(day)} · ${rows.filter((r) => r.status !== "cancelled").reduce((n, r) => n + r.people, 0)} persoane`),
       h("div", { class: "adm-list" }, rows.map((b) => h("div", { class: "spa-adm-row" },
         h("div", null,
-          h("b", null, `${b.slot} · ${b.name} · ${b.people} ${b.people === 1 ? "persoană" : "persoane"}`),
+          h("b", null, `${where(b)} · ${b.name} · ${b.people} ${b.people === 1 ? "persoană" : "persoane"}`),
           h("p", null, h("a", { href: `tel:${b.phone.replace(/[^+\d]/g, "")}` }, b.phone), ` · ${b.email} · ${b.code}`),
+          payText(b) ? h("p", null, payText(b)) : null,
           b.note ? h("p", { class: "adm-note" }, b.note) : null),
-        b.status === "confirmed"
-          ? h("button", { type: "button", class: "btn btn-ghost", on: { click: guarded(async () => {
-            if (!confirm(`Anulezi programarea lui ${b.name} din ${date(b.day)}, ${b.slot}? Clientul primește email.`)) return;
-            await api(`spa/${b.id}/cancel`, "POST");
-            renderSpa();
-          }) } }, "Anulează")
-          : h("span", { class: "mg-status is-cancelled" }, "Anulată"))))));
-    fill(h("div", { class: "adm-head" }, h("h1", null, "Programări spa"), h("p", null, active.length ? `${active.length} programări de azi înainte.` : "Nicio programare de azi înainte.")),
+        b.status === "pending"
+          ? h("div", { class: "adm-actions" }, h("span", { class: "mg-status is-pending" }, "De confirmat"),
+            act(b, "confirm", "Acceptă", "btn-primary"),
+            act(b, "cancel", "Refuză", "btn-ghost", `Refuzi programarea lui ${b.name} din ${date(b.day)}? Clientul primește email.`))
+          : b.status === "confirmed"
+            ? act(b, "cancel", "Anulează", "btn-ghost", `Anulezi programarea lui ${b.name} din ${date(b.day)}? Clientul primește email.`)
+            : h("span", { class: "mg-status is-cancelled" }, "Anulată"))))));
+    fill(h("div", { class: "adm-head" }, h("h1", null, "Programări spa și fitness"),
+        h("p", null, pending ? `${pending} de confirmat. ${active.length} programări de azi înainte.` : active.length ? `${active.length} programări de azi înainte.` : "Nicio programare de azi înainte.")),
       ...list, form);
   }
 

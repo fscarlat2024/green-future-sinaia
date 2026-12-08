@@ -45,6 +45,7 @@ eleventyComputed:
     </div>
     <p class="plans-note" id="soon-{{ g.id }}">{{ p.soonNote }}{% if g.id == "spa" %} {{ p.childNote }}{% endif %}</p>
     {% if g.id == "spa" %}<div class="spa-book" id="programare" data-spa-book hidden></div>{% endif %}
+    {% if g.id == "sala" %}<div data-gym-book></div>{% endif %}
   </div>
 </section>
 {% endfor %}

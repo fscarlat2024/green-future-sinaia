@@ -1593,7 +1593,7 @@ function spaDayOk(s, day) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= t && day <= addDays(t, s.days);
 }
 async function spaDay(env, s, day) {
-  const { results } = await env.DB.prepare("SELECT slot, SUM(people) n FROM spa_bookings WHERE day = ? AND status = 'confirmed' GROUP BY slot").bind(day).all();
+  const { results } = await env.DB.prepare("SELECT slot, SUM(people) n FROM spa_bookings WHERE day = ? AND area = 'spa' AND status IN ('pending','confirmed') GROUP BY slot").bind(day).all();
   const taken = new Map(results.map((r) => [r.slot, r.n]));
   const past = day === today() ? nowMinutes() : -1;
   return spaSlots(s).filter((x) => toMin(x.time) > past).map((x) => ({ ...x, free: Math.max(0, s.capacity - (taken.get(x.time) || 0)) }));
@@ -1634,34 +1634,84 @@ async function spaRoutes(req, env, ctx, url, parts) {
     const token = randomHex(16);
     const note = String(b.note || "").trim().slice(0, 300);
     const r = await env.DB.prepare(
-      `INSERT INTO spa_bookings (code, token, day, slot, people, name, phone, email, note, lang, status, created_at, updated_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'confirmed', ?11, ?11
-       WHERE (SELECT COALESCE(SUM(people), 0) FROM spa_bookings WHERE day = ?3 AND slot = ?4 AND status = 'confirmed') + ?5 <= ?12`
+      `INSERT INTO spa_bookings (code, token, day, slot, people, name, phone, email, note, lang, status, area, created_at, updated_at)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'pending', 'spa', ?11, ?11
+       WHERE (SELECT COALESCE(SUM(people), 0) FROM spa_bookings WHERE day = ?3 AND slot = ?4 AND area = 'spa' AND status IN ('pending','confirmed')) + ?5 <= ?12`
     ).bind(code, token, day, slot.time, people, name, phone, email, note, lang, now, s.capacity).run();
     if (!r.meta.changes) fail(409, "spa_full");
-    const sb = { code, token, day, slot: slot.time, end: slot.end, people, name, phone, email, note, lang };
+    const sb = { code, token, day, slot: slot.time, end: slot.end, people, name, phone, email, note, lang, area: "spa" };
     const when = `${day} ${slot.time}-${slot.end}`;
+    ctx.waitUntil(Promise.allSettled([
+      mailSpa(env, sb, "requested"),
+      mailSpaStaff(env, sb, "booked"),
+      pushToBistro(env, { title: "Programare spa de confirmat", body: `${when}, ${people} pers., ${name}`, url: "/admin/" }),
+      telegram(env, `Programare spa de confirmat: ${when}, ${people} pers., ${name}, ${phone} (${code})`),
+    ]));
+    return json({ code, token, status: "pending", day, time: slot.time, end: slot.end, people }, 201);
+  }
+  // sala de fitness: pe zi, se confirma direct; plata cu cardul e inca inactiva, deci doar cash
+  if (second === "gym" && req.method === "POST") {
+    const b = await readJson(req);
+    if (b.website) return json({ code: "SPA-000000", demo: true }, 201);
+    const day = String(b.day || "");
+    const people = Number(b.people);
+    const name = String(b.name || "").trim();
+    const phone = String(b.phone || "").trim();
+    const email = String(b.email || "").trim().toLowerCase();
+    const lang = b.lang === "en" ? "en" : "ro";
+    if (!(/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= today() && day <= addDays(today(), 60))) fail(400, "invalid_dates");
+    if (!Number.isInteger(people) || people < 1 || people > 6) fail(400, "invalid_guests");
+    if (name.length < 2 || name.length > 100) fail(400, "invalid_name");
+    if (phone.replace(/\D/g, "").length < 6 || phone.length > 30) fail(400, "invalid_phone");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) fail(400, "invalid_email");
+    if (b.pay !== "cash") fail(400, "card_soon");
+    await rateLimit(env, `spa:${clientIp(req)}`, 6, 3600000);
+    const now = Date.now();
+    const code = spaCode();
+    const token = randomHex(16);
+    const note = String(b.note || "").trim().slice(0, 300);
+    await env.DB.prepare(
+      `INSERT INTO spa_bookings (code, token, day, slot, people, name, phone, email, note, lang, status, area, pay_method, created_at, updated_at)
+       VALUES (?1, ?2, ?3, '', ?4, ?5, ?6, ?7, ?8, ?9, 'confirmed', 'gym', 'cash', ?10, ?10)`
+    ).bind(code, token, day, people, name, phone, email, note, lang, now).run();
+    const sb = { code, token, day, slot: "", people, name, phone, email, note, lang, area: "gym", pay_method: "cash" };
     ctx.waitUntil(Promise.allSettled([
       mailSpa(env, sb, "booked"),
       mailSpaStaff(env, sb, "booked"),
-      pushToBistro(env, { title: "Programare nouă la spa", body: `${when}, ${people} pers., ${name}`, url: "/admin/" }),
-      telegram(env, `Programare spa: ${when}, ${people} pers., ${name}, ${phone} (${code})`),
+      pushToBistro(env, { title: "Programare nouă la fitness", body: `${day}, ${people} pers., ${name}`, url: "/admin/" }),
+      telegram(env, `Programare fitness: ${day}, ${people} pers., ${name}, ${phone}, cash (${code})`),
     ]));
-    return json({ code, day, time: slot.time, end: slot.end, people }, 201);
+    return json({ code, token, status: "confirmed", day, people }, 201);
+  }
+  // pagina programarii: starea si alegerea platii (doar cu codul si cheia din link)
+  if (second === "booking" && req.method === "GET") {
+    const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE code = ? AND token = ?").bind(url.searchParams.get("code") || "", url.searchParams.get("t") || "").first();
+    if (!row) fail(404, "not_found");
+    return json({ code: row.code, area: row.area, status: row.status, day: row.day, time: row.slot || null, end: row.slot ? toTime(toMin(row.slot) + s.length) : null, people: row.people, payMethod: row.pay_method || null });
+  }
+  if (second === "pay" && req.method === "POST") {
+    const b = await readJson(req);
+    const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE code = ? AND token = ?").bind(String(b.code || ""), String(b.token || "")).first();
+    if (!row) fail(404, "not_found");
+    if (row.status !== "confirmed") fail(409, "wrong_status");
+    if (b.method !== "cash") fail(400, "card_soon");
+    await env.DB.prepare("UPDATE spa_bookings SET pay_method = 'cash', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
+    ctx.waitUntil(telegram(env, `Plata spa aleasa: cash la receptie (${row.code}, ${row.day} ${row.slot}, ${row.name})`));
+    return json({ ok: true, payMethod: "cash" });
   }
   if (second === "cancel" && req.method === "POST") {
     const b = await readJson(req);
     const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE code = ? AND token = ?").bind(String(b.code || ""), String(b.token || "")).first();
     if (!row) fail(404, "not_found");
-    if (row.status !== "confirmed") return json({ ok: true, already: true });
+    if (row.status !== "confirmed" && row.status !== "pending") return json({ ok: true, already: true });
     await env.DB.prepare("UPDATE spa_bookings SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
-    const end = toTime(toMin(row.slot) + s.length);
+    const end = row.slot ? toTime(toMin(row.slot) + s.length) : "";
     const sb = { ...row, end };
     ctx.waitUntil(Promise.allSettled([
       mailSpa(env, sb, "cancelled"),
       mailSpaStaff(env, sb, "cancelled"),
-      pushToBistro(env, { title: "Programare spa anulată", body: `${row.day} ${row.slot}, ${row.people} pers., ${row.name}`, url: "/admin/" }),
-      telegram(env, `Programare spa ANULATA de client: ${row.day} ${row.slot}, ${row.people} pers., ${row.name} (${row.code})`),
+      pushToBistro(env, { title: `Programare ${row.area === "gym" ? "fitness" : "spa"} anulată`, body: `${row.day} ${row.slot}, ${row.people} pers., ${row.name}`, url: "/admin/" }),
+      telegram(env, `Programare ${row.area === "gym" ? "fitness" : "spa"} ANULATA de client: ${row.day} ${row.slot}, ${row.people} pers., ${row.name} (${row.code})`),
     ]));
     return json({ ok: true });
   }
@@ -1671,7 +1721,7 @@ async function spaAdminRoutes(req, env, ctx, parts) {
   const [, second, third] = parts;
   if (!second && req.method === "GET") {
     const { results } = await env.DB.prepare(
-      "SELECT id, code, day, slot, people, name, phone, email, note, status FROM spa_bookings WHERE day >= ? ORDER BY day, slot, created_at LIMIT 300"
+      "SELECT id, code, day, slot, people, name, phone, email, note, status, area, pay_method FROM spa_bookings WHERE day >= ? ORDER BY day, area DESC, slot, created_at LIMIT 300"
     ).bind(today()).all();
     return json({ settings: await loadSpa(env), slots: spaSlots(await loadSpa(env)), bookings: results });
   }
@@ -1680,13 +1730,22 @@ async function spaAdminRoutes(req, env, ctx, parts) {
     await env.DB.prepare("INSERT INTO site_texts (key, value, updated_at) VALUES ('spa_schedule', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?1, updated_at = ?2").bind(JSON.stringify(s), Date.now()).run();
     return json(s);
   }
+  if (second && third === "confirm" && req.method === "POST") {
+    const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(Number(second)).first();
+    if (!row) fail(404, "not_found");
+    if (row.status !== "pending") fail(409, "wrong_status");
+    await env.DB.prepare("UPDATE spa_bookings SET status = 'confirmed', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
+    const s = await loadSpa(env);
+    ctx.waitUntil(mailSpa(env, { ...row, end: row.slot ? toTime(toMin(row.slot) + s.length) : "" }, "confirmed"));
+    return json({ ok: true });
+  }
   if (second && third === "cancel" && req.method === "POST") {
     const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(Number(second)).first();
     if (!row) fail(404, "not_found");
-    if (row.status !== "confirmed") fail(409, "wrong_status");
+    if (row.status !== "confirmed" && row.status !== "pending") fail(409, "wrong_status");
     await env.DB.prepare("UPDATE spa_bookings SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
     const s = await loadSpa(env);
-    ctx.waitUntil(mailSpa(env, { ...row, end: toTime(toMin(row.slot) + s.length) }, "cancelled_by_spa"));
+    ctx.waitUntil(mailSpa(env, { ...row, end: row.slot ? toTime(toMin(row.slot) + s.length) : "" }, row.status === "pending" ? "declined" : "cancelled_by_spa"));
     return json({ ok: true });
   }
   fail(404, "not_found");

@@ -179,6 +179,7 @@
     "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total.": "The guest ticks them when booking if needed, for example a pet, an extra bed or parking. They are added to the total.",
     "Calendar": "Calendar", "Apasă pe o zi ca să vezi cine stă atunci.": "Tap a day to see who is staying then.", "confirmată": "confirmed", "de confirmat": "to confirm",
     "Booking/Airbnb": "Booking/Airbnb", "Vezi rezervarea în listă": "See the booking in the list", "De confirmat": "To confirm", "Confirmată": "Confirmed", "liber": "free",
+    "Programări spa și fitness": "Spa and fitness bookings", "Acceptă": "Accept", "Refuză": "Decline", "plata: cash la recepție": "payment: cash at the reception", "plata: încă nealeasă": "payment: not chosen yet",
     "Salvat. Prețurile apar acum pe site și în aplicație, la Abonamente.": "Saved. The prices now appear on the site and in the app, under Passes.",
   };
   // texte cu numere sau nume in ele
@@ -238,6 +239,8 @@
     [/^Închis de tine, (.*) – (.*?)( \((.*)\))?\.$/, (m) => `Closed by you, ${m[1]} – ${m[2]}${m[4] ? ` (${m[4]})` : ""}.`],
     [/^Liber( · (\d+) lei \/ noapte)?\.$/, (m) => `Free${m[2] ? ` · ${m[2]} lei / night` : ""}.`],
     [/^(Tot azi|Azi) pleacă (.*) \((GF-\w+)\)\.$/, (m) => `${m[1] === "Tot azi" ? "Also today" : "Today"} ${m[2]} checks out (${m[3]}).`],
+    [/^(\d+) de confirmat\. (\d+) programări de azi înainte\.$/, (m) => `${m[1]} to confirm. ${m[2]} bookings from today on.`],
+    [/^(Spa|Fitness) · (.*) · (.*) · (\d+) (persoană|persoane)$/, (m) => `${m[1]} · ${m[2].replace("toată ziua", "all day")} · ${m[3]} · ${m[4]} ${m[4] === "1" ? "person" : "people"}`],
     [/^(.*) lei$/, (m) => /^[\d.,\s]+$/.test(m[1]) ? `${m[1]} lei` : null],
   ];
   const tr = (s) => {

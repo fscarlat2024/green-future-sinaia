@@ -253,36 +253,52 @@ export function mailConflict(env, p, b, event) {
 }
 
 // ---------- programari la piscina si spa ----------
-const spaWhen = (s, lang) => `${fmt(s.day, lang)}, ${s.slot}–${s.end}`;
+const spaWhen = (s, lang) => (s.area === "gym" ? fmt(s.day, lang) : `${fmt(s.day, lang)}, ${s.slot}–${s.end}`);
+// pagina programarii: starea, alegerea platii, anularea
+const spaPage = (env, s) => `${env.SITE_URL}${s.lang === "en" ? "/en/passes/booked/" : "/abonamente/programare-facuta/"}?code=${encodeURIComponent(s.code)}&t=${encodeURIComponent(s.token)}`;
 export function mailSpa(env, s, kind) {
   const en = s.lang === "en";
+  const gym = s.area === "gym";
+  const place = gym ? (en ? "fitness room" : "sala de fitness") : (en ? "pool & spa" : "piscină și spa");
   const T = {
-    booked: en ? "Your pool & spa booking" : "Programarea ta la piscină și spa",
-    cancelled: en ? "Your pool & spa booking is cancelled" : "Programarea la piscină și spa a fost anulată",
-    cancelled_by_spa: en ? "Your pool & spa booking was cancelled" : "Programarea la piscină și spa a fost anulată de spa",
+    requested: en ? `We received your ${place} booking request` : `Am primit cererea de programare la ${place}`,
+    confirmed: en ? `Your ${place} booking is confirmed` : `Programarea la ${place} este confirmată`,
+    booked: en ? `Your ${place} booking` : `Programarea ta la ${place}`,
+    cancelled: en ? `Your ${place} booking is cancelled` : `Programarea la ${place} a fost anulată`,
+    cancelled_by_spa: en ? `Your ${place} booking was cancelled` : `Programarea la ${place} a fost anulată`,
+    declined: en ? `Your ${place} booking could not be accepted` : `Programarea la ${place} nu a putut fi acceptată`,
   };
   const title = T[kind];
   const row = (k, v) => `<tr><td style="padding:5px 12px 5px 0;color:#C4C2B5">${k}</td><td style="padding:5px 0;color:#F1EDE3"><b>${esc(v)}</b></td></tr>`;
   const table = `<table style="border-collapse:collapse;font-size:15px">${row(en ? "Code" : "Cod", s.code)}${row(en ? "When" : "Când", spaWhen(s, s.lang))}${row(en ? "People" : "Persoane", s.people)}</table>`;
-  const link = `${env.SITE_URL}${en ? "/en/passes/" : "/abonamente/"}?anulare=${encodeURIComponent(s.code)}&t=${encodeURIComponent(s.token)}#spa`;
+  const btn = (href, text) => `<p style="margin-top:18px"><a href="${esc(href)}" style="background:#C8A45D;color:#17120A;padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:bold">${text}</a></p>`;
   let body;
-  if (kind === "booked") {
-    body = `<p>${en ? `Thank you, ${esc(s.name)}! Your place is reserved.` : `Mulțumim, ${esc(s.name)}! Locul tău este rezervat.`}</p>${table}
-      <p>${en ? "Payment is made at the spa reception, according to the price list on the site. Please arrive a few minutes early." : "Plata se face la recepția spa-ului, după tarifele de pe site. Te rugăm să ajungi cu câteva minute înainte."}</p>
-      <p style="margin-top:18px"><a href="${esc(link)}" style="background:#C8A45D;color:#17120A;padding:10px 18px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:bold">${en ? "Cancel the booking" : "Anulează programarea"}</a></p>
-      <p style="color:#C4C2B5;font-size:13px">${en ? "If your plans change, please cancel so someone else can have the place." : "Dacă nu mai poți ajunge, te rugăm să anulezi, ca locul să rămână liber pentru altcineva."}</p>`;
+  if (kind === "requested") {
+    body = `<p>${en ? `Thank you, ${esc(s.name)}! Your request was sent.` : `Mulțumim, ${esc(s.name)}! Cererea ta a fost trimisă.`}</p>${table}
+      <p>${en ? "The pool staff will confirm it shortly. You will get an email when it is accepted, and then you can choose how to pay." : "Echipa piscinei o confirmă în scurt timp. Primești un email când e acceptată, iar atunci alegi cum plătești."}</p>
+      ${btn(spaPage(env, s), en ? "See the booking" : "Vezi programarea")}`;
+  } else if (kind === "confirmed" || kind === "booked") {
+    body = `<p>${en ? `Good news, ${esc(s.name)}! Your place is reserved.` : `Vești bune, ${esc(s.name)}! Locul tău este rezervat.`}</p>${table}
+      <p>${s.pay_method === "cash" ? (en ? "Payment: cash at the reception." : "Plata: cash, la recepție.") : (en ? "Choose how you pay: card or cash at the reception." : "Alege cum plătești: cu cardul sau cash, la recepție.")} ${en ? "Please arrive a few minutes early." : "Te rugăm să ajungi cu câteva minute înainte."}</p>
+      ${btn(spaPage(env, s), s.pay_method ? (en ? "See the booking" : "Vezi programarea") : (en ? "Choose the payment" : "Alege plata"))}
+      <p style="color:#C4C2B5;font-size:13px">${en ? "If your plans change, you can cancel from the same page, so someone else can have the place." : "Dacă nu mai poți ajunge, poți anula din aceeași pagină, ca locul să rămână liber pentru altcineva."}</p>`;
   } else {
-    body = `${table}<p>${kind === "cancelled_by_spa"
-      ? (en ? "The spa had to cancel this booking. We are sorry. You can book another time on the site." : "Spa-ul a trebuit să anuleze această programare. Ne pare rău. Poți alege alt interval pe site.")
-      : (en ? "The booking is cancelled. You can book another time on the site." : "Programarea a fost anulată. Poți alege alt interval pe site.")}</p>
-      <p style="margin-top:18px"><a href="${esc(env.SITE_URL)}${en ? "/en/passes/#spa" : "/abonamente/#spa"}" style="color:#C8A45D">${en ? "Book again" : "Programează-te din nou"}</a></p>`;
+    const msg = kind === "declined"
+      ? (en ? "We are sorry, the pool could not accept this booking. You can choose another time on the site." : "Ne pare rău, piscina nu a putut accepta această programare. Poți alege alt interval pe site.")
+      : kind === "cancelled_by_spa"
+        ? (en ? "The staff had to cancel this booking. We are sorry. You can book another time on the site." : "Echipa a trebuit să anuleze această programare. Ne pare rău. Poți alege alt interval pe site.")
+        : (en ? "The booking is cancelled. You can book another time on the site." : "Programarea a fost anulată. Poți alege alt interval pe site.");
+    body = `${table}<p>${msg}</p>
+      <p style="margin-top:18px"><a href="${esc(env.SITE_URL)}${en ? "/en/passes/" : "/abonamente/"}#${gym ? "sala" : "spa"}" style="color:#C8A45D">${en ? "Book again" : "Programează-te din nou"}</a></p>`;
   }
   return send(env, s.email, title, wrap(esc(title), body));
 }
 export function mailSpaStaff(env, s, kind) {
-  const title = `${kind === "booked" ? "Programare nouă" : "Programare anulată de client"} la spa: ${spaWhen(s, "ro")}, ${s.people} pers.`;
+  const where = s.area === "gym" ? "fitness" : "spa";
+  const head = kind === "booked" ? (s.area === "gym" ? "Programare nouă" : "Programare nouă de confirmat") : "Programare anulată de client";
+  const title = `${head} la ${where}: ${spaWhen(s, "ro")}, ${s.people} pers.`;
   const body = `<p><b>${esc(s.name)}</b>, <a href="tel:${esc(String(s.phone).replace(/[^+\d]/g, ""))}" style="color:#C8A45D">${esc(s.phone)}</a>, ${esc(s.email)}</p>
-    ${s.note ? `<p><i>${esc(s.note)}</i></p>` : ""}<p>Cod: ${esc(s.code)}. <a href="${esc(env.SITE_URL)}/admin/" style="color:#C8A45D">Deschide panoul</a></p>`;
+    ${s.note ? `<p><i>${esc(s.note)}</i></p>` : ""}${s.pay_method ? `<p>Plata: ${s.pay_method === "cash" ? "cash, la recepție" : "card"}</p>` : ""}<p>Cod: ${esc(s.code)}. <a href="${esc(env.SITE_URL)}/admin/" style="color:#C8A45D">${kind === "booked" && s.area !== "gym" ? "Confirmă în panou" : "Deschide panoul"}</a></p>`;
   return send(env, env.RESTAURANT_EMAIL || env.MAIL_FROM, title, wrap(esc(title), body));
 }
 

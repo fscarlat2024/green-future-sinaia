@@ -59,14 +59,14 @@
   const T = lang === "en" ? {
     title: "Book online", sub: "Pick the day, the number of people and a free time slot. Payment is made at the spa reception.",
     day: "Day", people: "People", slots: "Free time slots", none: "No free slots on this day. Try another day.", full: "Full", places: (n) => `${n} ${n === 1 ? "place" : "places"} left`,
-    name: "Full name", phone: "Phone", email: "Email (for the confirmation)", note: "Note (optional)", send: "Book the slot", pick: "Choose a time slot first.",
+    name: "Full name", phone: "Phone", email: "Email (for the confirmation)", note: "Note (optional)", send: "Send the request", pick: "Choose a time slot first.",
     ok: "Booked!", okText: (c, w) => `Your code is ${c}, for ${w}. We sent the confirmation by email, with a link to cancel if your plans change.`, another: "Book another slot",
     err: { spa_full: "Meanwhile the slot filled up. Choose another one.", invalid_phone: "The phone number doesn't look right.", invalid_email: "The email doesn't look right.", invalid_name: "Please write your name.", invalid_dates: "That slot is no longer available.", invalid_guests: "Check the number of people.", too_many_requests: "Too many attempts. Try again later.", spa_closed: "Online booking is closed right now." }, fallback: "Booking failed. Please try again.",
     cancelQ: (c) => `Cancel the pool & spa booking ${c}?`, cancelYes: "Yes, cancel it", cancelDone: "The booking is cancelled. Thank you for letting us know.", cancelOld: "This booking was already cancelled.", cancelBad: "We couldn't find this booking.",
   } : {
     title: "Programează-te online", sub: "Alege ziua, numărul de persoane și un interval liber. Plata se face la recepția spa-ului.",
     day: "Ziua", people: "Persoane", slots: "Intervale libere", none: "Nu mai sunt intervale libere în ziua aceasta. Încearcă altă zi.", full: "Complet", places: (n) => (n === 1 ? "1 loc liber" : `${n} locuri libere`),
-    name: "Nume și prenume", phone: "Telefon", email: "Email (pentru confirmare)", note: "Mențiuni (opțional)", send: "Rezervă intervalul", pick: "Alege întâi un interval.",
+    name: "Nume și prenume", phone: "Telefon", email: "Email (pentru confirmare)", note: "Mențiuni (opțional)", send: "Trimite cererea", pick: "Alege întâi un interval.",
     ok: "Programare făcută!", okText: (c, w) => `Codul tău este ${c}, pentru ${w}. Ți-am trimis confirmarea pe email, cu un link de anulare dacă se schimbă planurile.`, another: "Fă altă programare",
     err: { spa_full: "Între timp intervalul s-a ocupat. Alege altul.", invalid_phone: "Numărul de telefon nu pare corect.", invalid_email: "Emailul nu pare corect.", invalid_name: "Scrie-ți numele.", invalid_dates: "Intervalul nu mai este disponibil.", invalid_guests: "Verifică numărul de persoane.", too_many_requests: "Prea multe încercări. Reîncearcă mai târziu.", spa_closed: "Programările online sunt oprite acum." }, fallback: "Programarea nu a reușit. Încearcă din nou.",
     cancelQ: (c) => `Anulezi programarea la piscină și spa ${c}?`, cancelYes: "Da, anulează", cancelDone: "Programarea a fost anulată. Mulțumim că ne-ai anunțat.", cancelOld: "Programarea era deja anulată.", cancelBad: "Nu am găsit această programare.",
@@ -147,11 +147,10 @@
       btn.disabled = true;
       try {
         const r = await post("book", { day: state.day, time: state.slot.time, people: state.people, name: f.name.value, phone: f.phone.value, email: f.email.value, note: f.note.value, website: f.website.value, lang });
-        const again = el("button", { type: "button", class: "btn btn-ghost" }, T.another);
-        again.addEventListener("click", () => { state.slot = null; load(); });
-        box.replaceChildren(el("div", { class: "spa-done", role: "status" }, el("h3", null, T.ok),
-          el("p", null, T.okText(r.code, `${fmt(r.day)}, ${r.time}–${r.end}, ${r.people} ${lang === "en" ? (r.people === 1 ? "person" : "people") : (r.people === 1 ? "persoană" : "persoane")}`)), again));
-        box.scrollIntoView({ block: "center" });
+        // confirmarea are pagina ei, ca oaspetele sa o vada clar
+        const qs = new URLSearchParams({ code: r.code, t: r.token || "" });
+        location.href = `${lang === "en" ? "/en/passes/booked/" : "/abonamente/programare-facuta/"}?${qs}`;
+        return;
       } catch (e) {
         err.textContent = e.message; err.hidden = false; btn.disabled = false;
         if (e.code === "spa_full" || e.code === "invalid_dates") { state.slot = null; setTimeout(load, 1500); }
@@ -167,4 +166,64 @@
     form.hidden = !slots.some((b) => !b.disabled);
   }
   load();
+})();
+
+// Programare la sala de fitness: ziua, persoanele, plata (cardul inca inactiv) si datele de contact; se confirma direct.
+(function () {
+  const box = document.querySelector("[data-gym-book]");
+  if (!box) return;
+  const lang = document.documentElement.lang === "en" ? "en" : "ro";
+  const T = lang === "en" ? {
+    title: "Book the fitness room", sub: "Pick the day and how you pay. The booking is confirmed right away.", day: "Day", people: "People",
+    pay: "Payment", card: "Card", soon: "Coming soon", cash: "Cash at the reception", name: "Full name", phone: "Phone", email: "Email (for the confirmation)", note: "Note (optional)", send: "Book",
+    err: { invalid_phone: "The phone number doesn't look right.", invalid_email: "The email doesn't look right.", invalid_name: "Please write your name.", invalid_dates: "Choose a day from today on.", too_many_requests: "Too many attempts. Try again later." }, fallback: "Booking failed. Please try again.",
+  } : {
+    title: "Programează-te la sală", sub: "Alege ziua și cum plătești. Programarea se confirmă imediat.", day: "Ziua", people: "Persoane",
+    pay: "Plata", card: "Card", soon: "În curând", cash: "Cash, la recepție", name: "Nume și prenume", phone: "Telefon", email: "Email (pentru confirmare)", note: "Mențiuni (opțional)", send: "Programează-te",
+    err: { invalid_phone: "Numărul de telefon nu pare corect.", invalid_email: "Emailul nu pare corect.", invalid_name: "Scrie-ți numele.", invalid_dates: "Alege o zi de azi înainte.", too_many_requests: "Prea multe încercări. Reîncearcă mai târziu." }, fallback: "Programarea nu a reușit. Încearcă din nou.",
+  };
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (v === true) n.setAttribute(k, ""); else if (v != null && v !== false) n.setAttribute(k, v); }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+    return n;
+  };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
+  const max = new Date(Date.parse(today + "T00:00:00Z") + 60 * 86400000).toISOString().slice(0, 10);
+  const field = (label, name, attrs) => el("label", { class: "bk-field" }, el("span", null, label), el("input", { name, ...attrs }));
+  const err = el("p", { class: "bk-err", role: "alert", hidden: true });
+  const form = el("form", { class: "gym-book", id: "programare-sala" },
+    el("h3", null, T.title), el("p", null, T.sub),
+    field(T.day, "day", { type: "date", min: today, max, value: today, required: true }),
+    el("label", { class: "bk-field" }, el("span", null, T.people), el("select", { name: "people" }, [1, 2, 3, 4, 5, 6].map((n) => el("option", { value: n }, String(n))))),
+    el("div", { class: "gym-pay", role: "radiogroup", "aria-label": T.pay }, el("span", { class: "bk-field" }, el("span", null, T.pay)),
+      el("label", { class: "is-off" }, el("input", { type: "radio", name: "pay", value: "card", disabled: true }), el("span", null, T.card), el("small", null, T.soon)),
+      el("label", null, el("input", { type: "radio", name: "pay", value: "cash", checked: true }), el("span", null, T.cash))),
+    field(T.name, "name", { required: true, maxlength: 100, autocomplete: "name" }),
+    field(T.phone, "phone", { required: true, type: "tel", maxlength: 30, autocomplete: "tel" }),
+    field(T.email, "email", { required: true, type: "email", maxlength: 200, autocomplete: "email" }),
+    field(T.note, "note", { maxlength: 300 }),
+    el("input", { name: "website", tabindex: "-1", autocomplete: "off", class: "spa-hp", "aria-hidden": "true" }),
+    err, el("button", { type: "submit", class: "btn btn-primary btn-lg" }, T.send));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    err.hidden = true;
+    const f = form.elements, btn = form.querySelector("[type=submit]");
+    btn.disabled = true;
+    try {
+      const r = await fetch("/api/spa/gym", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+        day: f.day.value, people: Number(f.people.value), pay: "cash", name: f.name.value, phone: f.phone.value, email: f.email.value, note: f.note.value, website: f.website.value, lang }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(T.err[d.error] || T.fallback), { code: d.error });
+      location.href = `${lang === "en" ? "/en/passes/booked/" : "/abonamente/programare-facuta/"}?${new URLSearchParams({ code: d.code, t: d.token || "" })}`;
+    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
+  });
+  box.replaceChildren(form);
+  const head = box.closest("section")?.querySelector(".sec-head");
+  if (head && !head.querySelector(".gym-jump")) {
+    const jump = el("button", { type: "button", class: "btn btn-primary spa-jump gym-jump" }, T.title);
+    jump.addEventListener("click", () => form.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const actions = head.querySelector(".spa-actions");
+    if (actions) actions.prepend(jump); else head.append(jump);
+  }
 })();

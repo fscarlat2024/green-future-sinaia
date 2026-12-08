@@ -1,0 +1,39 @@
+﻿---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ '/abonamente/programare-facuta/index.html' if lang == 'ro' else '/en/passes/booked/index.html' }}"
+layout: base.njk
+noindex: true
+eleventyExcludeFromCollections: true
+scripts: ["/assets/js/spa-done.js"]
+eleventyComputed:
+  title: "{{ 'Programarea ta' if lang == 'ro' else 'Your booking' }} - {{ site.name }}"
+  description: "{{ 'Programarea ta la piscină și spa a fost înregistrată.' if lang == 'ro' else 'Your pool and spa booking is confirmed.' }}"
+  urlRo: "/abonamente/programare-facuta/"
+  urlEn: "/en/passes/booked/"
+---
+<main class="page-hero page-hero-center spa-booked" data-lang="{{ lang }}">
+  <div class="wrap">
+    <div class="spa-booked-icon" aria-hidden="true" data-f="icon">…</div>
+    <span class="eyebrow" data-f="place">{{ 'Programare' if lang == 'ro' else 'Booking' }}</span>
+    <h1 data-f="title">{{ 'Se încarcă...' if lang == 'ro' else 'Loading...' }}</h1>
+    <p class="lead" data-f="lead"></p>
+    <div class="spa-booked-card" hidden>
+      <p class="spa-booked-label">{{ 'Codul programării' if lang == 'ro' else 'Booking code' }}</p>
+      <p class="spa-booked-code" data-f="code">—</p>
+      <dl>
+        <div><dt>{{ 'Ziua' if lang == 'ro' else 'Day' }}</dt><dd data-f="day">—</dd></div>
+        <div data-row="time"><dt>{{ 'Ora' if lang == 'ro' else 'Time' }}</dt><dd data-f="time">—</dd></div>
+        <div><dt>{{ 'Persoane' if lang == 'ro' else 'People' }}</dt><dd data-f="people">—</dd></div>
+        <div><dt>{{ 'Plata' if lang == 'ro' else 'Payment' }}</dt><dd data-f="pay">—</dd></div>
+      </dl>
+    </div>
+    <div class="spa-pay" data-f="paybox" hidden></div>
+    <div class="spa-actions spa-booked-actions">
+      <a class="btn btn-primary btn-lg" data-f="again" href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ 'Fă altă programare' if lang == 'ro' else 'Book another slot' }}</a>
+      <a class="btn btn-ghost btn-lg" data-f="cancel" href="#" hidden>{{ 'Anulează programarea' if lang == 'ro' else 'Cancel the booking' }}</a>
+    </div>
+  </div>
+</main>
