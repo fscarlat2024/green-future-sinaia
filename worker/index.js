@@ -1386,9 +1386,7 @@ async function llmsTxt(env) {
     return `- [${p.name}](${S}${aptPath(p.slug, "ro")}): ${bits}. ${(tx.tagline || "").replace(/\s+/g, " ").trim()}`;
   }).join("\n");
   let extra = "";
-  try { const r = await env.ASSETS.fetch(new Request(S + "/llms-extra.txt")); if (r.ok) extra = "
-" + (await r.text()).trim() + "
-"; } catch {}
+  try { const r = await env.ASSETS.fetch(new Request(S + "/llms-extra.txt")); if (r.ok) extra = "\n" + (await r.text()).trim() + "\n"; } catch {}
   const body = `# Green Future Sinaia
 
 > Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, jacuzzi, saune, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
