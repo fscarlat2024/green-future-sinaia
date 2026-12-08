@@ -104,10 +104,13 @@
     // pagina publica a apartamentului, cum o vede oaspetele
     const en = window.gfAdminLang === "en";
     const pubUrl = (p) => p.dynamic ? `${en ? "/en/apartment/" : "/apartament/"}?p=${encodeURIComponent(p.slug)}` : `${en ? "/en/apartments/" : "/apartamente/"}${p.slug}/`;
-    const row = (p) => h("a", { class: "pn-apt pn-apt-link", href: pubUrl(p), "aria-label": `Vezi pagina ${p.name}` },
-      h("div", { class: "adm-bk-top" }, h("b", null, p.name, h("span", { class: "pn-view" }, " · vezi pagina ›")), h("b", null, lei(p.revenue))),
-      h("div", { class: "pn-bar", role: "img", "aria-label": `Ocupare ${p.occupancy}%` }, h("i", { style: `width:${p.occupancy}%` })),
-      h("small", null, `${p.occupancy}% ocupare · ${p.nights} din ${d.days} nopți · luna trecută ${lei(p.prevRevenue)}`));
+    // apasat pe apartament: calendarul cu prețuri și închideri; pagina publică rămâne ca link mic dedesubt
+    const row = (p) => h("div", { class: "pn-apt-wrap" },
+      h("button", { type: "button", class: "pn-apt pn-apt-link", "aria-label": `Calendar și prețuri pentru ${p.name}`, on: { click: () => go(() => renderSettings(p.slug)) } },
+        h("div", { class: "adm-bk-top" }, h("b", null, p.name, h("span", { class: "pn-view" }, " · calendar și prețuri ›")), h("b", null, lei(p.revenue))),
+        h("div", { class: "pn-bar", role: "img", "aria-label": `Ocupare ${p.occupancy}%` }, h("i", { style: `width:${p.occupancy}%` })),
+        h("small", null, `${p.occupancy}% ocupare · ${p.nights} din ${d.days} nopți · luna trecută ${lei(p.prevRevenue)}`)),
+      h("a", { class: "pn-pub", href: pubUrl(p) }, "Vezi pagina, cum o vede oaspetele ›"));
     // administratorul vede apartamentele grupate pe proprietar; proprietarul doar pe ale lui
     const groups = new Map();
     for (const p of d.properties) {
@@ -823,7 +826,7 @@
         const cls = ["oc-day", past && "is-past", bk && "is-booked", !bk && bl && (bl.source === "ical" ? "is-ext" : "is-closed"), rt && "is-rate", sel && d >= sel[0] && d <= sel[1] && "is-sel"].filter(Boolean).join(" ");
         cells.push(h("button", { type: "button", class: cls, disabled: past, on: { click: () => pick(d) }, "aria-label": `${n} ${MONTHS[m - 1]}` },
           h("b", null, String(n)),
-          h("small", null, bk ? "rezervat" : bl ? (bl.source === "ical" ? "extern" : "închis") : `${priceOf(d)}`)));
+          h("small", null, bk ? "rezervat" : bl ? (bl.source === "ical" ? "extern" : "închis") : (priceOf(d) ?? "—"))));
       }
       grid.replaceChildren(...cells);
       showPanel();
@@ -850,7 +853,7 @@
     }
     draw();
     return h("section", { class: "adm-card oc" }, h("h2", null, "Calendar și prețuri"),
-      h("p", null, `Apasă o zi, apoi ultima zi a perioadei. Pui prețul sau închizi datele. Preț de bază ${p.basePrice || "—"} lei${p.weekendPrice ? `, weekend ${p.weekendPrice} lei` : ""}.`),
+      h("p", null, `Apasă o zi, apoi ultima zi a perioadei. Pui prețul sau închizi datele. ${p.basePrice ? `Preț de bază ${p.basePrice} lei` : "Prețul de bază nu e setat încă"}${p.weekendPrice ? `, weekend ${p.weekendPrice} lei` : ""}.`),
       h("div", { class: "oc-head" }, prev, title, next), grid,
       h("div", { class: "oc-legend" }, h("span", { class: "oc-k is-rate" }, "preț special"), h("span", { class: "oc-k is-closed" }, "închis"), h("span", { class: "oc-k is-ext" }, "ocupat în Booking/Airbnb"), h("span", { class: "oc-k is-booked" }, "rezervat")),
       say, panel);
