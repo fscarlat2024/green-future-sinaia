@@ -1655,3 +1655,10 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 .app-promo.is-out { opacity: 0; transition: opacity .25s ease; }
 .app-promo-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: appPromoBar 10s linear forwards; }
 @keyframes appPromoBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* titlurile si subtitlurile de sectiune: pe un singur rand pe calculator */
+@media (min-width: 1000px) {
+  .sec-head { max-width: none; }
+  .sec-head h2, .sec-head > p { white-space: nowrap; }
+  .about-split .copy h2 { white-space: nowrap; font-size: clamp(1.7rem, 2.45vw, 2.6rem); }
+}
