@@ -299,6 +299,11 @@
   ],
   "shops": [
     {
+      "name": "Shop&Go",
+      "note_ro": "magazin de proximitate, Calea Moroieni 22",
+      "note_en": "convenience store, 22 Calea Moroieni"
+    },
+    {
       "name": "Mega Image",
       "note_ro": "Bd. Carol I, in centru",
       "note_en": "Bd. Carol I, in the centre"

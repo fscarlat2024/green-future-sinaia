@@ -46,6 +46,6 @@ Nu orice zi la munte trebuie să înceapă la 8 dimineața. Într-o zi ploioasă
 
 ## Dacă vrei să găteși singur
 
-Apartamentele din Green Future au bucătărie, așa că poți lua micul dejun și „acasă”. Pentru cumpărături, în Sinaia ai Mega Image pe Bd. Carol I, în centru, Penny pe Calea Prahovei și Sinaia Plaza, spre Bușteni.
+Apartamentele din Green Future au bucătărie, așa că poți lua micul dejun și „acasă”. Pentru cumpărături, cel mai aproape ai Shop&Go, magazinul de proximitate de pe Calea Moroieni 22; în Sinaia mai ai Mega Image pe Bd. Carol I, în centru, Penny pe Calea Prahovei și Sinaia Plaza, spre Bușteni.
 
 [Vezi apartamentele](/#apartamente)
