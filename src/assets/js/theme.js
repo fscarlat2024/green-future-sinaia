@@ -19,6 +19,19 @@
   measure();
   window.addEventListener("load", measure);
   window.addEventListener("resize", measure);
+  window.addEventListener("pageshow", measure);
+  // in aplicatie bara de sus creste dupa prima masurare (zona cu ceasul si bateria): o remasuram de cate ori isi schimba inaltimea
+  if (head && window.ResizeObserver) new ResizeObserver(measure).observe(head, { box: "border-box" });
+
+  // siguranta: daca o fereastra (harta, galerie) a ramas cu derularea blocata, o deblocam cand nu mai e nimic deschis
+  const unlock = () => {
+    if (document.querySelector("dialog[open], .pg-lb, .app-promo")) return;
+    if (root.style.overflow === "hidden") root.style.overflow = "";
+    if (document.body && document.body.style.overflow === "hidden") document.body.style.overflow = "";
+  };
+  window.addEventListener("pageshow", unlock);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) unlock(); });
+  document.addEventListener("touchstart", unlock, { passive: true });
   if (!btn || !menu) return;
   const set = (open) => { root.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", String(open)); };
   btn.addEventListener("click", (e) => { e.stopPropagation(); set(!root.classList.contains("menu-open")); });
