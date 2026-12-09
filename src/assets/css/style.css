@@ -1652,3 +1652,6 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 .app-promo-x { position: absolute; top: .4rem; right: .7rem; background: none; border: 0; color: var(--ink-soft); font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .app-promo-later { margin-top: .8rem; background: none; border: 0; color: var(--ink-soft); font-size: .9rem; cursor: pointer; text-decoration: underline; }
 @keyframes appPromoIn { from { opacity: 0; } to { opacity: 1; } }
+.app-promo.is-out { opacity: 0; transition: opacity .25s ease; }
+.app-promo-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: appPromoBar 10s linear forwards; }
+@keyframes appPromoBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }

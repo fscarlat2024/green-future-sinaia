@@ -35,13 +35,18 @@
     d.innerHTML = '<div class="app-promo-card"><button type="button" class="app-promo-x" aria-label="' + T.later + '">&times;</button>' +
       '<img class="app-promo-icon" src="/assets/img/brand/icon-512.png" width="72" height="72" alt="">' +
       '<h2 id="app-promo-t">' + T.title + "</h2><p>" + T.text + "</p>" + btns +
-      '<button type="button" class="app-promo-later">' + T.later + "</button></div>";
-    function close() {
-      try { localStorage.setItem(KEY, String(Date.now() + 14 * 864e5)); } catch (e) {}
-      d.remove(); document.removeEventListener("keydown", esc);
+      '<button type="button" class="app-promo-later">' + T.later + '</button><span class="app-promo-bar"></span></div>';
+    // inchisa de om: nu mai apare 14 zile; disparuta singura dupa 10 s: mai apare peste o zi
+    var timer = setTimeout(function () { close(1); }, 10000);
+    function close(days) {
+      clearTimeout(timer);
+      try { localStorage.setItem(KEY, String(Date.now() + (days || 14) * 864e5)); } catch (e) {}
+      d.classList.add("is-out");
+      setTimeout(function () { d.remove(); }, 250);
+      document.removeEventListener("keydown", esc);
     }
-    function esc(e) { if (e.key === "Escape") close(); }
-    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".app-promo-x, .app-promo-later") || e.target.closest(".app-promo-card a")) close(); });
+    function esc(e) { if (e.key === "Escape") close(14); }
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".app-promo-x, .app-promo-later") || e.target.closest(".app-promo-card a")) close(14); });
     document.addEventListener("keydown", esc);
     document.body.appendChild(d);
   }
