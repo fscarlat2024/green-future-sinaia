@@ -45,5 +45,5 @@
     document.addEventListener("keydown", esc);
     document.body.appendChild(d);
   }
-  setTimeout(show, 4000);
+  if (document.readyState === "complete") setTimeout(show, 600); else window.addEventListener("load", function () { setTimeout(show, 600); });
 })();
