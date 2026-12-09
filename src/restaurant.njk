@@ -7,7 +7,7 @@ permalink: "{{ '/restaurant/index.html' if lang == 'ro' else '/en/restaurant/ind
 layout: base.njk
 scripts: ["/assets/js/menu-view.js", "/assets/js/restaurant.js", "/assets/js/menu-live.js"]
 eleventyComputed:
-  title: "{{ restaurant[lang].eyebrow }} - {{ site.name }}"
+  title: "{{ 'Attitude Bistro Sinaia – meniu și prețuri | Green Future' if lang == 'ro' else 'Attitude Bistro Sinaia – menu and prices | Green Future' }}"
   description: "{{ 'Attitude Bistro din Green Future Sinaia: alegi din meniu, comanda ajunge la apartament, iar plata se trece pe nota camerei. Vezi meniul complet și prețurile.' if lang == 'ro' else 'Attitude Bistro at Green Future Sinaia: choose from the menu, your order comes to your apartment and payment is added to your room bill. See the full menu.' }}"
   urlRo: "/restaurant/"
   urlEn: "/en/restaurant/"
@@ -56,3 +56,21 @@ eleventyComputed:
   </div>
   <a href="#cart" class="cart-bar" id="cart-bar" hidden></a>
 </section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Attitude Bistro",
+  "alternateName": "Attitude Bistro Sinaia",
+  "url": "{{ site.url }}{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}",
+  "hasMenu": "{{ site.url }}{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}",
+  "telephone": "+40752699769",
+  "servesCuisine": {% if lang == 'ro' %}["Românească", "Internațională", "Mic dejun", "Brunch"]{% else %}["Romanian", "International", "Breakfast", "Brunch"]{% endif %},
+  "priceRange": "20–70 RON",
+  "image": "{{ site.url }}/assets/img/complex/bistro.jpg",
+  "address": { "@type": "PostalAddress", "streetAddress": "Str. Walter Mărăcineanu nr. 20", "addressLocality": "Sinaia", "addressRegion": "Prahova", "postalCode": "106100", "addressCountry": "RO" },
+  "geo": { "@type": "GeoCoordinates", "latitude": 45.3297259, "longitude": 25.5608087 },
+  "containedInPlace": { "@id": "{{ site.url }}/#complex" }
+}
+</script>

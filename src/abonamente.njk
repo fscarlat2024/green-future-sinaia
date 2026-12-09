@@ -7,7 +7,7 @@ permalink: "{{ '/abonamente/index.html' if lang == 'ro' else '/en/passes/index.h
 layout: base.njk
 scripts: ["/assets/js/passes.js"]
 eleventyComputed:
-  title: "{{ 'Abonamente' if lang == 'ro' else 'Passes' }} - {{ site.name }}"
+  title: "{{ 'Attitude Wellness Sinaia: piscină, spa și sală – prețuri' if lang == 'ro' else 'Attitude Wellness Sinaia: pool, spa and gym – prices' }} | Green Future"
   description: "{{ 'Abonamente Attitude Wellness la piscina interioară, saunele și sala de fitness din Green Future Sinaia: prețuri pentru adulți, copii și elevi, plus masaj.' if lang == 'ro' else 'Attitude Wellness passes for the indoor pool, saunas and fitness room at Green Future Sinaia: prices for adults, children and students, plus a massage service.' }}"
   urlRo: "/abonamente/"
   urlEn: "/en/passes/"
@@ -58,3 +58,35 @@ eleventyComputed:
     </ul>
   </div>
 </section>
+
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "DaySpa",
+    "name": "Attitude Wellness Sinaia",
+    "description": "{{ 'Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă și uscată, jacuzzi, fântână de gheață și masaj, deschise și vizitatorilor.' if lang == 'ro' else 'A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, jacuzzi, ice fountain and massage, open to visitors too.' }}",
+    "url": "{{ site.url }}{{ '/abonamente/' if lang == 'ro' else '/en/passes/' }}",
+    "telephone": "+40726251778",
+    "email": "contact@attitudesinaia.ro",
+    "image": "{{ site.url }}/assets/img/complex/pool.jpg",
+    "priceRange": "90–120 RON",
+    "address": { "@type": "PostalAddress", "streetAddress": "Str. Walter Mărăcineanu nr. 20", "addressLocality": "Sinaia", "addressRegion": "Prahova", "postalCode": "106100", "addressCountry": "RO" },
+    "geo": { "@type": "GeoCoordinates", "latitude": 45.3297259, "longitude": 25.5608087 },
+    "containedInPlace": { "@id": "{{ site.url }}/#complex" }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ExerciseGym",
+    "name": "{{ 'Sala de fitness Attitude Sinaia' if lang == 'ro' else 'Attitude fitness room Sinaia' }}",
+    "url": "{{ site.url }}{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}",
+    "telephone": "+40726251778",
+    "image": "{{ site.url }}/assets/img/complex/gym.jpg",
+    "priceRange": "50–300 RON",
+    "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "08:00", "closes": "21:00" },
+    "address": { "@type": "PostalAddress", "streetAddress": "Str. Walter Mărăcineanu nr. 20", "addressLocality": "Sinaia", "addressRegion": "Prahova", "postalCode": "106100", "addressCountry": "RO" },
+    "geo": { "@type": "GeoCoordinates", "latitude": 45.3297259, "longitude": 25.5608087 },
+    "containedInPlace": { "@id": "{{ site.url }}/#complex" }
+  }
+]
+</script>

@@ -1349,7 +1349,15 @@ async function seoApartment(req, env, url) {
     ...(bk ? { aggregateRating: { "@type": "AggregateRating", ratingValue: bk.score, bestRating: 10, worstRating: 1, reviewCount: bk.count } } : {}),
     ...(quotes.length ? { review: quotes.map((q) => ({ "@type": "Review", reviewBody: q.text, author: { "@type": "Person", name: q.author || (en ? `${bk?.source || "Booking"} guest` : `Oaspete pe ${bk?.source || "Booking"}`) } })) } : {}),
   };
-  const ldJson = JSON.stringify(ld).replace(/</g, "\\u003c");
+  // firimituri pentru Google: Acasa > Apartamente > numele apartamentului
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: en ? "Home" : "Acasă", item: env.SITE_URL + (en ? "/en/" : "/") },
+    { "@type": "ListItem", position: 2, name: en ? "Apartments" : "Apartamente", item: env.SITE_URL + (en ? "/en/#apartamente" : "/#apartamente") },
+    { "@type": "ListItem", position: 3, name: p.name, item: canon },
+  ] };
+  ld.containedInPlace = { "@type": "LodgingBusiness", "@id": env.SITE_URL + "/#complex", name: "Green Future Sinaia", url: env.SITE_URL + "/" };
+  ld.geo = { "@type": "GeoCoordinates", latitude: 45.3297259, longitude: 25.5608087 };
+  const ldJson = JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c");
   return new HTMLRewriter()
     .on('meta[name="robots"]', { element(e) { e.remove(); } })
     .on("title", { element(e) { e.setInnerContent(title); } })
