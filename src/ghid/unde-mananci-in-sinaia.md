@@ -1,16 +1,16 @@
 ---
 titlu: 'Unde mănânci în Sinaia: bistro, restaurante și mese gătite în apartament'
 seoTitle: 'Unde mănânci în Sinaia: restaurante și bistro | Green Future'
-rezumat: 'Ce opțiuni ai pentru masă în Sinaia: bistro-ul Attitude din complexul Green Future, cu comandă la apartament, restaurantele din centru și cumpărăturile pentru gătit.'
+rezumat: 'Ce opțiuni ai pentru masă în Sinaia: bistro-ul Attitude din complexul Green Future, restaurantele din centru și cumpărăturile pentru gătit.'
 eticheta: Mâncare
 imagine: /assets/img/complex/bistro.jpg
 imagineAlt: Bistro-ul din complexul Green Future Sinaia
 date: '2026-12-09'
 intrebari:
 - q: Unde mănânc în Sinaia?
-  a: La bistro-ul Attitude din complexul Green Future, cu comandă și la apartament, în restaurantele din centru sau gătești chiar în apartament.
+  a: La bistro-ul Attitude din complexul Green Future, în restaurantele din centru sau gătești chiar în apartament.
 - q: Pot comanda mâncare la apartament?
-  a: Da. Bistro-ul din complex livrează la apartament. Vezi meniul pe pagina restaurantului.
+  a: Comanda la apartament, din aplicația Green Future, este în pregătire. Până atunci, meniul bistro-ului e pe pagina restaurantului.
 - q: De unde cumpăr alimente?
   a: Cel mai aproape e Shop&Go, pe Calea Moroieni 22. În oraș mai ai Mega Image, Penny și Sinaia Plaza.
 ---
@@ -18,10 +18,7 @@ La munte, foamea vine repede. În Sinaia ai trei variante: mănânci în complex
 
 ## Bistro-ul din complex
 
-În clădirea Green Future e **Attitude Bistro**. Ai două variante:
-
-- iei masa la bistro, după piscină sau după munte;
-- **comanzi la apartament**, când nu mai ai chef să ieși.
+În clădirea Green Future e **Attitude Bistro**, unde iei masa după piscină sau după munte. Comanda direct la apartament, din aplicație, este în pregătire.
 
 Meniul îl găsești pe [pagina restaurantului](/restaurant/) și în aplicația Green Future.
 
