@@ -1628,3 +1628,27 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 .pn-apt-wrap { padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
 .pn-apt-wrap:last-child { padding-bottom: 0; border-bottom: 0; }
 .pn-apt-wrap .pn-apt { padding-bottom: 0; border-bottom: 0; }
+
+/* /app/: pagina cu un singur link spre ambele magazine */
+.app-dl { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem; text-align: center; }
+.app-dl-logo { margin: 0 auto 1.25rem; display: block; }
+.app-dl h1 { font-size: 1.7rem; margin: 0 0 .6rem; }
+.app-dl p { color: var(--ink-soft); }
+.app-dl-btns { display: flex; flex-direction: column; gap: .75rem; margin: 1.6rem 0; }
+.app-dl-qr { display: block; margin: 0 auto; background: #fff; padding: 8px; border-radius: 12px; }
+.app-dl-small { font-size: .85rem; margin-top: .6rem; }
+
+/* Fereastra "Acum ne gasiti in aplicatie" */
+.app-promo { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 1rem; background: rgba(5,8,6,.62); backdrop-filter: blur(3px); animation: appPromoIn .25s ease; }
+.app-promo-card { position: relative; width: min(24rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 18px; padding: 2rem 1.5rem 1.25rem; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.app-promo-icon { display: block; margin: 0 auto .9rem; border-radius: 16px; }
+.app-promo-card h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+.app-promo-card > p { color: var(--ink-soft); margin: 0 0 1.2rem; line-height: 1.5; }
+.app-promo-card .btn { display: block; width: 100%; }
+.app-promo-qr { display: block; margin: 0 auto; background: #fff; padding: 8px; border-radius: 12px; }
+.app-promo-scan { font-size: .85rem; color: var(--ink-soft); margin: .6rem 0 .4rem; }
+.app-promo-stores { display: flex; justify-content: center; gap: 1.2rem; font-size: .9rem; }
+.app-promo-stores a { color: var(--accent-strong); }
+.app-promo-x { position: absolute; top: .4rem; right: .7rem; background: none; border: 0; color: var(--ink-soft); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.app-promo-later { margin-top: .8rem; background: none; border: 0; color: var(--ink-soft); font-size: .9rem; cursor: pointer; text-decoration: underline; }
+@keyframes appPromoIn { from { opacity: 0; } to { opacity: 1; } }
