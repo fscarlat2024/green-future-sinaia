@@ -1395,7 +1395,7 @@ async function llmsTxt(env) {
 - Rezervări directe: ${S}/#apartamente (plata se face direct proprietarului, prin transfer bancar sau Revolut)
 - Check-in online cu 2 zile înainte de sosire; check-in de obicei de la 15:00
 - Email: rezervari@greenfuturesinaia.com
-- Aplicația Green Future: App Store (https://apps.apple.com/us/app/green-future-sinaia/id6831655414) și Android (${S}/android/)
+- Aplicația Green Future: App Store (https://apps.apple.com/us/app/green-future-sinaia/id6831655414) și Google Play (https://play.google.com/store/apps/details?id=com.greenfuturesinaia.app)
 
 ## Apartamente
 ${apts}
