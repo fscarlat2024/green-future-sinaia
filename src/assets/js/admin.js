@@ -1461,9 +1461,9 @@ Contact gazdă: `;
     { tab: "more", label: "Mai mult", main: true, phoneOnly: true },
   ] : [
     { tab: "home", label: "Acasă", main: true },
+    { tab: "settings", label: "Apartamente", main: true, hint: "Prețuri, calendar, reguli" },
     { tab: "bookings", label: "Rezervări", main: true },
     { tab: "chats", label: "Mesaje", main: true },
-    { tab: "settings", label: "Apartamente", hint: "Prețuri, calendar, reguli" },
     { tab: "reviews", label: "Recenzii", hint: "Ce spun oaspeții" },
     { tab: "checkin", label: "Check-in", hint: "Buletine și regulament" },
     ...(isAdmin ? [
