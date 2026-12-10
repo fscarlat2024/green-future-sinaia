@@ -963,14 +963,14 @@
       const row = h("div", { class: "fee-row" },
         h("input", { "data-n": "", maxlength: "60", placeholder: "Ex.: Animal de companie", value: x.name || "", "aria-label": "Denumire" }),
         h("input", { "data-a": "", type: "number", min: "1", placeholder: "lei", value: x.amount || "", "aria-label": "Sumă (lei)" }),
-        h("select", { "data-p": "", "aria-label": "Cum se plătește" }, h("option", { value: "stay", selected: x.per !== "night" }, "pe sejur"), h("option", { value: "night", selected: x.per === "night" }, "pe noapte")),
+        h("select", { "data-p": "", "aria-label": "Cum se plătește" }, h("option", { value: "stay", selected: x.per !== "night" }, "pe sejur"), h("option", { value: "night", selected: x.per === "night" }, "pe noapte"), h("option", { value: "person_night", selected: x.per === "person_night" }, "de persoană / noapte")),
         h("button", { type: "button", class: "btn btn-ghost", "aria-label": "Șterge taxa", on: { click: () => row.remove() } }, "×"));
       list.append(row);
     };
     (p.extraFees || []).forEach(addRow);
     return h("div", { class: "adm-sub-card" },
       h("h3", null, "Taxe suplimentare (la alegerea oaspetelui)"),
-      h("p", { class: "adm-note" }, "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total."),
+      h("p", { class: "adm-note" }, "Oaspetele le bifează la rezervare dacă are nevoie, de exemplu animal de companie, pat suplimentar sau parcare. Se adaugă la total. Cele „de persoană / noapte” (mic dejun, demipensiune) se înmulțesc cu oaspeții și nopțile, iar oaspetele poate bifa doar una dintre ele."),
       list,
       h("button", { type: "button", class: "btn btn-ghost", on: { click: () => addRow() } }, "+ Adaugă o taxă"));
   }

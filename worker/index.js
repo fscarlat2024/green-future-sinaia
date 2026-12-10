@@ -184,8 +184,14 @@ async function quote(env, p, checkin, checkout, guests, deal, opts = {}) {
   const subtotal = nightly.reduce((sum, n) => sum + n.price, 0);
   // taxe alese de oaspete (pe sejur sau pe noapte); nu intra la reducere
   const fees = extraFeesOf(p);
-  const chosen = [...new Set((Array.isArray(opts.extras) ? opts.extras : []).map(Number))].filter((i) => Number.isInteger(i) && fees[i]);
-  const extras = chosen.map((i) => ({ i, name: fees[i].name, amount: fees[i].per === "night" ? fees[i].amount * nights : fees[i].amount, per: fees[i].per }));
+  let chosen = [...new Set((Array.isArray(opts.extras) ? opts.extras : []).map(Number))].filter((i) => Number.isInteger(i) && fees[i]);
+  // mesele (pe persoana / noapte, ex. mic dejun sau demipensiune) se exclud intre ele: ramane ultima aleasa
+  const meals = chosen.filter((i) => fees[i].per === "person_night");
+  if (meals.length > 1) chosen = chosen.filter((i) => fees[i].per !== "person_night" || i === meals[meals.length - 1]);
+  // la mese platesc toti oaspetii, mai putin copiii sub 2 ani
+  const eaters = adults + ages.filter((a) => a >= 2).length + Math.max(0, guests - adults - ages.length);
+  const feeAmount = (x) => (x.per === "night" ? x.amount * nights : x.per === "person_night" ? x.amount * nights * eaters : x.amount);
+  const extras = chosen.map((i) => ({ i, name: fees[i].name, amount: feeAmount(fees[i]), per: fees[i].per }));
   const extrasTotal = extras.reduce((sum, x) => sum + x.amount, 0);
   // reducerea se aplica pe nopti, nu si pe curatenie, si doar daca proprietarul participa
   const pct = p.loyalty_enabled && deal ? deal.pct : 0;
@@ -406,7 +412,7 @@ async function updateProperty(env, p, b) {
   const freeAge = int(b.childFreeAge ?? 2, 2, 15);
   const rawFees = Array.isArray(b.extraFees) ? b.extraFees : [];
   if (rawFees.length > 6) fail(400, "invalid_value");
-  const extraFees = rawFees.map((x) => ({ name: String(x.name || "").trim().slice(0, 60), amount: int(x.amount, 1, 100000), per: x.per === "night" ? "night" : "stay" }));
+  const extraFees = rawFees.map((x) => ({ name: String(x.name || "").trim().slice(0, 60), amount: int(x.amount, 1, 100000), per: x.per === "night" || x.per === "person_night" ? x.per : "stay" }));
   if (extraFees.some((x) => !x.name)) fail(400, "invalid_value");
   const weekendPrice = b.weekendPrice === null || b.weekendPrice === undefined || b.weekendPrice === "" ? null : int(b.weekendPrice, 1, 100000);
   await env.DB.prepare(

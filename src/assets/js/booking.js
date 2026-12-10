@@ -60,7 +60,7 @@
     ro: {
       checkin: "Sosire", checkout: "Plecare", pick: "Alege data", adults: "Adulți", children: "Copii", kidsSub: (a) => (a > 14 ? "copiii stau gratuit · peste 14 ani = adult" : `sub ${a} ani gratuit · peste 14 ani = adult`), childAge: (n) => `Vârsta copilului ${n}`, ageOpt: (a) => (a === 0 ? "sub 2 ani" : `${a} ani`), agesHint: "Alege vârsta fiecărui copil.",
       pickDates: "Alege data sosirii și a plecării în calendar.", pickOut: "Alege acum data plecării.",
-      nights: (n) => (n === 1 ? "1 noapte" : `${n} nopți`), cleaning: "Curățenie", extra: (g) => `din care ${g === 1 ? "1 persoană" : `${g} persoane`} în plus`, extrasTitle: "Opțional", perStay: "pe sejur", perNightShort: "pe noapte", childNote: (fee) => `Copiii plătesc ${fee} lei / noapte peste persoanele incluse.`, weekendNote: (v) => `Vineri și sâmbătă noaptea: ${v} lei / noapte, în afara perioadelor speciale.`, priceFor: (n) => `preț pentru ${n === 1 ? "1 persoană" : `${n} persoane`}`, extraNote: (fee, pct) => (pct ? `+${fee}% din prețul nopții pentru fiecare persoană în plus` : `+${fee} lei / noapte pentru fiecare persoană în plus`), total: "Total", club: (l, p) => `Reducere ${l} (${p}%)`,
+      nights: (n) => (n === 1 ? "1 noapte" : `${n} nopți`), cleaning: "Curățenie", extra: (g) => `din care ${g === 1 ? "1 persoană" : `${g} persoane`} în plus`, extrasTitle: "Opțional", perStay: "pe sejur", perNightShort: "pe noapte", perPersonNight: "de persoană / noapte", childNote: (fee) => `Copiii plătesc ${fee} lei / noapte peste persoanele incluse.`, weekendNote: (v) => `Vineri și sâmbătă noaptea: ${v} lei / noapte, în afara perioadelor speciale.`, priceFor: (n) => `preț pentru ${n === 1 ? "1 persoană" : `${n} persoane`}`, extraNote: (fee, pct) => (pct ? `+${fee}% din prețul nopții pentru fiecare persoană în plus` : `+${fee} lei / noapte pentru fiecare persoană în plus`), total: "Total", club: (l, p) => `Reducere ${l} (${p}%)`,
       joinHint: "Cu un cont Green Future Club, rezervarea îți aduce reduceri la sejururile viitoare.", join: "Creează cont",
       perNight: "lei / noapte", from: "de la", viewTitle: "Calendar", viewSub: "Rezervarea directă pe site va fi disponibilă în curând.", viewOnly: "Pentru disponibilitate și rezervare, scrieți-i proprietarului. Vă răspunde pe email.", mailOwner: "Scrie proprietarului", mailSubject: (n) => `Cerere rezervare: ${n}`, onBooking: "Vezi pe Booking", minStay: (n) => `Sejur minim: ${n} nopți`,
       next: "Continuă", bookNow: "Rezervă acum", request: "Trimite cererea de rezervare", back: "Înapoi",
@@ -92,7 +92,7 @@
     en: {
       checkin: "Check-in", checkout: "Check-out", pick: "Select date", adults: "Adults", children: "Children", kidsSub: (a) => (a > 14 ? "children stay free · over 14 = adult" : `under ${a} free · over 14 = adult`), childAge: (n) => `Age of child ${n}`, ageOpt: (a) => (a === 0 ? "under 2" : `${a} years`), agesHint: "Please choose the age of each child.",
       pickDates: "Select your check-in and check-out dates in the calendar.", pickOut: "Now select your check-out date.",
-      nights: (n) => (n === 1 ? "1 night" : `${n} nights`), cleaning: "Cleaning", extra: (g) => `incl. ${g === 1 ? "1 extra guest" : `${g} extra guests`}`, extrasTitle: "Optional", perStay: "per stay", perNightShort: "per night", childNote: (fee) => `Children pay ${fee} lei / night beyond the included guests.`, weekendNote: (v) => `Friday and Saturday nights: ${v} lei / night, outside special periods.`, priceFor: (n) => `price for ${n === 1 ? "1 guest" : `${n} guests`}`, extraNote: (fee, pct) => (pct ? `+${fee}% of the nightly price for each extra guest` : `+${fee} lei / night for each extra guest`), total: "Total", club: (l, p) => `${l} discount (${p}%)`,
+      nights: (n) => (n === 1 ? "1 night" : `${n} nights`), cleaning: "Cleaning", extra: (g) => `incl. ${g === 1 ? "1 extra guest" : `${g} extra guests`}`, extrasTitle: "Optional", perStay: "per stay", perNightShort: "per night", perPersonNight: "per person / night", childNote: (fee) => `Children pay ${fee} lei / night beyond the included guests.`, weekendNote: (v) => `Friday and Saturday nights: ${v} lei / night, outside special periods.`, priceFor: (n) => `price for ${n === 1 ? "1 guest" : `${n} guests`}`, extraNote: (fee, pct) => (pct ? `+${fee}% of the nightly price for each extra guest` : `+${fee} lei / night for each extra guest`), total: "Total", club: (l, p) => `${l} discount (${p}%)`,
       joinHint: "With a Green Future Club account, this booking earns you discounts on future stays.", join: "Create account",
       perNight: "lei / night", from: "from", viewTitle: "Calendar", viewSub: "Direct booking on this site is coming soon.", viewOnly: "For availability and booking, message the owner. They will reply by email.", mailOwner: "Message the owner", mailSubject: (n) => `Booking request: ${n}`, onBooking: "View on Booking", minStay: (n) => `Minimum stay: ${n} nights`,
       next: "Continue", bookNow: "Book now", request: "Send booking request", back: "Back",
@@ -266,10 +266,12 @@
     return h("div", { class: "bk-extras" }, h("small", { class: "bk-step-sub" }, T.extrasTitle),
       ...fees.map((x, i) => h("label", null,
         h("input", { type: "checkbox", checked: state.extras.includes(i), on: { change: (ev) => {
-          state.extras = ev.target.checked ? [...state.extras, i] : state.extras.filter((k) => k !== i);
+          // mesele (mic dejun, demipensiune) se exclud: bifarea uneia o debifeaza pe cealalta
+          const keep = x.per === "person_night" ? state.extras.filter((k) => fees[k]?.per !== "person_night") : state.extras;
+          state.extras = ev.target.checked ? [...keep, i] : state.extras.filter((k) => k !== i);
           if (state.checkout) loadQuote(); else renderSide();
         } } }),
-        h("span", null, `${x.name} · ${x.amount} lei ${x.per === "night" ? T.perNightShort : T.perStay}`))));
+        h("span", null, `${x.name} · ${x.amount} lei ${x.per === "night" ? T.perNightShort : x.per === "person_night" ? T.perPersonNight : T.perStay}`))));
   }
 
   async function loadQuote() {
