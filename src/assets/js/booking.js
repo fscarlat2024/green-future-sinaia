@@ -150,6 +150,9 @@
   const state = { property: null, days: new Map(), first: null, last: null, month: null, checkin: null, checkout: null, adults: 2, children: 0, ages: [], extras: [], quote: null, step: "dates", error: "" };
   const calEl = h("div", { class: "bk-cal" });
   const sideEl = h("aside", { class: "bk-side", "aria-live": "polite" });
+  // pe ecran lat: sub calendar sta rezumatul rezervarii (poza, date, pret, conditii)
+  const sumEl = h("div", { class: "bk-summary" });
+  const leftEl = h("div", { class: "bk-left" }, calEl, sumEl);
 
   function monthKey(d) { return d.slice(0, 7); }
   function shiftMonth(m, n) {
@@ -327,8 +330,30 @@
       hint ? h("p", { class: "bk-hint" }, hint) : null,
       !agesDone() ? h("p", { class: "bk-hint" }, T.agesHint) : null,
       p.minNights > 1 && !state.checkout ? h("p", { class: "bk-hint" }, T.minStay(p.minNights)) : null,
-      errorBox(), priceLines(),
+      errorBox(), narrow(priceLines()),
       h("button", { type: "button", class: "btn btn-primary btn-lg bk-go", disabled: !state.quote || !agesDone(), on: { click: () => { state.step = "form"; state.error = ""; renderSide(); } } }, T.next),
+      narrow(notes())].filter(Boolean));
+    renderSummary();
+  }
+
+  const narrow = (el) => { if (el) el.classList.add("bk-narrow"); return el; };
+
+  function renderSummary() {
+    const p = state.property;
+    const q = state.quote;
+    const img = document.querySelector("#ap-grid img");
+    const name = document.getElementById("ap-name")?.textContent.trim();
+    const guests = state.adults + state.children;
+    const who = lang === "en" ? (guests === 1 ? "1 guest" : `${guests} guests`) : (guests === 1 ? "1 persoană" : `${guests} persoane`);
+    sumEl.replaceChildren(...[
+      img || name ? h("div", { class: "bk-sum-head" },
+        img ? h("img", { src: img.currentSrc || img.src, alt: "", loading: "lazy" }) : null,
+        h("div", null, h("small", null, lang === "en" ? "Your stay" : "Sejurul tău"), name ? h("b", null, name) : null)) : null,
+      h("div", { class: "bk-sum-facts" },
+        h("div", null, h("small", null, T.checkin), h("b", null, state.checkin ? longDate(state.checkin) : "—")),
+        h("div", null, h("small", null, T.checkout), h("b", null, state.checkout ? longDate(state.checkout) : "—")),
+        h("div", null, h("small", null, lang === "en" ? "Guests" : "Oaspeți"), h("b", null, who))),
+      q ? priceLines() : h("p", { class: "bk-hint" }, !state.checkin ? T.pickDates : !state.checkout ? T.pickOut : `${T.from} ${p.basePrice} ${T.perNight}`),
       notes()].filter(Boolean));
   }
 
@@ -338,7 +363,7 @@
     const p = state.property;
     const form = h("form", { class: "bk-form", on: { submit } },
       h("button", { type: "button", class: "bk-back", on: { click: () => { state.step = "dates"; state.error = ""; renderSide(); } } }, `‹ ${T.back}`),
-      h("p", { class: "bk-sum" }, `${longDate(state.checkin)} – ${longDate(state.checkout)}`), priceLines(),
+      narrow(h("p", { class: "bk-sum" }, `${longDate(state.checkin)} – ${longDate(state.checkout)}`)), narrow(priceLines()),
       guestToken ? null : h("p", { class: "bk-join" }, T.joinHint, " ", h("a", { href: lang === "en" ? "/en/account/" : "/cont/" }, T.join)),
       field(T.name, "name", { autocomplete: "name", maxlength: "100", value: member?.name }),
       field(T.email, "email", { type: "email", autocomplete: "email", maxlength: "200", value: member?.email }),
@@ -358,8 +383,9 @@
       h("label", { class: "bk-check" }, h("input", { type: "checkbox", name: "accept", required: true }), h("span", null, T.accept)),
       errorBox(),
       h("button", { type: "submit", class: "btn btn-primary btn-lg bk-go" }, p.instantBook ? T.bookNow : T.request),
-      notes());
+      narrow(notes()));
     sideEl.replaceChildren(form);
+    renderSummary();
   }
 
   async function submit(ev) {
@@ -398,7 +424,7 @@
     }
     // daca apartamentul cere plata online cu cardul, cream sesiunea Stripe si redirectam
     if (b.requiresPayment) {
-      calEl.hidden = true;
+      leftEl.hidden = true;
       root.classList.add("is-done");
       const payingTxt = lang === "en" ? "Redirecting to secure payment…" : "Te redirecționez către pagina de plată securizată…";
       sideEl.replaceChildren(
@@ -440,7 +466,7 @@
     }
     const path = lang === "en" ? "/en/booking/" : "/rezervare/";
     const link = `${path}?cod=${encodeURIComponent(b.code)}&t=${encodeURIComponent(b.token)}`;
-    calEl.hidden = true;
+    leftEl.hidden = true;
     root.classList.add("is-done");
     sideEl.replaceChildren(
       h("div", { class: "bk-done" }, h("div", { class: "bk-tick", "aria-hidden": "true" }, "✓"),
@@ -496,7 +522,7 @@
     if (!(await loadCalendar())) return viewOnly();
     state.adults = Math.min(2, state.property.capacity);
     root.hidden = false;
-    root.replaceChildren(calEl, sideEl);
+    root.replaceChildren(leftEl, sideEl);
     document.querySelectorAll("[data-direct-hide]").forEach((el) => { el.hidden = true; });
     document.querySelectorAll("[data-direct-show]").forEach((el) => { el.hidden = false; });
 

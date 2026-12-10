@@ -253,6 +253,20 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 .bk.is-done { grid-template-columns: minmax(0, 520px); justify-content: center; }
 .bk-cal, .bk-side, .manage-card, .adm-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow); }
 .bk-side { position: sticky; top: 84px; display: grid; gap: .8rem; }
+.bk-left { display: grid; gap: 1.4rem; min-width: 0; }
+.bk-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.4rem; box-shadow: var(--shadow); display: grid; gap: 1rem; }
+.bk-sum-head { display: flex; gap: 1rem; align-items: center; }
+.bk-sum-head img { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; flex: none; }
+.bk-sum-head small, .bk-sum-facts small { display: block; font-size: .7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.bk-sum-head b { font-family: "Cormorant Garamond", serif; font-size: 1.4rem; font-weight: 600; line-height: 1.15; }
+.bk-sum-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.bk-sum-facts > div { padding: .6rem .8rem; }
+.bk-sum-facts > div + div { border-left: 1px solid var(--line); }
+.bk-sum-facts b { font-size: .92rem; font-weight: 600; }
+.bk-summary .bk-lines { font-size: 1rem; }
+.bk-summary .bk-total b { font-family: "Cormorant Garamond", serif; font-size: 1.6rem; }
+.bk-summary .bk-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+@media (min-width: 961px) { .bk-narrow { display: none !important; } }
 .bk-cal { position: relative; }
 .bk-cal-nav { position: absolute; inset: 1rem 1rem auto; display: flex; justify-content: space-between; pointer-events: none; }
 .bk-nav { pointer-events: auto; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
@@ -314,6 +328,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .9rem; border-t
 @media (max-width: 960px) {
   .bk { grid-template-columns: minmax(0, 1fr); }
   .bk-side { position: static; }
+  .bk-summary { display: none; }
 }
 @media (max-width: 680px) {
   .bk-months { grid-template-columns: minmax(0, 1fr); }
