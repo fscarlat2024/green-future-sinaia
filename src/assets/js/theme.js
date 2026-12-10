@@ -40,3 +40,12 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
   window.addEventListener("resize", () => { if (innerWidth >= 960) set(false); });
 })();
+
+// harta Google din subsol se incarca doar la cerere (Google seteaza cookie-uri)
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-map-load]");
+  if (!b) return;
+  var f = b.parentElement.querySelector("iframe[data-map-src]");
+  if (f && !f.src) f.src = f.getAttribute("data-map-src");
+  b.remove();
+});

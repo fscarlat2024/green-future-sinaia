@@ -1,0 +1,92 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ '/cookies/index.html' if lang == 'ro' else '/en/cookies/index.html' }}"
+layout: base.njk
+eleventyComputed:
+  title: "{{ 'Politica de cookie-uri' if lang == 'ro' else 'Cookie Policy' }} - {{ site.name }}"
+  description: "{{ 'Ce cookie-uri și ce date salvăm în browser pe greenfuturesinaia.com: doar cele necesare pentru cont, rezervări și limbă. Fără publicitate și fără urmărire.' if lang == 'ro' else 'Which cookies and browser storage greenfuturesinaia.com uses: only what is needed for your account, bookings and language. No advertising, no tracking.' }}"
+  urlRo: "/cookies/"
+  urlEn: "/en/cookies/"
+---
+<main class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Legal</span>
+    <h1>{{ 'Politica de cookie-uri' if lang == 'ro' else 'Cookie Policy' }}</h1>
+    <p class="lead">{{ 'Ultima actualizare: 10 decembrie 2026' if lang == 'ro' else 'Last updated: 10 December 2026' }}</p>
+  </div>
+</main>
+
+<section class="block">
+  <div class="wrap legal-doc">
+  {% if lang == 'ro' %}
+    <h2>Pe scurt</h2>
+    <p>Pe acest site <strong>nu folosim cookie-uri de publicitate, de analiză sau de urmărire</strong> (fără Google Analytics, fără pixeli de Facebook). Salvăm în browserul tău doar ce e necesar ca site-ul și aplicația să funcționeze. De aceea nu îți cerem acordul printr-un banner: aceste date sunt strict necesare și sunt scutite de consimțământ (Legea 506/2004, art. 4 alin. 6).</p>
+
+    <h2>1. Ce salvăm în browserul tău (strict necesar)</h2>
+    <p>Folosim spațiul de stocare local al browserului (<em>localStorage</em>), care funcționează ca un cookie, dar nu se trimite la fiecare vizită. Datele rămân pe dispozitivul tău până te deconectezi sau ștergi datele site-ului.</p>
+    <table>
+      <thead><tr><th>Nume</th><th>La ce folosește</th><th>Cât timp</th></tr></thead>
+      <tbody>
+        <tr><td><code>gf_lang</code></td><td>Limba aleasă (română sau engleză).</td><td>Până o schimbi</td></tr>
+        <tr><td><code>gf_guest_token</code></td><td>Te ține conectat în contul de oaspete (Green Future Club).</td><td>Până te deconectezi</td></tr>
+        <tr><td><code>gf_admin_token</code></td><td>Te ține conectat în panoul de proprietar.</td><td>Până te deconectezi</td></tr>
+        <tr><td><code>gf_bookings</code></td><td>Rezervările făcute de pe acest dispozitiv, ca să le poți deschide din nou.</td><td>Până ștergi datele site-ului</td></tr>
+        <tr><td><code>gf_cart</code></td><td>Coșul de comandă de la bistro.</td><td>Până trimiți comanda</td></tr>
+        <tr><td><code>gf_acc_later</code></td><td>Ține minte că ai ales „mai târziu” la propunerea de cont.</td><td>Până ștergi datele site-ului</td></tr>
+        <tr><td><code>gf_app_promo_until</code></td><td>Ascunde pentru câteva zile anunțul despre aplicație, după ce l-ai închis.</td><td>14 zile</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Servicii terțe, doar când le folosești</h2>
+    <ul>
+      <li><strong>Harta Google Maps</strong> se încarcă doar după ce apeși „Încarcă harta”. Atunci Google poate seta propriile cookie-uri (vezi <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">politica Google</a>).</li>
+      <li><strong>Filmele TikTok</strong> de pe prima pagină se încarcă doar când deschizi fereastra cu ele; TikTok poate seta cookie-uri proprii.</li>
+      <li><strong>Plata cu cardul</strong> se face pe pagina securizată Stripe, care folosește cookie-uri pentru prevenirea fraudei (vezi <a href="https://stripe.com/cookies-policy/legal" target="_blank" rel="noopener">politica Stripe</a>).</li>
+      <li><strong>Cloudflare</strong>, care găzduiește site-ul, poate seta un cookie tehnic de securitate (de exemplu <code>__cf_bm</code>) ca să deosebească vizitatorii de roboți.</li>
+      <li><strong>Fonturile</strong> se încarcă de la Google Fonts. Nu setează cookie-uri, dar Google vede adresa IP a browserului care le cere.</li>
+    </ul>
+
+    <h2>3. Cum ștergi datele</h2>
+    <p>Din setările browserului: <em>Setări → Confidențialitate → Date de site / Cookie-uri</em>, apoi ștergi datele pentru greenfuturesinaia.com. În aplicație, te deconectezi din Cont. Dacă ștergi datele, vei fi deconectat și limba revine la cea a telefonului.</p>
+
+    <h2>4. Contact</h2>
+    <p>Pentru întrebări despre datele tale, scrie-ne la <a href="mailto:rezervari@greenfuturesinaia.com">rezervari@greenfuturesinaia.com</a>. Detalii despre datele personale găsești în <a href="/confidentialitate/">Politica de confidențialitate</a>.</p>
+  {% else %}
+    <h2>In short</h2>
+    <p>This site <strong>does not use advertising, analytics or tracking cookies</strong> (no Google Analytics, no Facebook pixel). We only store in your browser what is needed for the site and the app to work. That is why we do not show a consent banner: this storage is strictly necessary and exempt from consent under the EU ePrivacy rules.</p>
+
+    <h2>1. What we store in your browser (strictly necessary)</h2>
+    <p>We use the browser's local storage (<em>localStorage</em>), which works like a cookie but is not sent with every request. It stays on your device until you sign out or clear the site data.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Purpose</th><th>Duration</th></tr></thead>
+      <tbody>
+        <tr><td><code>gf_lang</code></td><td>Your chosen language (Romanian or English).</td><td>Until you change it</td></tr>
+        <tr><td><code>gf_guest_token</code></td><td>Keeps you signed in to your guest account (Green Future Club).</td><td>Until you sign out</td></tr>
+        <tr><td><code>gf_admin_token</code></td><td>Keeps you signed in to the owner panel.</td><td>Until you sign out</td></tr>
+        <tr><td><code>gf_bookings</code></td><td>Bookings made from this device, so you can open them again.</td><td>Until you clear site data</td></tr>
+        <tr><td><code>gf_cart</code></td><td>Your bistro order basket.</td><td>Until you send the order</td></tr>
+        <tr><td><code>gf_acc_later</code></td><td>Remembers that you chose "later" when offered an account.</td><td>Until you clear site data</td></tr>
+        <tr><td><code>gf_app_promo_until</code></td><td>Hides the app banner for a few days after you close it.</td><td>14 days</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Third-party services, only when you use them</h2>
+    <ul>
+      <li><strong>Google Maps</strong> loads only after you tap "Load map". Google may then set its own cookies (see <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">Google's policy</a>).</li>
+      <li><strong>TikTok videos</strong> on the home page load only when you open their window; TikTok may set its own cookies.</li>
+      <li><strong>Card payments</strong> happen on Stripe's secure page, which uses cookies for fraud prevention (see <a href="https://stripe.com/cookies-policy/legal" target="_blank" rel="noopener">Stripe's policy</a>).</li>
+      <li><strong>Cloudflare</strong>, which hosts the site, may set a technical security cookie (such as <code>__cf_bm</code>) to tell visitors from bots.</li>
+      <li><strong>Fonts</strong> are loaded from Google Fonts. They set no cookies, but Google sees the IP address of the browser requesting them.</li>
+    </ul>
+
+    <h2>3. How to delete the data</h2>
+    <p>In your browser settings: <em>Settings → Privacy → Site data / Cookies</em>, then clear the data for greenfuturesinaia.com. In the app, sign out from Account. Clearing the data signs you out and resets the language to your phone's.</p>
+
+    <h2>4. Contact</h2>
+    <p>For questions about your data, email <a href="mailto:rezervari@greenfuturesinaia.com">rezervari@greenfuturesinaia.com</a>. Details on personal data are in our <a href="/en/privacy/">Privacy Policy</a>.</p>
+  {% endif %}
+  </div>
+</section>

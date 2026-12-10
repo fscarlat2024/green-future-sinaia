@@ -1691,3 +1691,9 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 .bk.bk-view .bk-side a.bk-go { min-height: 3.2rem; }
 .bk.bk-view .bk-cal { display: flex; flex-direction: column; justify-content: center; }
 @media (max-width: 960px) { .bk.bk-view { align-items: start; } }
+
+/* harta din subsol: se incarca la clic */
+.foot-map { background: var(--surface-2) url("/assets/img/brand/map-placeholder.svg") center / cover no-repeat; }
+.foot-map-load { position: absolute; inset: 0; display: grid; place-content: center; gap: .3rem; width: 100%; border: 0; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; }
+.foot-map-load small { font-weight: 400; font-size: .75rem; color: var(--ink-soft); }
+.foot-map-load:hover { background: color-mix(in srgb, var(--surface) 50%, transparent); }

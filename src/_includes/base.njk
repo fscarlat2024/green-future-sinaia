@@ -113,13 +113,15 @@
         <a href="{{ '/termeni/' if lang == 'ro' else '/en/terms/' }}">{{ "Termeni și condiții" if lang == "ro" else "Terms of Service" }}</a>
         <a href="{{ '/confidentialitate/' if lang == 'ro' else '/en/privacy/' }}">{{ "Confidențialitate" if lang == "ro" else "Privacy Policy" }}</a>
         <a href="{{ '/anulare/' if lang == 'ro' else '/en/cancellation/' }}">{{ "Anulare și rambursare" if lang == "ro" else "Cancellation & Refund" }}</a>
+        <a href="{{ '/cookies/' if lang == 'ro' else '/en/cookies/' }}">{{ "Cookie-uri" if lang == "ro" else "Cookies" }}</a>
       </nav>
       <p class="foot-credit">{{ "Foto:" if lang == "ro" else "Photo:" }} Castelul Peleș, <a href="{{ site.heroCredit.url }}" rel="noopener">{{ site.heroCredit.author }}, Wikimedia Commons</a>, {{ site.heroCredit.license }}</p>
       <p class="foot-credit">{{ "Plățile cu cardul sunt procesate de" if lang == "ro" else "Card payments processed by" }} <strong>Grow LLC</strong>, 16192 Coastal Hwy, Lewes, Delaware 19958, {{ "SUA" if lang == "ro" else "USA" }}.</p>
       <p class="foot-credit">{{ "Website și infrastructură IT de" if lang == "ro" else "Website & IT by" }} <a href="https://netcomm.ro" target="_blank" rel="noopener">Net Communications Systems</a></p>
       {% if footMap %}
       <div class="foot-map">
-        <iframe src="https://www.google.com/maps?q={{ 'Strada Walter Mărăcineanu 20, Sinaia' | urlencode }}&z=15&hl={{ lang }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{{ site.address }}"></iframe>
+        <iframe data-map-src="https://www.google.com/maps?q={{ 'Strada Walter Mărăcineanu 20, Sinaia' | urlencode }}&z=15&hl={{ lang }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{{ site.address }}"></iframe>
+        <button type="button" class="foot-map-load" data-map-load>{{ "Încarcă harta Google" if lang == "ro" else "Load Google map" }}<small>{{ "Google poate seta cookie-uri" if lang == "ro" else "Google may set cookies" }}</small></button>
         <a class="foot-map-btn" href="https://www.google.com/maps/search/?api=1&query={{ 'Strada Walter Mărăcineanu 20, Sinaia' | urlencode }}" target="_blank" rel="noopener">{{ "Arată pe hartă" if lang == "ro" else "Show on map" }}</a>
       </div>
       {% endif %}
