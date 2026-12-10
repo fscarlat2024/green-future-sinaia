@@ -93,6 +93,15 @@
       capacities.set(p.slug, p.capacity);
       if (card) setPrice(card.querySelector(".price"), T.from(p.basePrice));
     }
+    // venit din ghid sau din paginile de cazare cu datele alese: completam formularul, cautam si ducem la lista
+    const q = new URLSearchParams(location.search);
+    if (q.has("checkin") || q.has("adults")) {
+      for (const k of ["checkin", "checkout", "adults", "children"]) if (q.get(k)) form.elements[k].value = q.get(k);
+      form.elements.children.dispatchEvent(new Event("change"));
+      if (form.elements.checkin.value) form.elements.checkout.min = form.elements.checkin.value;
+      form.requestSubmit();
+      document.getElementById("apartamente")?.scrollIntoView();
+    }
   }).catch(() => {});
 
   // ca la Booking: pentru fiecare copil se alege varsta (2-14 ani)

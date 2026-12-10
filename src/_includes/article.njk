@@ -55,12 +55,14 @@ layout: base.njk
     <aside class="gh-cta">
       <div>
         <b>Cazare la Green Future Sinaia</b>
-        <p>Apartamente în complexul de pe Str. Walter Mărăcineanu nr. 20, cu piscină interioară, saune, sală de forță și bistro în clădire. Rezervi direct de la proprietari, fără comision.</p>
+        <p>Apartamente în complexul de pe Str. Walter Mărăcineanu nr. 20, cu piscină interioară, saune, sală de forță și bistro în clădire. Rezervi direct de la proprietari, fără comisionul platformelor de rezervări. Alege datele și vezi ce e liber:</p>
       </div>
+      {% include "book-search.njk" %}
       <div class="gh-cta-btns">
         <a class="btn btn-primary" href="/#apartamente">Vezi apartamentele</a>
         <a class="btn btn-outline" href="/abonamente/#spa">Piscină &amp; Spa</a>
       </div>
+      <p class="gh-cta-links">Caută cazare: {% for c in cazare %}<a href="/{{ c.slug }}/">{{ c.h1 | replace("Cazare în Sinaia ", "") | replace("Apartamente în Sinaia ", "") }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     </aside>
   </div>
   {% if rest.length %}

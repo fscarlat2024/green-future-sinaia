@@ -1,0 +1,96 @@
+---
+pagination:
+  data: cazare
+  size: 1
+  alias: c
+permalink: "/{{ c.slug }}/"
+layout: base.njk
+lang: ro
+eleventyComputed:
+  title: "{{ c.title }}"
+  description: "{{ c.description }}"
+  ogImage: "/assets/img/complex/hero-pool.jpg"
+---
+{# Paginile de cazare: apartamentele din complex cu pret si rezervare directa, pentru cautarile cu intentie de rezervare. Folosesc stilurile existente (articol + carduri de pe prima pagina). #}
+{% set list = [] %}
+{% for apt in collections.apartmentsRo %}{% set list = (list.push({ slug: apt.page.fileSlug, name: apt.data.name, url: apt.url, photo: apt.data.hero, capacity: apt.data.capacity, room: apt.data.metaExtra, tagline: apt.data.tagline, price: (listings.prices[apt.page.fileSlug] or apt.data.price), score: apt.data.reviewScore, word: apt.data.reviewWord_ro, count: apt.data.reviewCount, revUrl: apt.url + "#recenzii" }), list) %}{% endfor %}
+{% for p in listings.items %}{% if c.filter != "family" or p.capacity >= 4 %}{% set list = (list.push({ slug: p.slug, name: p.name, url: "/apartament/?p=" + p.slug, photo: p.photo, capacity: p.capacity + " persoane", room: p.roomType, tagline: p.tagline, price: p.basePrice, score: (p.booking.score if p.booking else null), word: null, count: (p.booking.count if p.booking else null), revUrl: (p.booking.url if p.booking else null) }), list) %}{% endif %}{% endfor %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "name": {{ c.h1 | dump | safe }},
+      "itemListElement": [{% for a in list %}
+        { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ a.name | dump | safe }}, "url": "{{ site.url }}{{ a.url }}" }{% if not loop.last %},{% endif %}{% endfor %}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Acasă", "item": "{{ site.url }}/" },
+        { "@type": "ListItem", "position": 2, "name": {{ c.h1 | dump | safe }}, "item": "{{ site.url }}/{{ c.slug }}/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [{% for q in c.faq %}
+        { "@type": "Question", "name": {{ q[0] | dump | safe }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | dump | safe }} } }{% if not loop.last %},{% endif %}{% endfor %}
+      ]
+    }
+  ]
+}
+</script>
+<main class="block gh-article">
+  <div class="wrap gh-narrow">
+    <nav class="gh-crumbs" aria-label="Navigare"><a href="/">Acasă</a> <span aria-hidden="true">/</span> <a href="/#apartamente">Apartamente</a></nav>
+    <span class="eyebrow">{{ c.eyebrow }}</span>
+    <h1>{{ c.h1 }}</h1>
+    <p class="gh-lead">{{ c.lead }}</p>
+    {% include "book-search.njk" %}
+  </div>
+
+  <div class="wrap" style="margin-top:2.2rem">
+    <div class="apts">
+      {% for a in list %}
+      <article class="apt" data-slug="{{ a.slug }}">
+        <div class="ph">{% if a.photo %}<img src="{{ a.photo }}" alt="" loading="lazy">{% endif %}</div>
+        <div class="body">
+          <h3><a href="{{ a.url }}" class="apt-link">{{ a.name }}</a></h3>
+          <div class="meta"><span>{{ a.capacity }}</span>{% if a.room %}<span>·</span><span>{{ a.room }}</span>{% endif %}</div>
+          {% if a.tagline %}<p class="desc">{{ a.tagline }}</p>{% endif %}
+          <span class="tagpill">Rezervare directă</span>
+        </div>
+        <div class="apt-side">
+          {% if a.price %}<div class="price"><b>de la {{ a.price }} lei</b> <small>pe noapte</small></div>{% endif %}
+          {% if a.score %}<span class="apt-rev"><span class="apt-score">{{ a.score }}</span><span class="apt-rev-t"><b>{{ a.word or ("Excepțional" if a.score >= 9.5 else ("Superb" if a.score >= 9 else ("Fabulos" if a.score >= 8.6 else "Foarte bine"))) }}</b><small>{{ a.count }} recenzii pe Booking</small></span></span>{% endif %}
+          <span class="btn btn-primary apt-go">Vezi apartamentul →</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="wrap gh-narrow gh-body" style="margin-top:2.4rem">
+    {% for s in c.body %}
+    <h2>{{ s[0] }}</h2>
+    <p>{{ s[1] }}</p>
+    {% endfor %}
+    <p><a href="{{ c.article.url }}">{{ c.article.text }} →</a></p>
+    <h2>Întrebări frecvente</h2>
+    <div class="gh-faq">
+      {% for q in c.faq %}<details><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+    </div>
+    <aside class="gh-cta">
+      <div>
+        <b>Green Future Sinaia</b>
+        <p>Str. Walter Mărăcineanu nr. 20, Sinaia. Piscină interioară, saune, jacuzzi, sală de forță și bistro în clădire. Rezervi direct de la proprietari, fără comision.</p>
+      </div>
+      <div class="gh-cta-btns">
+        <a class="btn btn-primary" href="/#apartamente">Toate apartamentele</a>
+        <a class="btn btn-outline" href="/abonamente/#spa">Piscină &amp; Spa</a>
+      </div>
+    </aside>
+  </div>
+</main>

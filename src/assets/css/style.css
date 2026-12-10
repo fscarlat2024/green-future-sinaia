@@ -1330,6 +1330,12 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 .gh-cta b { color: var(--ink); font-size: 1.1rem; }
 .gh-cta p { margin: .4rem 0 0; font-size: .98rem; }
 .gh-cta-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* cautarea pe date din ghid si din paginile de cazare: acelasi formular ca pe prima pagina, incadrat in coloana textului */
+.gh-cta { grid-template-columns: minmax(0, 1fr); }
+.gh-cta .book-search { margin-top: 0; max-width: none; box-shadow: none; background: var(--ground); }
+.gh-cta .book-search .btn, .gh-narrow .book-search .btn { min-width: 0; padding-inline: .8rem; }
+.gh-narrow .book-search { max-width: none; }
+.gh-cta-links { font-size: .9rem !important; }
 .gh-more { margin-top: 2.5rem; }
 .gh-more h2 { font-size: 1.6rem; margin-bottom: 1rem; }
 .gh-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
