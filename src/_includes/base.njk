@@ -116,6 +116,7 @@
       </nav>
       <p class="foot-credit">{{ "Foto:" if lang == "ro" else "Photo:" }} Castelul Peleș, <a href="{{ site.heroCredit.url }}" rel="noopener">{{ site.heroCredit.author }}, Wikimedia Commons</a>, {{ site.heroCredit.license }}</p>
       <p class="foot-credit">{{ "Plățile cu cardul sunt procesate de" if lang == "ro" else "Card payments processed by" }} <strong>Grow LLC</strong>, 16192 Coastal Hwy, Lewes, Delaware 19958, {{ "SUA" if lang == "ro" else "USA" }}.</p>
+      <p class="foot-credit">{{ "Website și infrastructură IT de" if lang == "ro" else "Website & IT by" }} <a href="https://netcomm.ro" target="_blank" rel="noopener">Net Communications Systems</a></p>
       {% if footMap %}
       <div class="foot-map">
         <iframe src="https://www.google.com/maps?q={{ 'Strada Walter Mărăcineanu 20, Sinaia' | urlencode }}&z=15&hl={{ lang }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{{ site.address }}"></iframe>
