@@ -1336,6 +1336,7 @@ html.gf-app footer .foot-has-map > :not(.foot-map) { display: none !important; }
 .gh-cta .book-search .btn, .gh-narrow .book-search .btn { min-width: 0; padding-inline: .8rem; }
 .gh-narrow .book-search { max-width: none; }
 .gh-cta-links { font-size: .9rem !important; }
+.gh-cta .gh-pick .apt { box-shadow: none; }
 .gh-more { margin-top: 2.5rem; }
 .gh-more h2 { font-size: 1.6rem; margin-bottom: 1rem; }
 .gh-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }

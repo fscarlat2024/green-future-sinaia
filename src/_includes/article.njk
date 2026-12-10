@@ -57,6 +57,24 @@ layout: base.njk
         <b>Cazare la Green Future Sinaia</b>
         <p>Apartamente în complexul de pe Str. Walter Mărăcineanu nr. 20, cu piscină interioară, saune, sală de forță și bistro în clădire. Rezervi direct de la proprietari, fără comisionul platformelor de rezervări. Alege datele și vezi ce e liber:</p>
       </div>
+      {% for apt in collections.apartmentsRo %}{% if apt.page.fileSlug == "studio-dandelion" %}
+      <div class="apts gh-pick">
+        <article class="apt" data-slug="studio-dandelion">
+          <div class="ph"><img src="{{ apt.data.hero }}" alt="" loading="lazy"></div>
+          <div class="body">
+            <h3><a href="{{ apt.url }}" class="apt-link">{{ apt.data.name }}</a></h3>
+            <div class="meta"><span>{{ apt.data.capacity }}</span>{% if apt.data.metaExtra %}<span>·</span><span>{{ apt.data.metaExtra }}</span>{% endif %}</div>
+            <p class="desc">{{ apt.data.tagline }}</p>
+            <span class="tagpill">Recomandat</span>
+          </div>
+          <div class="apt-side">
+            {% set dp = listings.prices["studio-dandelion"] or apt.data.price %}{% if dp %}<div class="price"><b>de la {{ dp }} lei</b> <small>pe noapte</small></div>{% endif %}
+            {% if apt.data.reviewScore %}<span class="apt-rev"><span class="apt-score">{{ apt.data.reviewScore }}</span><span class="apt-rev-t"><b>{{ apt.data.reviewWord_ro }}</b><small>{{ apt.data.reviewCount }} recenzii pe Booking</small></span></span>{% endif %}
+            <span class="btn btn-primary apt-go">Vezi apartamentul →</span>
+          </div>
+        </article>
+      </div>
+      {% endif %}{% endfor %}
       {% include "book-search.njk" %}
       <div class="gh-cta-btns">
         <a class="btn btn-primary" href="/#apartamente">Vezi apartamentele</a>
