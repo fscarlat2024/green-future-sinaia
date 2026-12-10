@@ -10,7 +10,7 @@ intrebari:
 - q: Unde iau micul dejun în Sinaia?
   a: La Attitude Bistro, în complexul Green Future, în cafenelele din centru sau în apartament, dacă ai bucătărie.
 - q: E micul dejun inclus în cazare?
-  a: La apartamentele din Green Future, de obicei nu. Îl iei la bistro-ul din complex sau îl pregătești în bucătăria apartamentului.
+  a: 'La Studio Dandelion îl poți bifa la rezervare, la 55 lei de persoană pe noapte (sau demipensiune, la 120 lei). La celelalte apartamente îl iei la bistro-ul din complex sau îl pregătești în bucătărie.'
 - q: Ce mănânc înainte de schi?
   a: 'Ceva consistent: ouă, pâine, legume și apă, nu doar cafea. De exemplu, o omletă țărănească sau eggs Benedict.'
 ---
@@ -30,7 +30,7 @@ Cafeaua e de la 11 lei (espresso), iar pentru copii ai ciocolată caldă.
 
 ## 2. În apartament
 
-Micul dejun nu e de obicei inclus în cazarea în apartament, dar ai **bucătărie**. E varianta cea mai comodă cu copiii sau când pleci devreme spre pârtie: ouă, pâine, cafea, fără să te îmbraci de oraș.
+Micul dejun nu e de obicei inclus în cazarea în apartament (excepție: la Studio Dandelion îl poți [rezerva odată cu camera](/ghid/cazare-sinaia-cu-mic-dejun/)), dar ai **bucătărie**. E varianta cea mai comodă cu copiii sau când pleci devreme spre pârtie: ouă, pâine, cafea, fără să te îmbraci de oraș.
 
 Cumpărăturile le faci cu o seară înainte, la **Shop&Go** (Calea Moroieni 22), cel mai aproape, sau la Mega Image, Penny ori Sinaia Plaza.
 
