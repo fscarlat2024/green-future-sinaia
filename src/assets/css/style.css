@@ -1685,3 +1685,9 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
   .sec-head h2, .sec-head > p { white-space: nowrap; }
   .about-split .copy h2 { white-space: nowrap; font-size: clamp(1.7rem, 2.45vw, 2.6rem); }
 }
+/* calendarul doar de privit: cele doua casete au aceeasi inaltime, butoanele mai compacte */
+.bk.bk-view { align-items: stretch; }
+.bk.bk-view .bk-side { position: static; align-content: start; }
+.bk.bk-view .bk-side a.bk-go { min-height: 3.2rem; }
+.bk.bk-view .bk-cal { display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 960px) { .bk.bk-view { align-items: start; } }
