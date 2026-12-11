@@ -1342,8 +1342,6 @@ async function seoApartment(req, env, url) {
   // continutul se trimite direct in pagina, ca sa-l vada si robotii fara JavaScript (ChatGPT, Bing, Google); scriptul il reface la fel
   const amen = withComplex(tx.amenities, lang).map((a) => `<span><span class="ck">✓</span>${h(a)}</span>`).join("");
   const bk = bookingOf(p);
-  let quotes = [];
-  try { quotes = (JSON.parse(p.booking_reviews || "[]") || []).slice(0, 6); } catch {}
   const ld = {
     "@context": "https://schema.org", "@type": "LodgingBusiness", name: p.name, url: canon,
     description: (tx.description || tx.tagline || "").replace(/\s+/g, " ").trim().slice(0, 900),
@@ -1352,8 +1350,7 @@ async function seoApartment(req, env, url) {
     containedInPlace: { "@type": "LodgingBusiness", name: "Green Future Sinaia", url: env.SITE_URL + "/" },
     amenityFeature: withComplex(tx.amenities, lang).slice(0, 30).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
     ...(p.base_price ? { priceRange: en ? `from ${p.base_price} RON per night` : `de la ${p.base_price} lei / noapte` } : {}),
-    ...(bk ? { aggregateRating: { "@type": "AggregateRating", ratingValue: bk.score, bestRating: 10, worstRating: 1, reviewCount: bk.count } } : {}),
-    ...(quotes.length ? { review: quotes.map((q) => ({ "@type": "Review", reviewBody: q.text, author: { "@type": "Person", name: q.author || (en ? `${bk?.source || "Booking"} guest` : `Oaspete pe ${bk?.source || "Booking"}`) } })) } : {}),
+    // fara nota si recenziile de pe Booking: Google nu accepta recenzii luate de pe alte site-uri (risc de penalizare)
   };
   // firimituri pentru Google: Acasa > Apartamente > numele apartamentului
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
