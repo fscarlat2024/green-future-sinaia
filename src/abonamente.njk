@@ -5,7 +5,7 @@ pagination:
   alias: lang
 permalink: "{{ '/abonamente/index.html' if lang == 'ro' else '/en/passes/index.html' }}"
 layout: base.njk
-scripts: ["/assets/js/passes.js"]
+scripts: ["/assets/js/passes.js", "/assets/js/venue-gallery.js"]
 eleventyComputed:
   title: "{{ 'Attitude Wellness Sinaia: piscină, spa și sală – prețuri' if lang == 'ro' else 'Attitude Wellness Sinaia: pool, spa and gym – prices' }} | Green Future"
   description: "{{ 'Abonamente Attitude Wellness la piscina interioară, saunele și sala de fitness din Green Future Sinaia: prețuri pentru adulți, copii și elevi, plus masaj.' if lang == 'ro' else 'Attitude Wellness passes for the indoor pool, saunas and fitness room at Green Future Sinaia: prices for adults, children and students, plus a massage service.' }}"
@@ -46,6 +46,7 @@ eleventyComputed:
     <p class="plans-note" id="soon-{{ g.id }}">{{ p.soonNote }}{% if g.id == "spa" %} {{ p.childNote }}{% endif %}</p>
     {% if g.id == "spa" %}<div class="spa-book" id="programare" data-spa-book hidden></div>{% endif %}
     {% if g.id == "sala" %}<div data-gym-book></div>{% endif %}
+    {% set v = venues[g.id] %}{% include "venue-gallery.njk" %}
   </div>
 </section>
 {% endfor %}

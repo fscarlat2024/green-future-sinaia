@@ -1,0 +1,43 @@
+{
+  "credit": {
+    "ro": "Fotografii: Attitude Wellness & Bistro",
+    "en": "Photos: Attitude Wellness & Bistro"
+  },
+  "spa": {
+    "ro": { "title": "Cum arată piscina și spa-ul", "label": "Galerie foto piscină și spa" },
+    "en": { "title": "A look at the pool and spa", "label": "Pool and spa photo gallery" },
+    "photos": [
+      { "src": "piscina-1", "ro": "Piscina interioară", "en": "The indoor pool" },
+      { "src": "jacuzzi", "ro": "Cada cu hidromasaj", "en": "The hydromassage tub" },
+      { "src": "sauna-sare", "ro": "Sauna cu perete de sare", "en": "The sauna with a salt wall" },
+      { "src": "piscina-2", "ro": "Piscina, spre ferestre", "en": "The pool, towards the windows" },
+      { "src": "saune", "ro": "Saunele, lângă piscină", "en": "The saunas, next to the pool" },
+      { "src": "baie-aburi", "ro": "Baia de aburi", "en": "The steam room" },
+      { "src": "sezlonguri", "ro": "Șezlongurile de lângă piscină", "en": "Loungers by the pool" },
+      { "src": "dus", "ro": "Dușul din zona de spa", "en": "The shower in the spa area" },
+      { "src": "piscina-3", "ro": "Piscina, cu vedere spre oraș", "en": "The pool, with a view of the town" }
+    ]
+  },
+  "sala": {
+    "ro": { "title": "Cum arată sala de fitness", "label": "Galerie foto sala de fitness" },
+    "en": { "title": "A look at the fitness room", "label": "Fitness room photo gallery" },
+    "photos": [
+      { "src": "sala-1", "ro": "Sala de fitness", "en": "The fitness room" },
+      { "src": "sala-3", "ro": "Zona de greutăți libere", "en": "The free-weights area" },
+      { "src": "sala-4", "ro": "Aparate pentru forță", "en": "Strength machines" },
+      { "src": "sala-2", "ro": "Aparate cardio, lângă ferestre", "en": "Cardio machines by the windows" },
+      { "src": "sala-5", "ro": "Aparate cu cabluri", "en": "Cable machines" },
+      { "src": "vestiare", "ro": "Vestiarele", "en": "The changing rooms" }
+    ]
+  },
+  "bistro": {
+    "ro": { "title": "Cum arată bistroul", "label": "Galerie foto Attitude Bistro" },
+    "en": { "title": "A look at the bistro", "label": "Attitude Bistro photo gallery" },
+    "photos": [
+      { "src": "bistro-sala", "ro": "Sala bistroului", "en": "The bistro dining room" },
+      { "src": "bistro-bar", "ro": "Barul", "en": "The bar" },
+      { "src": "bistro-preparat", "ro": "Un preparat din meniu", "en": "A dish from the menu" },
+      { "src": "bistro-mese", "ro": "Mesele bistroului", "en": "The bistro tables" }
+    ]
+  }
+}

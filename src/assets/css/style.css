@@ -1757,3 +1757,25 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
   .hero:not(.tall) .search .btn { grid-column: auto; align-self: end; height: 52px; min-height: 0; padding-block: 0; padding-inline: 1.6rem; display: inline-flex; align-items: center; justify-content: center; }
   .hero:not(.tall) .search-ages, .hero:not(.tall) .search-msg { grid-column: 1 / -1; }
 }
+
+/* galerii foto spa / sala / bistro (poze Attitude) */
+.vg { margin-top: 2.2rem; }
+.vg-section { padding-bottom: 0; }
+.vg-section .vg { margin-top: 0; }
+.vg-title { font-size: 1.15rem; margin: 0 0 .9rem; }
+.vg-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 9.5rem; }
+.vg-grid li { min-width: 0; }
+.vg-n9 li:first-child, .vg-n6 li:first-child { grid-column: span 2; grid-row: span 2; }
+.vg-n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 10.5rem; }
+.vg-n4 { grid-auto-rows: 12rem; }
+.vg-item { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 8px; background: var(--surface); }
+.vg-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.vg-item:hover img, .vg-item:focus-visible img { transform: scale(1.04); }
+.vg-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .7rem .5rem; font-size: .8rem; line-height: 1.25; color: #fff; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+.vg-credit { margin: .6rem 0 0; font-size: .75rem; color: var(--ink-soft); }
+.vg-lb-cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); text-align: center; color: #eee; font-size: .95rem; }
+@media (max-width: 760px) {
+  .vg-grid, .vg-n6, .vg-n4 { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .55rem; scrollbar-width: none; }
+  .vg-grid::-webkit-scrollbar { display: none; }
+  .vg-grid li { flex: 0 0 78%; height: 12.5rem; scroll-snap-align: start; }
+}

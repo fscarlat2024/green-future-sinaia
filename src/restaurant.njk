@@ -5,7 +5,7 @@ pagination:
   alias: lang
 permalink: "{{ '/restaurant/index.html' if lang == 'ro' else '/en/restaurant/index.html' }}"
 layout: base.njk
-scripts: ["/assets/js/menu-view.js", "/assets/js/restaurant.js", "/assets/js/menu-live.js"]
+scripts: ["/assets/js/venue-gallery.js", "/assets/js/menu-view.js", "/assets/js/restaurant.js", "/assets/js/menu-live.js"]
 eleventyComputed:
   title: "{{ 'Attitude Bistro Sinaia – meniu și prețuri | Green Future' if lang == 'ro' else 'Attitude Bistro Sinaia – menu and prices | Green Future' }}"
   description: "{{ 'Attitude Bistro din Green Future Sinaia: alegi din meniu, comanda ajunge la apartament, iar plata se trece pe nota camerei. Vezi meniul complet și prețurile.' if lang == 'ro' else 'Attitude Bistro at Green Future Sinaia: choose from the menu, your order comes to your apartment and payment is added to your room bill. See the full menu.' }}"
@@ -22,6 +22,10 @@ eleventyComputed:
     {% if restaurant.demo %}<p class="demo-note">{{ r.demoNote }}</p>{% endif %}
   </div>
 </main>
+
+<section class="block vg-section">
+  <div class="wrap">{% set v = venues.bistro %}{% include "venue-gallery.njk" %}</div>
+</section>
 
 <section class="block menu-section">
   <div class="wrap menu-layout" id="menu" data-lang="{{ lang }}">

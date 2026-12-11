@@ -1,0 +1,15 @@
+{# galerie foto pentru spa / sala / bistro; v = venues[cheie] #}
+{% if v and v.photos.length %}
+<div class="vg" data-venue-gallery>
+  <h3 class="vg-title">{{ v[lang].title }}</h3>
+  <ul class="vg-grid vg-n{{ v.photos.length }}" aria-label="{{ v[lang].label }}">
+    {% for ph in v.photos %}
+    <li><a class="vg-item" href="/assets/img/attitude/{{ ph.src }}.jpg" data-caption="{{ ph[lang] }}">
+      <img src="/assets/img/attitude/{{ ph.src }}-sm.jpg" alt="{{ ph[lang] }}" loading="lazy" decoding="async" width="640" height="360">
+      <span class="vg-cap">{{ ph[lang] }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  <p class="vg-credit">{{ venues.credit[lang] }}</p>
+</div>
+{% endif %}
