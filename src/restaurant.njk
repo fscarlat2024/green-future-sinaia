@@ -13,9 +13,9 @@ eleventyComputed:
   urlEn: "/en/restaurant/"
 ---
 {% set r = restaurant[lang] %}
-<main class="page-hero is-compact has-photo" style="background-image:url('/assets/img/complex/bistro.jpg')">
+<div class="film-top"><div class="pass-hero"><video src="/assets/video/bistro.mp4" poster="/assets/video/bistro-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="pass-hero-cap" aria-hidden="true"><span class="ph-eyebrow">Green Future · Sinaia</span><span class="ph-title">Attitude Bistro</span><span class="ph-line"></span></div></div></div>
+<main class="page-hero is-compact bistro-intro">
   <div class="wrap">
-    <span class="eyebrow">{{ r.eyebrow }}</span>
     <h1>{{ r.title }}</h1>
     <p class="lead">{{ r.lead }}</p>
     <div class="spa-actions bistro-call"><a class="btn btn-white spa-call" href="tel:{{ restaurant.phoneTel }}" aria-label="{{ 'Sună la bistro' if lang == 'ro' else 'Call the bistro' }} {{ restaurant.phone }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span>{{ "Sună la bistro" if lang == "ro" else "Call the bistro" }}</span><b>{{ restaurant.phone }}</b></a></div>
