@@ -37,7 +37,7 @@ Pentru 4 persoane ai și [Top View Apartment](/apartament/?p=top-view-apartment)
 
 ## Ce aveți în clădire
 
-Piscină interioară de 140 m², saune, jacuzzi, [sală de forță](/ghid/sala-fitness-sinaia/) și [Attitude Bistro](/ghid/attitude-bistro-sinaia/), cu acces plătit separat. Pentru schiori, [boxă de schiuri](/ghid/unde-las-schiurile-sinaia/); pentru cine pleacă cu trenul, [depozit de bagaje](/ghid/bagaje-dupa-check-out-sinaia/).
+Piscină interioară de 140 m², saune, cadă cu hidromasaj, [sală de forță](/ghid/sala-fitness-sinaia/) și [Attitude Bistro](/ghid/attitude-bistro-sinaia/), cu acces plătit separat. Pentru schiori, [boxă de schiuri](/ghid/unde-las-schiurile-sinaia/); pentru cine pleacă cu trenul, [depozit de bagaje](/ghid/bagaje-dupa-check-out-sinaia/).
 
 ## Dacă sunteți mai mulți de 6
 

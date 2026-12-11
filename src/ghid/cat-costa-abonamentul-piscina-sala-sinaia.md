@@ -16,13 +16,13 @@ intrebari:
 - q: E deschis spa-ul acum?
   a: La data scrierii, spa-ul era închis temporar pentru reparații, iar sala de fitness era deschisă. Verifică pe pagina de abonamente sau sună la 0726 251 778.
 ---
-În complexul Green Future Sinaia funcționează **Attitude Wellness**: piscina interioară, saunele, jacuzzi-ul și sala de fitness. Sunt deschise atât oaspeților din complex, cât și vizitatorilor. Iată cât costă, la data scrierii.
+În complexul Green Future Sinaia funcționează **Attitude Wellness**: piscina interioară, saunele, cada cu hidromasaj și sala de fitness. Sunt deschise atât oaspeților din complex, cât și vizitatorilor. Iată cât costă, la data scrierii.
 
 > La data scrierii, **spa-ul este închis temporar pentru reparații**, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
 
 ## Piscină și spa
 
-Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, jacuzzi și fântână de gheață.
+Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață.
 
 | | Adulți | Copii |
 |---|---|---|

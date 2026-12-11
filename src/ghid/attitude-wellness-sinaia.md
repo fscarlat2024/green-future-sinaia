@@ -1,7 +1,7 @@
 ---
-titlu: 'Attitude Wellness Sinaia: piscină, saune, jacuzzi și sală'
+titlu: 'Attitude Wellness Sinaia: piscină, saune, hidromasaj și sală'
 seoTitle: 'Attitude Wellness Sinaia: piscină, spa, sală, prețuri | Green Future'
-rezumat: 'Tot ce trebuie să știi despre Attitude Wellness din Sinaia: unde e, ce are (piscină de 140 m², saune, jacuzzi, fântână de gheață, sală), program, prețuri și Attitude Bistro.'
+rezumat: 'Tot ce trebuie să știi despre Attitude Wellness din Sinaia: unde e, ce are (piscină de 140 m², saune, cadă cu hidromasaj, fântână de gheață, sală), program, prețuri și Attitude Bistro.'
 eticheta: Spa
 imagine: /assets/img/complex/complex-spa.jpg
 imagineAlt: Attitude Wellness în complexul Green Future Sinaia
@@ -10,7 +10,7 @@ intrebari:
 - q: Unde este Attitude Wellness Sinaia?
   a: În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20.
 - q: Ce are Attitude Wellness?
-  a: Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă și uscată, jacuzzi, fântână de gheață, sală de fitness și masaj.
+  a: Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj, fântână de gheață, sală de fitness și masaj.
 - q: Care e telefonul?
   a: 0726 251 778, iar emailul este contact@attitudesinaia.ro.
 - q: Ce e Attitude Bistro?
@@ -28,7 +28,7 @@ Str. Walter Mărăcineanu nr. 20, Sinaia, în clădirea complexului Green Future
 
 - piscină interioară de **140 m²**, cu apa la **29–30 °C**;
 - **saună umedă** și **saună uscată**;
-- **jacuzzi** și **fântână de gheață**;
+- **cadă cu hidromasaj** și **fântână de gheață**;
 - **masaj** de relaxare sau terapeutic, cu programare.
 
 O intrare costă 90 de lei de luni până joi și 120 de lei în weekend, pentru adulți. Prețurile complete, cu abonamente și tarife pentru copii, sunt în [cât costă abonamentul la piscină și sală](/ghid/cat-costa-abonamentul-piscina-sala-sinaia/). Poți veni și [fără să fii cazat](/ghid/spa-piscina-sinaia-fara-cazare/).

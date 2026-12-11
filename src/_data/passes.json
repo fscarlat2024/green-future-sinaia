@@ -39,8 +39,8 @@
       "id": "spa",
       "img": "/assets/img/complex/pool.jpg",
       "second": "children",
-      "ro": { "name": "Piscină și spa", "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, jacuzzi și fântână de gheață.", "status": "Spa-ul este închis temporar pentru reparații." },
-      "en": { "name": "Pool and spa", "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, jacuzzi and an ice fountain.", "status": "The spa is temporarily closed for repairs." },
+      "ro": { "name": "Piscină și spa", "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață.", "status": "Spa-ul este închis temporar pentru reparații." },
+      "en": { "name": "Pool and spa", "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, a hydromassage tub and an ice fountain.", "status": "The spa is temporarily closed for repairs." },
       "plans": [
         { "id": "spa-zi", "adult": 90, "other": 60, "ro": { "name": "Intrare", "period": "luni – joi" }, "en": { "name": "Single entry", "period": "Monday – Thursday" } },
         { "id": "spa-weekend", "adult": 120, "other": 80, "ro": { "name": "Intrare", "period": "vineri – duminică" }, "en": { "name": "Single entry", "period": "Friday – Sunday" } },

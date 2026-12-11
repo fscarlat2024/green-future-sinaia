@@ -16,11 +16,13 @@ intrebari:
 ---
 Când cauți „apartamente Sinaia” sau „garsonieră Sinaia”, dai peste trei tipuri de cazare: hotelul clasic, apartamentul închiriat de la o persoană și aparthotelul. Ultimul e cel mai puțin cunoscut, dar pentru multe sejururi e alegerea cea mai bună.
 
+Green Future e un [aparthotel în Sinaia cu piscină](/) interioară, saune și sală de forță în clădire. Apartamentele libere, cu preț pe noapte, sunt pe pagina de [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/).
+
 ## Ce este un aparthotel
 
 Un aparthotel e un compromis inteligent: dormi într-un **apartament complet**, cu bucătărie, living și uneori balcon, dar în aceeași clădire ai **facilitățile unui hotel**, precum piscină, saune, sală de fitness și restaurant.
 
-Green Future Sinaia funcționează așa: e un complex rezidențial nou, cu apartamente private ale mai multor proprietari, iar la parter sunt piscina interioară, saunele, jacuzzi-ul, sala de forță și bistro-ul Attitude.
+Green Future Sinaia funcționează așa: e un complex rezidențial nou, cu apartamente private ale mai multor proprietari, iar la parter sunt piscina interioară, saunele, cada cu hidromasaj, sala de forță și bistro-ul Attitude.
 
 ## Hotel, apartament închiriat sau aparthotel?
 

@@ -29,7 +29,7 @@ Când plouă, nimic nu te grăbește. Un [brunch](/ghid/mic-dejun-brunch-sinaia/
 Ploaia afară, apă caldă înăuntru. În complexul Green Future ai, chiar în clădire:
 
 - **piscina interioară** de 140 m², cu apa la 29–30 °C;
-- **saune** și **jacuzzi**;
+- **saune** și **cadă cu hidromasaj**;
 - **sala de forță**, dacă vrei să te miști.
 
 Totul e în aceeași clădire cu apartamentul, deci nu ieși în ploaie. Detalii în [ghidul spa](/ghid/spa-in-sinaia/).

@@ -8,7 +8,7 @@ layout: base.njk
 scripts: ["/assets/js/search.js", "/assets/js/trails.js"]
 eleventyComputed:
   title: "{{ site[lang].seoTitle }}"
-  description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, jacuzzi, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, jacuzzi, gym and a bistro. You book directly with no commission.' }}"
+  description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, cadă cu hidromasaj, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, a hydromassage tub, gym and a bistro. You book directly with no commission.' }}"
   urlRo: "/"
   urlEn: "/en/"
 ---
@@ -96,6 +96,7 @@ eleventyComputed:
     <div class="sec-head">
       <span class="eyebrow">{{ "În complex" if lang == "ro" else "In the complex" }}</span>
       <h2>{{ "Totul, la câțiva pași de apartament" if lang == "ro" else "Everything, steps from your apartment" }}</h2>
+      {% if lang == "ro" %}<p>Un aparthotel în Sinaia cu piscină interioară, saune și sală de forță în clădire. Vezi apartamentele libere la <a href="/cazare-sinaia-cu-piscina/">cazare în Sinaia cu piscină</a> sau <a href="/cazare-sinaia-cu-spa/">cazare cu spa</a>.</p>{% endif %}
     </div>
     <div class="exp">
       <a class="exp-card" href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}" style="background-image:url('/assets/img/complex/bistro.jpg')">
@@ -106,7 +107,7 @@ eleventyComputed:
       </a>
       <a class="exp-card" href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}" style="background-image:url('/assets/img/complex/pool.jpg')">
         <span class="exp-kicker">Spa</span>
-        <b>{{ "Piscină, saune, jacuzzi" if lang == "ro" else "Pool, saunas, jacuzzi" }}</b>
+        <b>{{ "Piscină, saune, hidromasaj" if lang == "ro" else "Pool, saunas, hydromassage" }}</b>
         <span>{{ "Intrări și abonamente." if lang == "ro" else "Single entries and passes." }}</span>
         <em>{{ "Vezi tarifele" if lang == "ro" else "See the prices" }} →</em>
       </a>

@@ -1,20 +1,22 @@
 ---
 titlu: "Cazare în Sinaia cu piscină interioară: ce să verifici înainte să rezervi"
 seoTitle: "Cazare Sinaia cu piscină interioară: ghid de alegere | Green Future"
-rezumat: "Cum alegi o cazare în Sinaia cu piscină interioară: temperatura apei, saune și jacuzzi, cât costă accesul și de ce contează ca piscina să fie chiar în clădire."
+rezumat: "Cum alegi o cazare în Sinaia cu piscină interioară: temperatura apei, saune și cadă cu hidromasaj, cât costă accesul și de ce contează ca piscina să fie chiar în clădire."
 eticheta: "Cazare cu piscină"
 imagine: /assets/img/complex/pool.jpg
 imagineAlt: "Piscina interioară din complexul Green Future Sinaia, cu vedere spre munte"
 date: 2026-11-26
 intrebari:
   - q: "Unde găsesc cazare în Sinaia cu piscină interioară?"
-    a: "În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt saune, jacuzzi și fântână de gheață, la Attitude Wellness."
+    a: "În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt saune, cadă cu hidromasaj și fântână de gheață, la Attitude Wellness."
   - q: "Accesul la piscină e inclus în prețul cazării?"
     a: "Nu. Accesul la piscină și spa se plătește separat, cu intrare de o zi sau cu abonament. Prețurile actuale sunt pe pagina Piscină & Spa a site-ului."
   - q: "Pot merge la piscină și copiii?"
     a: "Da, copiii peste 4 ani au acces însoțiți de un adult, cu tarif redus."
 ---
 Sinaia e frumoasă iarna, dar după o zi pe pârtie sau pe traseu, cel mai mult îți dorești apă caldă. De aceea „cazare Sinaia cu piscină” e una dintre cele mai căutate combinații din zonă. Doar că nu toate piscinele sunt la fel, iar diferențele se văd abia după ce ai plătit.
+
+Dacă știi deja ce vrei, vezi apartamentele libere pe pagina de [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/).
 
 Mai jos sunt lucrurile pe care merită să le verifici înainte să rezervi.
 
@@ -31,7 +33,7 @@ Diferența dintre 26 °C și 30 °C se simte. Pentru relaxare, mai ales cu copii
 O piscină bună devine o după-amiază întreagă de relaxare dacă are în jur și restul:
 
 - **saună uscată și saună umedă**, pentru încălzit mușchii după schi;
-- **jacuzzi**;
+- **cadă cu hidromasaj**;
 - **fântână de gheață**, pentru contrastul cald-rece;
 - prosoape și halate de închiriat, dacă nu vrei să le cari după tine.
 
@@ -60,4 +62,4 @@ Piscina contează, dar dormi în apartament. Uită-te la poze reale, la recenzii
 
 ## Pe scurt
 
-Pentru o cazare în Sinaia cu piscină care chiar să merite, caută o piscină interioară, cu apă caldă, aflată în aceeași clădire, cu saune și jacuzzi lângă ea și cu prețuri afișate clar. Apoi alege apartamentul după poze și recenzii.
+Pentru o cazare în Sinaia cu piscină care chiar să merite, caută o piscină interioară, cu apă caldă, aflată în aceeași clădire, cu saune și cadă cu hidromasaj lângă ea și cu prețuri afișate clar. Apoi alege apartamentul după poze și recenzii.

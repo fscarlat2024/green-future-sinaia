@@ -1350,7 +1350,7 @@ async function seoApartment(req, env, url) {
     image: photos.slice(0, 6).map((id) => env.SITE_URL + photoUrl(id)),
     address: { "@type": "PostalAddress", streetAddress: "Str. Walter Mărăcineanu nr. 20", addressLocality: "Sinaia", addressRegion: "Prahova", addressCountry: "RO" },
     containedInPlace: { "@type": "LodgingBusiness", name: "Green Future Sinaia", url: env.SITE_URL + "/" },
-    amenityFeature: tx.amenities.slice(0, 30).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+    amenityFeature: withComplex(tx.amenities, lang).slice(0, 30).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
     ...(p.base_price ? { priceRange: en ? `from ${p.base_price} RON per night` : `de la ${p.base_price} lei / noapte` } : {}),
     ...(bk ? { aggregateRating: { "@type": "AggregateRating", ratingValue: bk.score, bestRating: 10, worstRating: 1, reviewCount: bk.count } } : {}),
     ...(quotes.length ? { review: quotes.map((q) => ({ "@type": "Review", reviewBody: q.text, author: { "@type": "Person", name: q.author || (en ? `${bk?.source || "Booking"} guest` : `Oaspete pe ${bk?.source || "Booking"}`) } })) } : {}),
@@ -1403,7 +1403,7 @@ async function llmsTxt(env) {
   try { const r = await env.ASSETS.fetch(new Request(S + "/llms-extra.txt")); if (r.ok) extra = "\n" + (await r.text()).trim() + "\n"; } catch {}
   const body = `# Green Future Sinaia
 
-> Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, jacuzzi, saune, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
+> Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, cadă cu hidromasaj, saune, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
 
 ## Rezervare și contact
 - Rezervări directe: ${S}/#apartamente (plata se face direct proprietarului, prin transfer bancar sau Revolut)
@@ -1472,8 +1472,8 @@ async function translateListing(env, slug) {
 // textele pentru pagina in engleza; ce nu s-a tradus inca ramane in romana
 // facilitatile complexului apar la toate apartamentele, chiar daca proprietarul nu le-a scris
 const COMPLEX_AMEN = {
-  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi/i, "Spa: saune și jacuzzi (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"], [/schi|\bski/i, "Boxă de schiuri"], [/bagaj/i, "Depozit de bagaje"]],
-  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub/i, "Spa: saunas and jacuzzi (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"], [/\bski/i, "Ski storage room"], [/luggage|baggage/i, "Luggage storage"]],
+  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi|hidromasaj/i, "Spa: saune și cadă cu hidromasaj (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"], [/schi|\bski/i, "Boxă de schiuri"], [/bagaj/i, "Depozit de bagaje"]],
+  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub|hydromassage/i, "Spa: saunas and hydromassage tub (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"], [/\bski/i, "Ski storage room"], [/luggage|baggage/i, "Luggage storage"]],
 };
 function withComplex(list, lang) {
   const out = [...(list || [])];

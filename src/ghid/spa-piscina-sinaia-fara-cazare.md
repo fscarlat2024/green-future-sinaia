@@ -26,7 +26,7 @@ Ești în Sinaia la prieteni, stai la altă pensiune sau ai venit doar pentru o 
 
 - **piscină interioară** de 140 m², cu apa la 29–30 °C;
 - **saună umedă și saună uscată**;
-- **jacuzzi**;
+- **cadă cu hidromasaj**;
 - **fântână de gheață**, între două ture de saună;
 - **sală de fitness**, deschisă zilnic între 8 și 21.
 

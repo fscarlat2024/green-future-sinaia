@@ -49,7 +49,8 @@
       { "@type": "LocationFeatureSpecification", "name": "Sauna", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "Fitness room", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "Gym", "value": true },
-      { "@type": "LocationFeatureSpecification", "name": "Hot tub", "value": true },
+      { "@type": "LocationFeatureSpecification", "name": "Hydromassage bathtub", "value": true },
+      { "@type": "LocationFeatureSpecification", "name": "Spa", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "Parking", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "Restaurant", "value": true }
     ]
@@ -113,6 +114,12 @@
         <a href="{{ '/anulare/' if lang == 'ro' else '/en/cancellation/' }}">{{ "Anulare și rambursare" if lang == "ro" else "Cancellation & Refund" }}</a>
         <a href="{{ '/cookies/' if lang == 'ro' else '/en/cookies/' }}">{{ "Cookie-uri" if lang == "ro" else "Cookies" }}</a>
       </nav>
+      {% if lang == "ro" %}<nav class="foot-legal" aria-label="Cazare" style="display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.6rem;font-size:.78rem">
+        <a href="/cazare-sinaia-cu-piscina/">Cazare Sinaia cu piscină</a>
+        <a href="/cazare-sinaia-cu-spa/">Cazare cu spa</a>
+        <a href="/apartamente-sinaia-familii/">Apartamente pentru familii</a>
+        <a href="/ghid/aparthotel-sinaia/">Aparthotel Sinaia</a>
+      </nav>{% endif %}
       <p class="foot-credit">{{ "Foto:" if lang == "ro" else "Photo:" }} Castelul Peleș, <a href="{{ site.heroCredit.url }}" rel="noopener">{{ site.heroCredit.author }}, Wikimedia Commons</a>, {{ site.heroCredit.license }}</p>
       <p class="foot-credit">{{ "Plățile cu cardul sunt procesate de" if lang == "ro" else "Card payments processed by" }} <strong>Grow LLC</strong>, 16192 Coastal Hwy, Lewes, Delaware 19958, {{ "SUA" if lang == "ro" else "USA" }}.</p>
       <p class="foot-credit">{{ "Website și infrastructură IT de" if lang == "ro" else "Website & IT by" }} <a href="https://netcomm.ro" target="_blank" rel="noopener">Net Communications Systems</a></p>

@@ -60,4 +60,4 @@ Niciun tip de cazare nu e obligat să aibă piscină, saună sau sală de fitnes
 
 ## Unde se încadrează Green Future Sinaia
 
-Green Future Sinaia e o clădire rezidențială nouă cu apartamente ale mai multor proprietari, fiecare cu bucătărie, iar la parter are ce nu are de obicei o vilă sau un apartament de închiriat: [piscină interioară de 140 m²](/ghid/cazare-sinaia-cu-piscina-interioara/), saune, jacuzzi, [sală de forță](/ghid/sala-fitness-sinaia/) și bistro. Vezi [apartamentele](/#apartamente) și alege-l pe cel potrivit.
+Green Future Sinaia e o clădire rezidențială nouă cu apartamente ale mai multor proprietari, fiecare cu bucătărie, iar la parter are ce nu are de obicei o vilă sau un apartament de închiriat: [piscină interioară de 140 m²](/ghid/cazare-sinaia-cu-piscina-interioara/), saune, cadă cu hidromasaj, [sală de forță](/ghid/sala-fitness-sinaia/) și bistro. Vezi [apartamentele](/#apartamente) și alege-l pe cel potrivit.

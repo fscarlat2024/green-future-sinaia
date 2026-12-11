@@ -4,13 +4,13 @@ seoTitle: 'Escapadă romantică în Sinaia: cazare pentru cupluri | Green Future
 rezumat: 'Idei pentru un weekend în doi în Sinaia: studio cu cadă spa și vedere la munte, seri la saună, plimbări pe lângă Peleș și cine fără grabă.'
 eticheta: Cupluri
 imagine: /assets/img/complex/jacuzzi.jpg
-imagineAlt: Jacuzzi în complexul Green Future Sinaia
+imagineAlt: Cada cu hidromasaj din complexul Green Future Sinaia
 date: '2026-12-09'
 intrebari:
 - q: Unde stau în Sinaia pentru o escapadă în doi?
   a: Într-un studio cu vedere la munte. Jacuzzi Urban Heaven Studio are cadă spa în apartament și terasă.
 - q: Ce facem în Sinaia în doi?
-  a: Plimbări pe lângă Peleș, telecabina spre Cota 2000, o seară la saună și jacuzzi și o cină liniștită.
+  a: Plimbări pe lângă Peleș, telecabina spre Cota 2000, o seară la saună și cadă cu hidromasaj și o cină liniștită.
 - q: E potrivită Sinaia pentru o aniversare?
   a: Da. E aproape de București, iar un studio cu cadă spa și vedere la munte face din weekend o surpriză.
 ---
@@ -28,7 +28,7 @@ Pentru cupluri, un studio e suficient și mai intim decât o cameră de hotel. �
 
 - **Dimineața:** micul dejun pe balcon, cu priveliște spre Bucegi, sau un [brunch](/ghid/mic-dejun-brunch-sinaia/).
 - **Ziua:** o plimbare spre [Castelul Peleș](/ghid/castelul-peles-ghid/) și Pelișor, apoi telecabina spre Cota 2000.
-- **După-amiaza:** [sauna, jacuzzi-ul și piscina caldă](/ghid/spa-in-sinaia/), chiar în clădire. Puteți programa și un masaj.
+- **După-amiaza:** [sauna, cada cu hidromasaj și piscina caldă](/ghid/spa-in-sinaia/), chiar în clădire. Puteți programa și un masaj.
 - **Seara:** cina, la bistro-ul din complex sau în centru, apoi o plimbare pe lângă Cazinou.
 
 ## Pentru o surpriză

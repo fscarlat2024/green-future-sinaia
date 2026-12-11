@@ -1,21 +1,23 @@
 ---
-titlu: "Spa în Sinaia: saună, jacuzzi și piscină după o zi pe munte"
-seoTitle: "Spa în Sinaia: saună, jacuzzi, piscină și masaj | Green Future"
-rezumat: "Unde te relaxezi în Sinaia după schi sau drumeție: cum folosești sauna și jacuzzi-ul, ce masaje poți programa și cât costă intrarea la spa."
+titlu: "Spa în Sinaia: saună, hidromasaj și piscină după o zi pe munte"
+seoTitle: "Spa în Sinaia: saună, hidromasaj, piscină și masaj | Green Future"
+rezumat: "Unde te relaxezi în Sinaia după schi sau drumeție: cum folosești sauna și cada cu hidromasaj, ce masaje poți programa și cât costă intrarea la spa."
 eticheta: "Spa și relaxare"
 imagine: /assets/img/complex/jacuzzi.jpg
-imagineAlt: "Jacuzzi la Attitude Wellness, în complexul Green Future Sinaia"
+imagineAlt: "Cada cu hidromasaj de la Attitude Wellness, în complexul Green Future Sinaia"
 date: 2026-11-25
 intrebari:
   - q: "Ce găsesc la spa-ul din Green Future Sinaia?"
-    a: "Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă, saună uscată, jacuzzi și fântână de gheață, la Attitude Wellness, în complex. Se pot programa și masaje."
+    a: "Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă, saună uscată, cadă cu hidromasaj și fântână de gheață, la Attitude Wellness, în complex. Se pot programa și masaje."
   - q: "Cât costă o intrare la spa?"
     a: "La data scrierii, 90 de lei de luni până joi și 120 de lei de vineri până duminică pentru adulți, cu tarif redus pentru copii și elevi. Prețurile actuale sunt pe pagina Piscină & Spa."
   - q: "Trebuie să rezerv masajul dinainte?"
     a: "Da, masajele se programează cu cel puțin 24 de ore înainte."
-meta: "Unde te relaxezi în Sinaia după schi sau drumeție: cum folosești sauna și jacuzzi-ul, ce masaje poți programa, cât costă intrarea la spa și programul."
+meta: "Unde te relaxezi în Sinaia după schi sau drumeție: cum folosești sauna și cada cu hidromasaj, ce masaje poți programa, cât costă intrarea la spa și programul."
 ---
 După o zi pe pârtiile de la Cota 1400 sau pe un traseu prin Bucegi, mușchii își cer dreptul. Un spa bun în Sinaia face diferența dintre a doua zi cu febră musculară și a doua zi în care ai chef să ieși din nou.
+
+Cel mai simplu e să dormi chiar lângă spa: vezi [cazare în Sinaia cu spa](/cazare-sinaia-cu-spa/) sau [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/), cu apartamente în aceeași clădire.
 
 ## Ce înseamnă un spa complet
 
@@ -23,11 +25,11 @@ Un spa care merită drumul are câteva lucruri de bază:
 
 - **saună uscată** (căldură mare, aer uscat), bună pentru relaxare profundă;
 - **saună umedă** (temperatură mai mică, umiditate mare), mai blândă cu respirația;
-- **jacuzzi**, pentru masajul apei;
+- **cada cu hidromasaj**, pentru masajul apei;
 - **o sursă de rece** (duș rece sau fântână de gheață), pentru contrast;
 - **o piscină caldă**, unde te liniștești între ele.
 
-La [Attitude Wellness](/abonamente/#spa), în complexul Green Future Sinaia, le găsești pe toate: piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt sauna umedă, sauna uscată, jacuzzi-ul și fântâna de gheață.
+La [Attitude Wellness](/abonamente/#spa), în complexul Green Future Sinaia, le găsești pe toate: piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt sauna umedă, sauna uscată, cada cu hidromasaj și fântâna de gheață.
 
 ## O rutină simplă după munte
 
@@ -37,7 +39,7 @@ Nu există o regulă unică, dar ordinea de mai jos e ușor de urmat:
 2. **Saună** 8–12 minute. Ieși mai devreme dacă te simți rău.
 3. **Rece**: câteva secunde la fântâna de gheață sau un duș rece.
 4. **Pauză** de 10 minute, cu apă de băut.
-5. Repetă de două-trei ori, apoi termină în **jacuzzi**.
+5. Repetă de două-trei ori, apoi termină în **cada cu hidromasaj**.
 
 Bea apă înainte și după. Dacă ai probleme de inimă sau de tensiune, ești însărcinată sau ai băut alcool, întreabă întâi medicul și evită sauna.
 
