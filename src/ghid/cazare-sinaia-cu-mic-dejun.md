@@ -12,7 +12,7 @@ intrebari:
 - q: Cât costă micul dejun pentru copii?
   a: Copiii sub 2 ani nu plătesc. De la 2 ani, prețul e același ca la adulți.
 - q: Pot lua și cina?
-  a: 'Da. Bifezi și „Cină” (65 lei): mic dejun + cină înseamnă demipensiune, 120 lei de persoană pe noapte.'
+  a: 'Da, cu demipensiune (mic dejun + cină), la 120 lei de persoană pe noapte. Alegi una dintre cele două opțiuni.'
 ---
 Cele mai multe apartamente din Sinaia vin fără masă. La **Studio Dandelion**, din complexul Green Future, poți adăuga acum **micul dejun direct la rezervare**, fără să mai cauți dimineața unde mănânci.
 
@@ -36,7 +36,7 @@ Ora și detaliile micului dejun ți le confirmă gazda după rezervare.
 
 ## Vrei și cina?
 
-Alege **demipensiunea**: bifezi și **Cină**, iar mic dejun + cină costă **120 lei de persoană pe noapte**. Detalii în [ghidul despre cazare cu demipensiune](/ghid/cazare-sinaia-cu-demipensiune/).
+Alege **demipensiunea**: mic dejun + cină, la **120 lei de persoană pe noapte**. Detalii în [ghidul despre cazare cu demipensiune](/ghid/cazare-sinaia-cu-demipensiune/).
 
 ## Alte variante
 
