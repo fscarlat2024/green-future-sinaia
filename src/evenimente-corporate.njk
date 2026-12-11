@@ -1,0 +1,79 @@
+---
+permalink: /evenimente-corporate-sinaia/
+layout: base.njk
+lang: ro
+title: "Evenimente corporate și teambuilding în Sinaia | Green Future"
+description: "Organizăm evenimente corporate și teambuilding în Sinaia: cazare pentru toată echipa în același complex, bistro, piscină și spa în clădire, activități pe munte. Detalii: Valentina, 0725 230 373."
+ogImage: "/assets/img/complex/panorama-complex.jpg"
+faq:
+  - ["Pentru câte persoane puteți organiza un teambuilding?", "Complexul are peste zece apartamente de 2–6 persoane, deci puteți caza împreună o echipă de 15–20 de oameni sau mai mult, în funcție de perioadă. Valentina vă spune exact ce e liber pentru datele voastre."]
+  - ["Ce activități se pot face în Sinaia cu echipa?", "Drumeții în Bucegi, ture cu ATV sau snowmobil, schi la Cota 1400 și 2000, telegondola, vizită la Castelul Peleș, iar seara piscină, saună și cină la bistro, toate în aceeași clădire."]
+  - ["Cum cer o ofertă?", "O sunați pe Valentina la 0725 230 373 și îi spuneți numărul de persoane, datele, bugetul și ce vă doriți. Vă face o propunere pentru cazare, mese și activități."]
+  - ["Se pot organiza și petreceri de Crăciun sau evenimente de final de an?", "Da. Iarna, Sinaia e una dintre cele mai frumoase destinații pentru o petrecere de firmă: zăpadă, munte și spa după o zi pe pârtie."]
+---
+{% set tel %}<a class="corp-call" href="tel:+40725230373" aria-label="Sună-o pe Valentina la 0725 230 373"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg><span><small>Detalii: Valentina</small><b>0725 230 373</b></span></a>{% endset %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Acasă", "item": "{{ site.url }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Evenimente corporate și teambuilding", "item": "{{ site.url }}/evenimente-corporate-sinaia/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [{% for q in faq %}
+        { "@type": "Question", "name": {{ q[0] | dump | safe }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | dump | safe }} } }{% if not loop.last %},{% endif %}{% endfor %}
+      ]
+    }
+  ]
+}
+</script>
+<main class="block gh-article">
+  <div class="wrap gh-narrow">
+    <nav class="gh-crumbs" aria-label="Navigare"><a href="/">Acasă</a> <span aria-hidden="true">/</span> <span>Evenimente corporate</span></nav>
+    <span class="eyebrow">Corporate & teambuilding</span>
+    <h1>Evenimente corporate și teambuilding în Sinaia</h1>
+    <p class="gh-lead">Aduceți echipa la munte. Toată lumea stă în același complex, la poalele Bucegilor, cu bistro, piscină interioară, saune și sală de forță chiar în clădire. Noi ne ocupăm de organizare.</p>
+    <div class="corp-cta">
+      <p><b>Pentru detalii și ofertă</b>, sunați-o pe Valentina. Spuneți-i câte persoane sunteți, ce date vă interesează și ce vă doriți.</p>
+      {{ tel | safe }}
+    </div>
+    <img class="gh-hero" src="/assets/img/complex/panorama-complex.jpg" alt="Complexul Green Future Sinaia, la poalele munților Bucegi" style="width:100%;border-radius:var(--radius)">
+  </div>
+
+  <div class="wrap gh-narrow">
+    <h2>Ce vă oferim</h2>
+    <div class="corp-grid">
+      <article><img src="/assets/img/complex/complex-living.jpg" alt="Living într-un apartament din complex" loading="lazy"><h3>Cazare pentru toată echipa</h3><p>Apartamente moderne de 2–6 persoane, cu bucătărie, în aceeași clădire. Echipa stă împreună, fiecare cu intimitatea lui.</p></article>
+      <article><img src="/assets/img/complex/bistro.jpg" alt="Attitude Bistro din complex" loading="lazy"><h3>Mese și cină de echipă</h3><p>Attitude Bistro e la parter: mic dejun, prânz sau o cină împreună, fără să ieșiți din clădire.</p></article>
+      <article><img src="/assets/img/complex/pool.jpg" alt="Piscina interioară a complexului" loading="lazy"><h3>Relaxare după program</h3><p>Piscină interioară de 140 m², saune, cadă cu hidromasaj și sală de forță, la parter.</p></article>
+      <article><img src="/assets/img/complex/panorama-sinaia.jpg" alt="Panorama orașului Sinaia" loading="lazy"><h3>Activități pe munte</h3><p>Drumeții în Bucegi, ATV sau snowmobil, schi, telegondola și Castelul Peleș, la câțiva kilometri.</p></article>
+    </div>
+
+    <h2>Pentru ce fel de evenimente</h2>
+    <ul>
+      <li><b>Teambuilding</b> de weekend sau de câteva zile, cu activități în aer liber și seri relaxate la spa;</li>
+      <li><b>ședințe de planificare și workshop-uri</b> departe de birou, într-un loc liniștit;</li>
+      <li><b>petreceri de Crăciun și de final de an</b> pentru firmă, cu zăpadă și munte;</li>
+      <li><b>premierea echipei</b> sau weekenduri pentru clienți și parteneri.</li>
+    </ul>
+    <p>Fiecare eveniment e diferit, așa că Valentina vă face o propunere după numărul de persoane, perioadă și buget. Dacă aveți nevoie de un spațiu pentru prezentări sau de un program anume, spuneți-i de la început.</p>
+
+    <h2>De ce Sinaia</h2>
+    <p>Sinaia e la aproximativ două ore de București, cu mașina sau cu trenul, și are tot ce trebuie pentru o echipă: munte tot anul, pârtii iarna, trasee vara și un oraș frumos, cu castele și restaurante. Mai multe idei găsiți în ghidurile noastre: <a href="/ghid/teambuilding-in-sinaia/">teambuilding în Sinaia</a>, <a href="/ghid/eveniment-corporate-sinaia/">cum organizați un eveniment corporate la munte</a> și <a href="/ghid/petrecere-craciun-firma-sinaia/">petrecerea de Crăciun a firmei în Sinaia</a>.</p>
+
+    <h2>Întrebări frecvente</h2>
+    <div class="gh-faq">
+      {% for q in faq %}<details><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+    </div>
+
+    <div class="corp-cta">
+      <p><b>Gata să plănuiți?</b> Sunați-o pe Valentina și primiți o ofertă pentru echipa voastră.</p>
+      {{ tel | safe }}
+    </div>
+  </div>
+</main>
