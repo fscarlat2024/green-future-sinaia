@@ -5,6 +5,7 @@ pagination:
   alias: lang
 permalink: "{{ '/rezervare/anulat/index.html' if lang == 'ro' else '/en/booking/cancelled/index.html' }}"
 layout: base.njk
+noindex: true
 eleventyComputed:
   title: "{{ 'Plată anulată' if lang == 'ro' else 'Payment cancelled' }} - {{ site.name }}"
   description: "{{ 'Plata a fost întreruptă. Poți încerca din nou sau să ne contactezi.' if lang == 'ro' else 'Payment was interrupted. You can retry or contact us.' }}"

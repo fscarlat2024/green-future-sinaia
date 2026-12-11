@@ -5,6 +5,7 @@ pagination:
   alias: lang
 permalink: "{{ '/rezervare/succes/index.html' if lang == 'ro' else '/en/booking/success/index.html' }}"
 layout: base.njk
+noindex: true
 eleventyComputed:
   title: "{{ 'Plată confirmată' if lang == 'ro' else 'Payment confirmed' }} - {{ site.name }}"
   description: "{{ 'Mulțumim! Rezervarea ta a fost confirmată și plătită cu succes.' if lang == 'ro' else 'Thank you! Your booking has been confirmed and paid successfully.' }}"
