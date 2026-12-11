@@ -26,6 +26,7 @@
     if (!s) return "";
     return s.map((w, k) => `${src.replace(/\.(jpe?g|png)$/i, k === s.length - 1 ? ".webp" : `-${w}.webp`)} ${w}w`).join(", ");
   };
+  const blurSrc = (src) => { const s = SIZES[src]; return s && s.length > 1 ? src.replace(/\.(jpe?g|png)$/i, `-${s[0]}.webp`) : src; };
   const img = (src, alt, eager) => {
     const i = el("img");
     const set = srcset(src);
@@ -69,7 +70,7 @@
     const tile = (k, cls, eager) => {
       const b = el("button", `pg-tile ${cls}`, img(photos[k], `${o.name} ${k + 1}`, eager));
       // poza intreaga (fara taiere), cu aceeasi poza estompata pe fundal ca sa umple spatiul
-      b.style.setProperty("--bg", `url("${photos[k]}")`);
+      b.style.setProperty("--bg", `url("${blurSrc(photos[k])}")`); // fundalul estompat: cea mai mica varianta WebP
       b.type = "button";
       b.setAttribute("aria-label", `${o.name}, ${k + 1} / ${photos.length}`);
       b.addEventListener("click", () => lightbox(photos, o.name, k));
