@@ -24,6 +24,8 @@ Cu copii, o cameră de hotel devine repede mică. Într-un apartament ai:
 - **spațiu separat** pentru somnul de prânz, în timp ce adulții stau în living;
 - **balcon** spre munte, pentru cafeaua de dimineață.
 
+Detalii despre avantaje găsiți în articolul [aparthotel sau hotel cu copiii](/ghid/aparthotel-sau-hotel-familie-cu-copii/).
+
 În complexul Green Future sunt apartamente pentru familii, precum [L&V Family Studio](/apartament/?p=l-v-family-studio), [Apartament Erika Sinaia](/apartament/?p=apartament-erika-sinaia) (până la 6 persoane) sau [Silver Apartment](/apartament/?p=silver-apartment-sinaia), cu 2 dormitoare și 2 băi.
 
 ## Iarna
