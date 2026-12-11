@@ -1816,3 +1816,12 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 .ph-title { display: block; font-family: "Cormorant Garamond", Georgia, serif; }
 .page-hero.bistro-intro { padding-top: clamp(1.6rem, 3vw, 2.4rem); }
 .page-hero.bistro-intro h1 { margin-top: 0; }
+/* banner cookie-uri (Google Analytics) */
+.cookie-banner { position: fixed; z-index: 9500; left: 1rem; right: 1rem; bottom: 1rem; display: grid; gap: .8rem; padding: 1rem 1.1rem;
+  background: var(--surface, var(--ground)); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.cookie-banner[hidden] { display: none; }
+.cookie-text { margin: 0; font-size: .86rem; line-height: 1.55; color: var(--ink-soft, var(--ink)); }
+.cookie-text a { color: var(--accent); text-decoration: underline; }
+.cookie-btns { display: flex; gap: .6rem; flex-wrap: wrap; }
+.cookie-btns .btn { padding: .55rem 1.2rem; font-size: .86rem; }
+@media (min-width: 640px) { .cookie-banner { left: auto; right: 1.25rem; bottom: 1.25rem; max-width: 420px; } }

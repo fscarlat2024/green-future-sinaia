@@ -116,6 +116,7 @@
       <nav class="foot-legal" style="display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:1rem;font-size:.78rem">
         <a href="{{ '/termeni/' if lang == 'ro' else '/en/terms/' }}">{{ "Termeni și condiții" if lang == "ro" else "Terms of Service" }}</a>
         <a href="{{ '/confidentialitate/' if lang == 'ro' else '/en/privacy/' }}">{{ "Confidențialitate" if lang == "ro" else "Privacy Policy" }}</a>
+        <a href="#" data-cookie-settings>{{ "Setări cookie-uri" if lang == "ro" else "Cookie settings" }}</a>
         <a href="{{ '/anulare/' if lang == 'ro' else '/en/cancellation/' }}">{{ "Anulare și rambursare" if lang == "ro" else "Cancellation & Refund" }}</a>
         <a href="{{ '/cookies/' if lang == 'ro' else '/en/cookies/' }}">{{ "Cookie-uri" if lang == "ro" else "Cookies" }}</a>
       </nav>
@@ -139,7 +140,16 @@
     </div>
   </footer>
 
+  <div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie" hidden>
+    <p class="cookie-text">{{ "Folosim cookie-uri Google Analytics ca să vedem ce pagini sunt citite și ce butoane sunt folosite, ca să facem site-ul mai bun. Nu le folosim pentru reclame." if lang == "ro" else "We use Google Analytics cookies to see which pages are read and which buttons are used, so we can improve the site. We do not use them for ads." }} <a href="{{ '/cookies/' if lang == 'ro' else '/en/cookies/' }}">{{ "Detalii" if lang == "ro" else "Details" }}</a></p>
+    <div class="cookie-btns">
+      <button type="button" class="btn btn-primary" data-cookie-accept>{{ "Accept" }}</button>
+      <button type="button" class="btn btn-ghost" data-cookie-reject>{{ "Refuz" if lang == "ro" else "Decline" }}</button>
+    </div>
+  </div>
+
   <script src="/assets/js/theme.js?v={{ build }}" defer></script>
+  <script src="/assets/js/cookies.js?v={{ build }}" defer></script>
   <script src="/assets/js/slideshow.js?v={{ build }}" defer></script>
   <script src="/assets/js/collage.js?v={{ build }}" defer></script>
   <script src="/assets/js/app-native.js?v={{ build }}" defer></script>

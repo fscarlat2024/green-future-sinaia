@@ -23,7 +23,7 @@ eleventyComputed:
   <div class="wrap legal-doc">
   {% if lang == 'ro' %}
     <h2>Pe scurt</h2>
-    <p>Pe acest site <strong>nu folosim cookie-uri de publicitate, de analiză sau de urmărire</strong> (fără Google Analytics, fără pixeli de Facebook). Salvăm în browserul tău doar ce e necesar ca site-ul și aplicația să funcționeze. De aceea nu îți cerem acordul printr-un banner: aceste date sunt strict necesare și sunt scutite de consimțământ (Legea 506/2004, art. 4 alin. 6).</p>
+    <p>Pe acest site <strong>nu folosim cookie-uri de publicitate</strong> (fără pixeli de Facebook). Salvăm în browserul tău ce e necesar ca site-ul și aplicația să funcționeze; acestea sunt scutite de consimțământ (Legea 506/2004, art. 4 alin. 6). În plus, <strong>doar dacă apeși „Accept”</strong> în bannerul de cookie-uri, folosim Google Analytics ca să vedem ce pagini sunt citite și ce butoane sunt folosite. Îți poți schimba alegerea oricând din <a href="#" data-cookie-settings>Setări cookie-uri</a>.</p>
 
     <h2>1. Ce salvăm în browserul tău (strict necesar)</h2>
     <p>Folosim spațiul de stocare local al browserului (<em>localStorage</em>), care funcționează ca un cookie, dar nu se trimite la fiecare vizită. Datele rămân pe dispozitivul tău până te deconectezi sau ștergi datele site-ului.</p>
@@ -40,7 +40,18 @@ eleventyComputed:
       </tbody>
     </table>
 
-    <h2>2. Servicii terțe, doar când le folosești</h2>
+    <h2>2. Statistici (doar cu acordul tău)</h2>
+    <p><strong>Google Analytics</strong> (Google Ireland Ltd.) se încarcă numai după ce apeși „Accept”. Adresa IP este anonimizată. Datele ne arată paginile vizitate, de unde vin vizitatorii și pe ce butoane apasă (de exemplu rezervare, telefon, WhatsApp). Nu le folosim pentru reclame.</p>
+    <table>
+      <thead><tr><th>Nume</th><th>La ce folosește</th><th>Cât timp</th></tr></thead>
+      <tbody>
+        <tr><td><code>_ga</code>, <code>_ga_12C7J2L8F1</code></td><td>Deosebesc vizitele (statistici Google Analytics).</td><td>2 ani</td></tr>
+        <tr><td><code>gf_consent</code></td><td>Ține minte dacă ai acceptat sau refuzat statisticile.</td><td>Până ștergi datele site-ului</td></tr>
+      </tbody>
+    </table>
+    <p>Separat, folosim și <strong>Cloudflare Web Analytics</strong>, care numără vizitele fără cookie-uri și fără să te identifice.</p>
+
+    <h2>3. Servicii terțe, doar când le folosești</h2>
     <ul>
       <li><strong>Harta Google Maps</strong> se încarcă doar după ce apeși „Încarcă harta”. Atunci Google poate seta propriile cookie-uri (vezi <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">politica Google</a>).</li>
       <li><strong>Filmele TikTok</strong> de pe prima pagină se încarcă doar când deschizi fereastra cu ele; TikTok poate seta cookie-uri proprii.</li>
@@ -49,14 +60,14 @@ eleventyComputed:
       <li><strong>Fonturile</strong> sunt găzduite pe site-ul nostru. Nu se trimite nimic către Google Fonts.</li>
     </ul>
 
-    <h2>3. Cum ștergi datele</h2>
+    <h2>4. Cum ștergi datele</h2>
     <p>Din setările browserului: <em>Setări → Confidențialitate → Date de site / Cookie-uri</em>, apoi ștergi datele pentru greenfuturesinaia.com. În aplicație, te deconectezi din Cont. Dacă ștergi datele, vei fi deconectat și limba revine la cea a telefonului.</p>
 
-    <h2>4. Contact</h2>
+    <h2>5. Contact</h2>
     <p>Pentru întrebări despre datele tale, scrie-ne la <a href="mailto:rezervari@greenfuturesinaia.com">rezervari@greenfuturesinaia.com</a>. Detalii despre datele personale găsești în <a href="/confidentialitate/">Politica de confidențialitate</a>.</p>
   {% else %}
     <h2>In short</h2>
-    <p>This site <strong>does not use advertising, analytics or tracking cookies</strong> (no Google Analytics, no Facebook pixel). We only store in your browser what is needed for the site and the app to work. That is why we do not show a consent banner: this storage is strictly necessary and exempt from consent under the EU ePrivacy rules.</p>
+    <p>This site <strong>does not use advertising cookies</strong> (no Facebook pixel). We store in your browser what is needed for the site and the app to work; this is exempt from consent under the EU ePrivacy rules. In addition, <strong>only if you tap "Accept"</strong> in the cookie banner, we use Google Analytics to see which pages are read and which buttons are used. You can change your choice any time from <a href="#" data-cookie-settings>Cookie settings</a>.</p>
 
     <h2>1. What we store in your browser (strictly necessary)</h2>
     <p>We use the browser's local storage (<em>localStorage</em>), which works like a cookie but is not sent with every request. It stays on your device until you sign out or clear the site data.</p>
@@ -73,7 +84,18 @@ eleventyComputed:
       </tbody>
     </table>
 
-    <h2>2. Third-party services, only when you use them</h2>
+    <h2>2. Statistics (only with your consent)</h2>
+    <p><strong>Google Analytics</strong> (Google Ireland Ltd.) loads only after you tap "Accept". Your IP address is anonymised. It shows us the pages visited, where visitors come from and which buttons they tap (for example booking, phone, WhatsApp). We do not use it for ads.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Purpose</th><th>Duration</th></tr></thead>
+      <tbody>
+        <tr><td><code>_ga</code>, <code>_ga_12C7J2L8F1</code></td><td>Tell visits apart (Google Analytics statistics).</td><td>2 years</td></tr>
+        <tr><td><code>gf_consent</code></td><td>Remembers whether you accepted or declined statistics.</td><td>Until you clear site data</td></tr>
+      </tbody>
+    </table>
+    <p>Separately, we use <strong>Cloudflare Web Analytics</strong>, which counts visits without cookies and without identifying you.</p>
+
+    <h2>3. Third-party services, only when you use them</h2>
     <ul>
       <li><strong>Google Maps</strong> loads only after you tap "Load map". Google may then set its own cookies (see <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">Google's policy</a>).</li>
       <li><strong>TikTok videos</strong> on the home page load only when you open their window; TikTok may set its own cookies.</li>
@@ -82,10 +104,10 @@ eleventyComputed:
       <li><strong>Fonts</strong> are hosted on our own site. Nothing is sent to Google Fonts.</li>
     </ul>
 
-    <h2>3. How to delete the data</h2>
+    <h2>4. How to delete the data</h2>
     <p>In your browser settings: <em>Settings → Privacy → Site data / Cookies</em>, then clear the data for greenfuturesinaia.com. In the app, sign out from Account. Clearing the data signs you out and resets the language to your phone's.</p>
 
-    <h2>4. Contact</h2>
+    <h2>5. Contact</h2>
     <p>For questions about your data, email <a href="mailto:rezervari@greenfuturesinaia.com">rezervari@greenfuturesinaia.com</a>. Details on personal data are in our <a href="/en/privacy/">Privacy Policy</a>.</p>
   {% endif %}
   </div>
