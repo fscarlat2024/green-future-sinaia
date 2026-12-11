@@ -1828,3 +1828,8 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 /* bifa "tine minte dispozitivul" la codul de intrare */
 .acc-remember { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--ink-soft, var(--ink)); margin: .2rem 0 .4rem; cursor: pointer; }
 .acc-remember input { width: 18px; height: 18px; accent-color: var(--accent); }
+/* fundaluri WebP: varianta mica pe telefon, cea mare pe ecran lat (vezi eleventy.config.js) */
+[data-bg] { background-image: var(--bg-sm); }
+@media (min-width: 900px) { [data-bg] { background-image: var(--bg); } }
+/* galeria apartamentului se construieste din JS: ii pastram locul ca pagina sa nu sara (CLS) */
+.pg-wrap[data-photo-grid]:empty { min-height: 660px; }

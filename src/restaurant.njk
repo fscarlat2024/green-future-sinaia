@@ -13,7 +13,7 @@ eleventyComputed:
   urlEn: "/en/restaurant/"
 ---
 {% set r = restaurant[lang] %}
-<div class="film-top"><div class="pass-hero"><video src="/assets/video/bistro.mp4" poster="/assets/video/bistro-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="pass-hero-cap" aria-hidden="true"><span class="ph-eyebrow">Green Future · Sinaia</span><span class="ph-title">Attitude Bistro</span><span class="ph-line"></span></div></div></div>
+<div class="film-top"><div class="pass-hero"><video poster="/assets/video/bistro-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/assets/video/bistro-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/assets/video/bistro.mp4" type="video/mp4"></video><div class="pass-hero-cap" aria-hidden="true"><span class="ph-eyebrow">Green Future · Sinaia</span><span class="ph-title">Attitude Bistro</span><span class="ph-line"></span></div></div></div>
 <main class="page-hero is-compact bistro-intro">
   <div class="wrap">
     <h1>{{ r.title }}</h1>

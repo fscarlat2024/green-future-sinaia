@@ -1,0 +1,461 @@
+{
+"/assets/img/activitati/atv.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/bicicleta.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/bike-easybreezytrail.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/bike-fairytrail.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/bike-happybear.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/bike-harta.jpg": [
+480,
+800,
+1280,
+1920
+],
+"/assets/img/activitati/bike-oldschooltrail.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/eskimos.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/excursii.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/ski-harta-3d.jpg": [
+480,
+800
+],
+"/assets/img/activitati/ski-harta.jpg": [
+480,
+800,
+1280,
+1920
+],
+"/assets/img/activitati/ski.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/activitati/snowmobil.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/apartments/studio-dandelion/balcony.jpg": [
+480,
+800,
+1024
+],
+"/assets/img/apartments/studio-dandelion/bathroom.jpg": [
+480,
+800,
+1048
+],
+"/assets/img/apartments/studio-dandelion/bedroom-1.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/bedroom-2.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/bedroom-curtains.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/bedroom-hd.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/dandelion-detail.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/fireplace-hd.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/fireplace.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/hero.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/kitchen-detail.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/kitchen.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/living-1.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/living-2.jpg": [
+480,
+576
+],
+"/assets/img/apartments/studio-dandelion/living-cozy.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/living-full.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/mountain-view.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/overview-1.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/overview-2.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/apartments/studio-dandelion/overview-3.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/apartments/studio-dandelion/studio-wide.jpg": [
+480,
+800,
+1050
+],
+"/assets/img/attitude/baie-aburi-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/baie-aburi.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/bistro-bar-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/bistro-bar.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/bistro-mese-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/bistro-mese.jpg": [
+480,
+800,
+900
+],
+"/assets/img/attitude/bistro-preparat-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/bistro-preparat.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/bistro-sala-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/bistro-sala.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/dus-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/dus.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/jacuzzi-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/jacuzzi.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/piscina-1-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/piscina-1.jpg": [
+480,
+800,
+1200
+],
+"/assets/img/attitude/piscina-2-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/piscina-2.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/piscina-3-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/piscina-3.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sala-1-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sala-1.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sala-2-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sala-2.jpg": [
+480,
+800,
+900
+],
+"/assets/img/attitude/sala-3-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sala-3.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sala-4-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sala-4.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sala-5-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sala-5.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sauna-sare-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sauna-sare.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/saune-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/saune.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/sezlonguri-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/sezlonguri.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/attitude/vestiare-sm.jpg": [
+480,
+640
+],
+"/assets/img/attitude/vestiare.jpg": [
+480,
+800,
+1280,
+1600
+],
+"/assets/img/complex/bistro.jpg": [
+480,
+800,
+1280,
+1800
+],
+"/assets/img/complex/complex-fatada.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/complex-living.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/complex-spa.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/complex-terasa.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/exterior.jpg": [
+480,
+800,
+975
+],
+"/assets/img/complex/gym.jpg": [
+480,
+800,
+1024
+],
+"/assets/img/complex/hero-pool.jpg": [
+480,
+800,
+1024
+],
+"/assets/img/complex/hero-toamna.jpg": [
+480,
+800,
+1280,
+1920
+],
+"/assets/img/complex/jacuzzi.jpg": [
+480,
+554
+],
+"/assets/img/complex/panorama-complex.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/panorama-sinaia.jpg": [
+480,
+800,
+1280,
+1400
+],
+"/assets/img/complex/pool.jpg": [
+480,
+800,
+1024
+],
+"/assets/img/complex/sauna.jpg": [
+480,
+800,
+1024
+],
+"/assets/img/sinaia/bucegi.jpg": [
+480,
+800,
+1100
+],
+"/assets/img/sinaia/manastire.jpg": [
+480,
+800,
+1100
+],
+"/assets/img/sinaia/oras.jpg": [
+480,
+800,
+1100
+],
+"/assets/img/sinaia/peles.jpg": [
+480,
+800,
+1100
+],
+"/assets/img/sinaia/pelisor.jpg": [
+480,
+800,
+1100
+],
+"/assets/img/sinaia/sfinx.jpg": [
+480,
+800,
+1100
+]
+}

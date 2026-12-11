@@ -20,8 +20,8 @@ eleventyComputed:
 <section class="block pass-group" id="{{ g.id }}">
   <div class="wrap">
     {% if g.id == "spa" or g.id == "sala" %}
-    {% if g.id == "spa" %}<div class="pass-hero"><video src="/assets/video/piscina.mp4" poster="/assets/video/piscina-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="pass-hero-cap"><span class="ph-eyebrow">Attitude Wellness · Sinaia</span><h2 class="ph-title">{{ g[lang].name }}</h2><span class="ph-line"></span></div></div>{% endif %}
-    {% if g.id == "sala" %}<div class="pass-hero"><video src="/assets/video/sala.mp4" poster="/assets/video/sala-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="pass-hero-cap"><span class="ph-eyebrow">Attitude Wellness · Sinaia</span><h2 class="ph-title">{{ g[lang].name }}</h2><span class="ph-line"></span></div></div>{% endif %}
+    {% if g.id == "spa" %}<div class="pass-hero"><video poster="/assets/video/piscina-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/assets/video/piscina-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/assets/video/piscina.mp4" type="video/mp4"></video><div class="pass-hero-cap"><span class="ph-eyebrow">Attitude Wellness · Sinaia</span><h2 class="ph-title">{{ g[lang].name }}</h2><span class="ph-line"></span></div></div>{% endif %}
+    {% if g.id == "sala" %}<div class="pass-hero"><video poster="/assets/video/sala-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/assets/video/sala-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/assets/video/sala.mp4" type="video/mp4"></video><div class="pass-hero-cap"><span class="ph-eyebrow">Attitude Wellness · Sinaia</span><h2 class="ph-title">{{ g[lang].name }}</h2><span class="ph-line"></span></div></div>{% endif %}
     <div class="sec-head pass-intro">
       <p data-pass-desc>{{ g[lang].desc }}</p>
       <p class="status-note" data-pass-status{% if not g[lang].status %} hidden{% endif %}>{{ g[lang].status }}</p>
@@ -37,8 +37,6 @@ eleventyComputed:
         {% if g.id == "spa" or g.id == "sala" %}<div class="spa-actions"><a class="btn btn-ghost spa-call" href="tel:{{ passes.phoneTel }}" aria-label="{{ p.contact }} {{ passes.phone }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span>{{ "Sună" if lang == "ro" else "Call" }}</span><b>{{ passes.phone }}</b></a></div>{% endif %}
       </div>
     </div>
-    {% if g.id == "spa" %}<div class="pool-video"><video src="/assets/video/piscina.mp4" poster="/assets/video/piscina-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="{{ 'Film cu piscina, saunele și zona de relaxare' if lang == 'ro' else 'Video of the pool, saunas and relaxation area' }}"></video></div>{% endif %}
-    {% if g.id == "sala" %}<div class="pool-video"><video src="/assets/video/sala.mp4" poster="/assets/video/sala-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="{{ 'Film cu sala de fitness și vestiarele' if lang == 'ro' else 'Video of the fitness room and changing rooms' }}"></video></div>{% endif %}
     {% endif %}
     <div class="plans" data-pass-plans="{{ g.id }}" data-second="{{ g.second }}">
       {% for plan in g.plans %}
