@@ -1499,14 +1499,17 @@ html.gf-app .chat.chat-is-form .chat-head { position: sticky; top: 0; z-index: 2
   .nav-app small { font-size: .72rem; color: var(--ink-soft); letter-spacing: .02em; }
   .nav-app b { font-size: .95rem; font-weight: 600; color: var(--accent-strong); }
 }
-/* laptop (1024-1319 px): doar codul QR, mai mic, fara text */
+/* laptop (1024-1319 px): codul QR mai mic, cu text, meniul putin mai strans */
 @media (min-width: 1024px) and (max-width: 1319px) and (pointer: fine) {
-  .nav-apps { display: flex; align-items: center; margin-left: 1.1rem; padding-left: 1rem; border-left: 1px solid color-mix(in srgb, var(--ink-soft) 25%, transparent); }
-  .nav-app { display: flex; text-decoration: none; }
-  .nav-app img { width: 54px; height: 54px; border-radius: 7px; background: #fff; padding: 3px; box-shadow: 0 0 0 1px rgba(201,162,77,.45); transition: transform .15s ease; }
+  .nav-apps { display: flex; align-items: center; margin-left: .9rem; padding-left: .9rem; border-left: 1px solid color-mix(in srgb, var(--ink-soft) 25%, transparent); }
+  .nav-app { display: flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--ink); }
+  .nav-app img { width: 52px; height: 52px; border-radius: 7px; background: #fff; padding: 3px; box-shadow: 0 0 0 1px rgba(201,162,77,.45); transition: transform .15s ease; }
   .nav-app:hover img { transform: scale(1.08); }
-  .nav-app span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nav-links { gap: 1rem; }
+  .nav-app span { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
+  .nav-app small { font-size: .66rem; color: var(--ink-soft); letter-spacing: .02em; }
+  .nav-app b { font-size: .82rem; font-weight: 600; color: var(--accent-strong); }
+  .nav-links { gap: .85rem; }
+  .nav-links a { font-size: .8rem; }
 }
 html.gf-app .nav-apps { display: none !important; }
 
