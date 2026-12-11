@@ -205,6 +205,16 @@ export function mailVerifyCode(env, g, code) {
   return send(env, g.email, title, wrap(esc(title), body));
 }
 
+// codul pentru intrarea in panoul proprietarilor (al doilea pas dupa parola)
+export function mailAdminCode(env, to, code, lang) {
+  const en = lang === "en";
+  const title = en ? "Your sign-in code" : "Codul tău de intrare";
+  const body = `<p>${en ? "Enter this code to sign in to the Green Future owner panel. It is valid for 10 minutes." : "Scrie acest cod ca să intri în panoul proprietarilor Green Future. Este valabil 10 minute."}</p>
+    <p style="margin-top:18px;font-size:30px;font-weight:700;letter-spacing:6px">${esc(code)}</p>
+    <p style="margin-top:18px;color:#B9B2A3;font-size:13px">${en ? "If you did not try to sign in, someone may know your password: change it from the panel, under Account." : "Dacă nu ai încercat tu să intri, cineva îți știe parola: schimb-o din panou, la Cont."}</p>`;
+  return send(env, to, title, wrap(esc(title), body));
+}
+
 export function mailChat(env, to, title, text, link, lang) {
   const label = lang === "en" ? "Open the conversation" : "Deschide conversația";
   const body = `<p style="white-space:pre-wrap">${esc(text)}</p>

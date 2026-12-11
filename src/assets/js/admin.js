@@ -9,7 +9,7 @@
   const ERR = {
     invalid_phone: "Numărul de telefon nu pare corect.", photo_too_large: "Poza e prea mare.", invalid_photo: "Fișierul nu e o poză JPEG.",
     owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", schedule_time: "Alege o dată și o oră din viitor, în următorul an.", schedule_limit: "Poți avea cel mult 5 notificări programate. Anulează una ca să adaugi alta.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
-    bad_login: "Email sau parolă greșită.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", invalid_iban: "IBAN-ul nu pare corect. Verifică cifrele.", invalid_revolut: "Linkul Revolut nu pare corect. Scrie de exemplu revolut.me/numele-tau.", holder_required: "Scrie titularul contului.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
+    bad_login: "Email sau parolă greșită.", code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", mail_failed: "Nu am putut trimite emailul cu codul. Încearcă din nou peste câteva minute.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", invalid_iban: "IBAN-ul nu pare corect. Verifică cifrele.", invalid_revolut: "Linkul Revolut nu pare corect. Scrie de exemplu revolut.me/numele-tau.", holder_required: "Scrie titularul contului.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
     invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
     invalid_phone: "Numărul de telefon nu pare corect.", invalid_dates: "Verifică datele: sfârșitul trebuie să fie după început, iar oferta valabilă cel puțin azi.", invalid_value: "Verifică valorile introduse.",
@@ -63,6 +63,44 @@
     renderLogin();
   }
 
+  // autentificare in doi pasi: dupa parola, codul primit pe email
+  const DEV = "gf_admin_device";
+  const storeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  async function loginPost(body) {
+    const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(ERR[data.error] || "Autentificarea nu a reușit.");
+    return data;
+  }
+  function loginDone(data, creds) {
+    if (data.needCode) { renderCode(data, creds); return; }
+    if (data.device) { try { localStorage.setItem(DEV, data.device); } catch {} }
+    token = data.token;
+    try { localStorage.setItem(KEY, token); } catch {}
+    window.gfRegisterPush?.();
+    start();
+  }
+  function renderCode(data, creds) {
+    const en = window.gfAdminLang === "en";
+    const err = h("p", { class: "bk-err", role: "alert", hidden: true }, "");
+    fill(h("form", { class: "adm-card adm-login", on: { submit: async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(ev.currentTarget);
+      err.hidden = true;
+      try { loginDone(await loginPost({ challenge: data.challenge, code: f.get("code"), remember: f.get("remember") === "on" }), creds); }
+      catch (e) { err.textContent = e.message; err.hidden = false; }
+    } } },
+      h("h1", null, en ? "Enter the code" : "Scrie codul"),
+      h("p", { class: "adm-hint" }, en ? `We sent a 6-digit code to ${data.sentTo}. It is valid for 10 minutes.` : `Ți-am trimis un cod de 6 cifre pe ${data.sentTo}. E valabil 10 minute.`),
+      h("label", { class: "bk-field" }, h("span", null, en ? "Code from email" : "Codul din email"), h("input", { name: "code", required: true, inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9 ]{6,7}", maxlength: "7" })),
+      h("label", { class: "acc-remember" }, h("input", { type: "checkbox", name: "remember", checked: true }), h("span", null, en ? " Remember this device for 30 days" : " Ține minte acest dispozitiv 30 de zile")),
+      err,
+      h("button", { class: "btn btn-primary btn-lg", type: "submit" }, "Intră"),
+      h("button", { class: "btn btn-ghost", type: "button", on: { click: async () => {
+        try { loginDone(await loginPost(creds), creds); } catch (e) { err.textContent = e.message; err.hidden = false; }
+      } } }, en ? "Send a new code" : "Trimite alt cod")));
+  }
+
   function renderLogin(message) {
     if (window.GF_NATIVE) { location.replace("/cont/"); return; } // in aplicatie exista un singur ecran de cont
     const err = h("p", { class: "bk-err", role: "alert", hidden: !message }, message || "");
@@ -70,15 +108,8 @@
       ev.preventDefault();
       const f = new FormData(ev.currentTarget);
       err.hidden = true;
-      try {
-        const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: f.get("email"), password: f.get("password") }) });
-        const data = await r.json();
-        if (!r.ok) throw new Error(ERR[data.error] || "Autentificarea nu a reușit.");
-        token = data.token;
-        try { localStorage.setItem(KEY, token); } catch {}
-        window.gfRegisterPush?.();
-        start();
-      } catch (e) { err.textContent = e.message; err.hidden = false; }
+      const creds = { email: f.get("email"), password: f.get("password"), device: storeGet(DEV) || undefined, lang: window.gfAdminLang === "en" ? "en" : "ro" };
+      try { loginDone(await loginPost(creds), creds); } catch (e) { err.textContent = e.message; err.hidden = false; }
     } } },
       h("h1", null, "Intră în panou"),
       h("label", { class: "bk-field" }, h("span", null, "Email"), h("input", { name: "email", type: "email", required: true, autocomplete: "username" })),

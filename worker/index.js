@@ -5,7 +5,7 @@
 import { OWNER_HELP } from "./help.js";
 import { DEFAULT_HOUSE_RULES } from "./house-rules.js";
 import { cleanIban, cleanRevolut, ibanPretty, ownerPayment } from "./payment.js";
-import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive, bookingCheckinToken } from "./mail.js";
+import { mailSpa, mailSpaStaff, mailOwnerNew, mailGuest, mailConflict, mailOrder, mailGuestReset, mailVerifyCode, mailAdminCode, mailChat, mailInquiry, mailReview, mailCheckinReminder, mailGuestInfo, brevoKeepAlive, bookingCheckinToken } from "./mail.js";
 import restaurant from "../src/_data/restaurant.json";
 import passesDefault from "../src/_data/passes.json";
 import { parseIcal, buildIcal } from "./ical.js";
@@ -365,8 +365,61 @@ async function ownedProperty(env, a, slug) {
   return p;
 }
 
+// ---------- autentificare in doi pasi (cod pe email) ----------
+const TRUST_DAYS = 30;
+async function adminSessionToken(env, adminId) {
+  const token = randomHex();
+  await env.DB.prepare("INSERT INTO admin_sessions (token_hash, admin_id, expires_at) VALUES (?,?,?)")
+    .bind(await sha256(token), adminId, Date.now() + SESSION_DAYS * 86400000).run();
+  return token;
+}
+const maskEmail = (e) => String(e).replace(/^(.)(.*)(.@.*)$/, (_, a, mid, b) => a + "*".repeat(Math.min(mid.length, 6)) + b);
+// dupa parola corecta: dispozitivul de incredere intra direct, altfel trimitem un cod pe email
+async function adminSecondStep(env, a, b) {
+  const dev = String(b.device || "");
+  if (/^[a-f0-9]{64}$/.test(dev)) {
+    const t = await env.DB.prepare("SELECT 1 FROM admin_trusted_devices WHERE token_hash = ? AND admin_id = ? AND expires_at > ?")
+      .bind(await sha256(dev), a.id, Date.now()).first();
+    if (t) return { token: await adminSessionToken(env, a.id) };
+  }
+  await rateLimit(env, `2fa-send:${a.id}`, 6, 3600000);
+  const id = randomHex();
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM admin_login_codes WHERE admin_id = ? OR expires_at < ?").bind(a.id, Date.now()),
+    env.DB.prepare("INSERT INTO admin_login_codes (id_hash, admin_id, code_hash, expires_at) VALUES (?,?,?,?)")
+      .bind(await sha256(id), a.id, await sha256(`${id}:${code}`), Date.now() + 10 * 60000),
+  ]);
+  const sent = await mailAdminCode(env, a.email, code, b.lang === "en" ? "en" : "ro");
+  if (!sent) fail(502, "mail_failed");
+  return { needCode: true, challenge: id, sentTo: maskEmail(a.email) };
+}
+// al doilea pas: codul primit pe email; la "tine minte" primeste si un jeton de dispozitiv
+async function adminVerifyCode(env, b) {
+  const id = String(b.challenge || "");
+  if (!/^[a-f0-9]{64}$/.test(id)) fail(400, "code_invalid");
+  const row = await env.DB.prepare("SELECT * FROM admin_login_codes WHERE id_hash = ?").bind(await sha256(id)).first();
+  if (!row || row.expires_at < Date.now() || row.attempts >= 5) fail(401, "code_expired");
+  const code = String(b.code || "").replace(/\D/g, "");
+  if ((await sha256(`${id}:${code}`)) !== row.code_hash) {
+    await env.DB.prepare("UPDATE admin_login_codes SET attempts = attempts + 1 WHERE id_hash = ?").bind(row.id_hash).run();
+    fail(401, row.attempts + 1 >= 5 ? "code_expired" : "code_invalid");
+  }
+  await env.DB.prepare("DELETE FROM admin_login_codes WHERE id_hash = ?").bind(row.id_hash).run();
+  const out = { token: await adminSessionToken(env, row.admin_id) };
+  if (b.remember) {
+    const device = randomHex();
+    await env.DB.prepare("INSERT INTO admin_trusted_devices (token_hash, admin_id, expires_at) VALUES (?,?,?)")
+      .bind(await sha256(device), row.admin_id, Date.now() + TRUST_DAYS * 86400000).run();
+    out.device = device;
+  }
+  const a = await env.DB.prepare("SELECT email, role FROM admins WHERE id = ?").bind(row.admin_id).first();
+  return { ...out, email: a?.email, role: a?.role };
+}
+
 async function login(req, env) {
   const b = await readJson(req);
+  if (b.challenge) return json(await adminVerifyCode(env, b));
   const email = String(b.email || "").trim().toLowerCase();
   const lock = await env.DB.prepare("SELECT until FROM login_fails WHERE email = ?").bind(email).first();
   if (lock && lock.until > Date.now()) fail(429, "too_many_requests");
@@ -379,10 +432,8 @@ async function login(req, env) {
     fail(401, "bad_login");
   }
   await env.DB.prepare("DELETE FROM login_fails WHERE email = ?").bind(email).run();
-  const token = randomHex();
-  await env.DB.prepare("INSERT INTO admin_sessions (token_hash, admin_id, expires_at) VALUES (?,?,?)")
-    .bind(await sha256(token), a.id, Date.now() + SESSION_DAYS * 86400000).run();
-  return json({ token, email: a.email, role: a.role });
+  const r = await adminSecondStep(env, a, b);
+  return json(r.token ? { ...r, email: a.email, role: a.role } : r);
 }
 
 const adminProperty = (p, env) => ({
@@ -612,6 +663,7 @@ async function adminRoutes(req, env, ctx, parts) {
     await env.DB.batch([
       env.DB.prepare("UPDATE admins SET pass_hash = ? WHERE id = ?").bind(await makePassword(pw), a.id),
       env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ? AND token_hash != ?").bind(a.id, a.tokenHash),
+      env.DB.prepare("DELETE FROM admin_trusted_devices WHERE admin_id = ?").bind(a.id),
     ]);
     return json({ ok: true });
   }
@@ -2301,6 +2353,7 @@ async function guestRoutes(req, env, ctx, parts) {
   }
   if (first === "login" && req.method === "POST") {
     const b = await readJson(req);
+    if (b.challenge) return json({ ...(await adminVerifyCode(env, b)), admin: true });
     const email = String(b.email || "").trim().toLowerCase();
     const pw = String(b.password || "");
     const lock = await env.DB.prepare("SELECT until FROM login_fails WHERE email = ?").bind(email).first();
@@ -2319,11 +2372,8 @@ async function guestRoutes(req, env, ctx, parts) {
     }
     await env.DB.prepare("DELETE FROM login_fails WHERE email = ?").bind(email).run();
     if (g) return json({ token: await guestSession(env, g.id) });
-    // acelasi ecran de cont pentru toti: proprietarii si administratorii ajung in panou
-    const token = randomHex();
-    await env.DB.prepare("INSERT INTO admin_sessions (token_hash, admin_id, expires_at) VALUES (?,?,?)")
-      .bind(await sha256(token), a.id, Date.now() + SESSION_DAYS * 86400000).run();
-    return json({ token, admin: true });
+    // acelasi ecran de cont pentru toti: proprietarii si administratorii ajung in panou, dupa codul de pe email
+    return json({ ...(await adminSecondStep(env, a, b)), admin: true });
   }
   if (first === "forgot" && req.method === "POST") {
     const b = await readJson(req);

@@ -28,7 +28,7 @@
       status: { pending: "De confirmat", confirmed: "Confirmată", declined: "Refuzată", cancelled: "Anulată", expired: "Expirată" },
       logout: "Ieșire din cont", deleteOpen: "Șterge contul", deleteTitle: "Ștergi contul?",
       deleteText: "Contul și nivelul tău dispar definitiv. Rezervările rămân la proprietar, fără legătură cu contul.", deleteConfirm: "Șterge definitiv", cancel: "Renunță",
-      errors: { code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", bad_login: "Email sau parolă greșită.", too_many_requests: "Prea multe încercări. Revino puțin mai târziu.", email_taken: "Există deja un cont cu acest email.", invalid_email: "Adresa de email nu pare corectă.", invalid_name: "Scrie numele complet.", invalid_phone: "Numărul de telefon nu pare corect.", weak_password: "Parola trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", accept_required: "Bifează acordul pentru a continua.", reset_expired: "Linkul a expirat. Cere altul." },
+      errors: { code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", bad_login: "Email sau parolă greșită.", too_many_requests: "Prea multe încercări. Revino puțin mai târziu.", email_taken: "Există deja un cont cu acest email.", invalid_email: "Adresa de email nu pare corectă.", invalid_name: "Scrie numele complet.", invalid_phone: "Numărul de telefon nu pare corect.", weak_password: "Parola trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", accept_required: "Bifează acordul pentru a continua.", reset_expired: "Linkul a expirat. Cere altul.", mail_failed: "Nu am putut trimite emailul cu codul. Încearcă din nou peste câteva minute." },
       generic: "Nu am putut finaliza. Încearcă din nou.",
     },
     en: {
@@ -55,7 +55,7 @@
       status: { pending: "Pending", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled", expired: "Expired" },
       logout: "Sign out", deleteOpen: "Delete account", deleteTitle: "Delete your account?",
       deleteText: "Your account and level are permanently removed. Bookings stay with the owner, no longer linked to the account.", deleteConfirm: "Delete permanently", cancel: "Cancel",
-      errors: { code_invalid: "This code is not correct.", code_expired: "This code has expired. Please ask for another one.", bad_login: "Wrong email or password.", too_many_requests: "Too many attempts. Please come back a little later.", email_taken: "An account with this email already exists.", invalid_email: "This email address does not look right.", invalid_name: "Please enter your full name.", invalid_phone: "This phone number does not look right.", weak_password: "The password needs at least 8 characters, with at least one uppercase letter, one lowercase letter and one digit.", accept_required: "Please tick the consent box to continue.", reset_expired: "This link has expired. Please ask for a new one." },
+      errors: { code_invalid: "This code is not correct.", code_expired: "This code has expired. Please ask for another one.", bad_login: "Wrong email or password.", too_many_requests: "Too many attempts. Please come back a little later.", email_taken: "An account with this email already exists.", invalid_email: "This email address does not look right.", invalid_name: "Please enter your full name.", invalid_phone: "This phone number does not look right.", weak_password: "The password needs at least 8 characters, with at least one uppercase letter, one lowercase letter and one digit.", accept_required: "Please tick the consent box to continue.", reset_expired: "This link has expired. Please ask for a new one.", mail_failed: "We could not send the email with the code. Please try again in a few minutes." },
       generic: "We could not complete this. Please try again.",
     },
   }[lang];
@@ -107,7 +107,24 @@
     fill(form);
   }
 
-  function enter(data) {
+  // panoul proprietarilor: dupa parola, codul primit pe email (o data la 30 de zile pe acelasi dispozitiv)
+  const DEV = "gf_admin_device";
+  function showAdminCode(data, creds) {
+    const en = lang === "en";
+    authForm(en ? "Enter the code" : "Scrie codul",
+      en ? `We sent a 6-digit code to ${data.sentTo}. It is valid for 10 minutes.` : `Ți-am trimis un cod de 6 cifre pe ${data.sentTo}. E valabil 10 minute.`,
+      [field(en ? "Code from email" : "Codul din email", "code", { inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9 ]{6,7}", maxlength: "7" }),
+        h("label", { class: "acc-remember" }, h("input", { type: "checkbox", name: "remember", checked: true }), h("span", null, en ? " Remember this device for 30 days" : " Ține minte acest dispozitiv 30 de zile"))],
+      en ? "Sign in" : "Intră",
+      async (f) => enter(await call("login", "POST", { challenge: data.challenge, code: f.code, remember: !!f.remember })),
+      h("div", { class: "acc-links" }, link(en ? "Send a new code" : "Trimite alt cod", async () => {
+        try { const d = await call("login", "POST", creds); d.needCode ? showAdminCode(d, creds) : enter(d); } catch (e) { alert(e.message); }
+      })));
+  }
+
+  function enter(data, creds) {
+    if (data.needCode) { showAdminCode(data, creds); return; }
+    if (data.device) store.set(DEV, data.device);
     if (data.admin) {
       store.set("gf_admin_token", data.token);
       location.replace("/admin/");
@@ -124,7 +141,7 @@
   function showLogin(message) {
     authForm(T.loginTitle, message || T.loginSub,
       [field(T.email, "email", { type: "email", autocomplete: "username" }), field(T.password, "password", { type: "password", autocomplete: "current-password" })],
-      T.login, async (f) => enter(await call("login", "POST", f)),
+      T.login, async (f) => { const creds = { ...f, device: store.get(DEV) || undefined, lang }; enter(await call("login", "POST", creds), creds); },
       h("div", { class: "acc-links" }, link(T.noAccount, showRegister), link(T.forgot, showForgot)));
   }
 
