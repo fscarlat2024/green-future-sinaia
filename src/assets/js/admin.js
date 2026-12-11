@@ -106,7 +106,7 @@
     const pubUrl = (p) => p.dynamic ? `${en ? "/en/apartment/" : "/apartament/"}?p=${encodeURIComponent(p.slug)}` : `${en ? "/en/apartments/" : "/apartamente/"}${p.slug}/`;
     // apasat pe apartament: calendarul cu prețuri și închideri; pagina publică rămâne ca link mic dedesubt
     const row = (p) => h("div", { class: "pn-apt-wrap" },
-      h("button", { type: "button", class: "pn-apt pn-apt-link", "aria-label": `Calendar și prețuri pentru ${p.name}`, on: { click: () => go(() => renderSettings(p.slug)) } },
+      h("button", { type: "button", class: "pn-apt pn-apt-link", "aria-label": `Calendar și prețuri pentru ${p.name}`, on: { click: () => go(() => renderSettings(p.slug, "calendar")) } },
         h("div", { class: "adm-bk-top" }, h("b", null, p.name, h("span", { class: "pn-view" }, " · calendar și prețuri ›")), h("b", null, lei(p.revenue))),
         h("div", { class: "pn-bar", role: "img", "aria-label": `Ocupare ${p.occupancy}%` }, h("i", { style: `width:${p.occupancy}%` })),
         h("small", null, `${p.occupancy}% ocupare · ${p.nights} din ${d.days} nopți · luna trecută ${lei(p.prevRevenue)}`)),
@@ -877,8 +877,8 @@
       h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
         ev.preventDefault();
         const { slug } = await api("properties", "POST", listingBody(ev.currentTarget));
-        current = () => renderSettings(slug);
-        await renderSettings(slug);
+        current = () => renderSettings(slug, "edit");
+        await renderSettings(slug, "edit");
       }) } }, listingFields(), h("button", { class: "btn btn-primary", type: "submit" }, "Continuă cu pozele")));
   }
   // micsoreaza poza in browser, ca sa incapa si sa se incarce repede pe telefon
@@ -975,15 +975,29 @@
       h("button", { type: "button", class: "btn btn-ghost", on: { click: () => addRow() } }, "+ Adaugă o taxă"));
   }
 
-  async function renderSettings(slug) {
+  // apartament: intai alegi ce faci (editare sau calendar), apoi ecranul respectiv
+  async function renderSettings(slug, view) {
     const me = await api("me");
     if (!me.properties.length) { await renderApartments(); return; }
     slug = slug || me.properties[0].slug;
     const data = await api(`properties/${slug}`);
     const p = data.property;
+    const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };
+    const statusLine = p.dynamic ? h("p", null, h("span", { class: `mg-status ${p.status === "published" ? "is-confirmed" : "is-pending"}` }, STATUS_LABEL[p.status])) : null;
+    if (!view) {
+      fill(h("div", { class: "adm-head" }, h("h1", null, p.name)), statusLine,
+        h("div", { class: "pn-apts" },
+          h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "edit")) } },
+            h("span", null, h("b", null, "Editare apartament"), h("small", null, p.dynamic ? "Poze, descriere, facilități, regulament, informații pentru oaspeți" : "Facilități, regulament, informații pentru oaspeți")),
+            h("i", { "aria-hidden": "true" }, "›")),
+          h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "calendar")) } },
+            h("span", null, h("b", null, "Calendar și rezervări"), h("small", null, "Calendar, prețuri, reguli de rezervare, rezervările apartamentului")),
+            h("i", { "aria-hidden": "true" }, "›"))));
+      return;
+    }
     const input = (label, name, value, attrs) => h("label", { class: "bk-field" }, h("span", null, label), h("input", { name, value: value ?? "", ...attrs }));
     const check = (label, name, on) => h("label", { class: "bk-check" }, h("input", { type: "checkbox", name, checked: !!on }), h("span", null, label));
-    const reload = () => renderSettings(slug);
+    const reload = () => renderSettings(slug, view);
 
     const settings = h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
       ev.preventDefault();
@@ -1002,7 +1016,7 @@
       });
       reload();
     }) } },
-      h("h2", null, "Setări"),
+      h("h2", null, "Prețuri și reguli de rezervare"),
       check("Rezervările sunt active pe site", "active", p.active),
       check("Confirmare pe loc, fără aprobarea proprietarului", "instantBook", p.instantBook),
       check("Particip la Green Future Club: oaspeții Silver primesc 5%, iar cei Gold 10% din prețul nopților, din încasarea proprietarului", "loyalty", p.loyalty),
@@ -1122,10 +1136,21 @@ Contact gazdă: `;
         !p.guestInfo ? h("button", { type: "button", class: "btn btn-ghost", on: { click: () => { if (!infoText.value.trim() || confirm("Înlocuiești textul cu modelul?")) { infoText.value = INFO_MODEL; infoText.focus(); } } } }, "Folosește modelul") : null,
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează informațiile"), infoSay));
 
-    const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };
-    fill(h("div", { class: "adm-head" }, h("h1", null, p.name)),
-      p.dynamic ? h("p", null, h("span", { class: `mg-status ${p.status === "published" ? "is-confirmed" : "is-pending"}` }, STATUS_LABEL[p.status])) : null,
-      calendar, presentation, amenCard, settings, checkin, infoCard, rates, blocks, cal);
+    if (view === "edit") {
+      fill(h("div", { class: "adm-head" }, h("h1", null, p.name), h("p", null, "Editare apartament")), statusLine,
+        presentation, amenCard, checkin, infoCard);
+      return;
+    }
+    // rezervarile acestui apartament, de azi incolo; confirmarea si plata raman in tabul Rezervari
+    const { bookings } = await api("bookings");
+    const BK = { pending: "de confirmat", confirmed: "confirmată" };
+    const mine = bookings.filter((b) => b.property_slug === slug && b.checkout >= todayIso() && BK[b.status]).sort((a, b) => a.checkin.localeCompare(b.checkin));
+    const bookCard = h("section", { class: "adm-card" }, h("h2", null, "Rezervările apartamentului"),
+      mine.length ? mine.map((b) => h("div", { class: "adm-item" },
+        h("span", null, `${date(b.checkin)} – ${date(b.checkout)} · ${b.guest_name} · ${b.total} lei · `, h("span", { class: `mg-status is-${b.status}` }, BK[b.status])))) : h("p", { class: "adm-sub" }, "Nicio rezervare viitoare."),
+      h("button", { type: "button", class: "btn btn-ghost", on: { click: () => openTab("bookings") } }, "Toate rezervările ›"));
+    fill(h("div", { class: "adm-head" }, h("h1", null, p.name), h("p", null, "Calendar și rezervări")),
+      calendar, bookCard, settings, rates, blocks, cal);
   }
 
   // ---------- check-in-uri: buletin + regulament ----------
