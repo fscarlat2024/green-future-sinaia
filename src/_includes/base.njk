@@ -72,6 +72,7 @@
       <nav class="nav-links">
         {% if backLink %}<a href="{{ backLink }}" class="back-pill">&larr; <span class="hide-sm">{{ t.back_apts }}</span></a>{% endif %}
         <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a>
+        <a href="/evenimente-corporate-sinaia/">Corporate</a>
         <a href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}">Bistro</a>
         <a href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ "Piscină & Spa" if lang == "ro" else "Pool & Spa" }}</a><a href="{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}">Fitness</a>
         <a href="{{ home }}#sinaia" class="hide-sm">{{ t.nav_sinaia }}</a>
@@ -88,6 +89,7 @@
     </div>
     <nav class="m-nav" id="m-menu" aria-label="{{ 'Meniu' if lang == 'ro' else 'Menu' }}">
       <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a>
+      <a href="/evenimente-corporate-sinaia/">{{ "Evenimente corporate" if lang == "ro" else "Corporate events" }}</a>
       <a href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}">Bistro</a>
       <a href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ "Piscină & Spa" if lang == "ro" else "Pool & Spa" }}</a><a href="{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}">Fitness</a>
       <a href="{{ home }}#sinaia">{{ t.nav_sinaia }}</a>
