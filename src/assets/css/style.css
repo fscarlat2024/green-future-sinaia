@@ -1779,3 +1779,5 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
   .vg-grid::-webkit-scrollbar { display: none; }
   .vg-grid li { flex: 0 0 78%; height: 12.5rem; scroll-snap-align: start; }
 }
+.vg-top .vg { margin: 1.4rem 0 2rem; }
+.vg-top .vg-title { display: none; }
