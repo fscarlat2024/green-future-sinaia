@@ -1781,3 +1781,11 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 }
 .vg-top .vg { margin: 1.4rem 0 2rem; }
 .vg-top .vg-title { display: none; }
+/* spa: antet centrat deasupra galeriei (poza separata nu mai e nevoie, sunt pozele dedesubt) */
+#spa .pass-head { grid-template-columns: 1fr; justify-items: center; text-align: center; margin-bottom: 0; }
+#spa .pass-photo { display: none; }
+#spa .pass-head .sec-head { display: block; width: 100%; max-width: 62rem; margin-inline: auto; }
+#spa .pass-head .sec-head > * { max-width: 100%; }
+#spa .pass-head .sec-head p { margin-inline: auto; white-space: normal; max-width: 52rem; }
+#spa .status-note { margin-top: 1rem; display: inline-block; border-left: 0; border-top: 2px solid var(--accent); padding: .7rem 1.4rem; }
+#spa .spa-actions { justify-content: center; }
