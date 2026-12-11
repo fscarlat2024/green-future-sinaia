@@ -35,11 +35,9 @@
     d.innerHTML = '<div class="app-promo-card"><button type="button" class="app-promo-x" aria-label="' + T.later + '">&times;</button>' +
       '<img class="app-promo-icon" src="/assets/img/brand/icon-512.png" width="72" height="72" alt="">' +
       '<h2 id="app-promo-t">' + T.title + "</h2><p>" + T.text + "</p>" + btns +
-      '<button type="button" class="app-promo-later">' + T.later + '</button><span class="app-promo-bar"></span></div>';
-    // inchisa de om: nu mai apare 14 zile; disparuta singura dupa 10 s: mai apare peste o zi
-    var timer = setTimeout(function () { close(1); }, 10000);
+      '<button type="button" class="app-promo-later">' + T.later + '</button></div>';
+    // ramane deschisa pana o inchide omul; dupa inchidere nu mai apare 14 zile
     function close(days) {
-      clearTimeout(timer);
       try { localStorage.setItem(KEY, String(Date.now() + (days || 14) * 864e5)); } catch (e) {}
       d.classList.add("is-out");
       setTimeout(function () { d.remove(); }, 250);
