@@ -20,16 +20,6 @@ eleventyComputed:
   <div class="hero-photo" style="background-image:url('{{ site.heroImage }}')" aria-hidden="true"></div>
   <div class="hero-veil" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <div class="corp-band">
-      <a class="corp-main" href="{{ '/evenimente-corporate-sinaia/' if lang == 'ro' else 'tel:+40725230373' }}">
-        <span class="corp-kicker">{{ "Evenimente corporate" if lang == "ro" else "Corporate events" }}</span>
-        <span class="corp-text">{{ "Organizăm evenimente corporate și teambuilding la munte" if lang == "ro" else "We organise corporate events and team building in the mountains" }}</span>
-      </a>
-      <a class="corp-call" href="tel:+40725230373" aria-label="{{ 'Sună-o pe Valentina la 0725 230 373' if lang == 'ro' else 'Call Valentina on +40 725 230 373' }}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
-        <span><small>{{ "Detalii: Valentina" if lang == "ro" else "Details: Valentina" }}</small><b>0725 230 373</b></span>
-      </a>
-    </div>
     <h1>{{ site[lang].tagline }}</h1>
     <p class="lead">{{ site[lang].intro }}</p>
     <div class="hero-cta">
