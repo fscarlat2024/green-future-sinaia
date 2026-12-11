@@ -96,7 +96,7 @@
     // venit din ghid sau din paginile de cazare cu datele alese: completam formularul, cautam si ducem la lista
     const q = new URLSearchParams(location.search);
     if (q.has("checkin") || q.has("adults")) {
-      for (const k of ["checkin", "checkout", "adults", "children"]) if (q.get(k)) form.elements[k].value = q.get(k);
+      for (const k of ["checkin", "checkout", "adults", "children", "meals"]) if (q.get(k) && form.elements[k]) form.elements[k].value = q.get(k);
       form.elements.children.dispatchEvent(new Event("change"));
       if (form.elements.checkin.value) form.elements.checkout.min = form.elements.checkin.value;
       form.requestSubmit();
@@ -140,13 +140,15 @@
     const guests = String(adults + ages.filter((a) => a !== "0").length); // sub 2 ani nu ocupa loc
     msg.textContent = "";
     if (ages.some((a) => !a)) { clearResults(); msg.textContent = T.ages; return; }
+    const meals = form.elements.meals?.value || "";
+    const mealQs = meals ? { meals } : {};
     const guestQs = (n) => (String(n) === guests
-      ? { checkin, checkout, adults, children, ...(children ? { ages: ages.join(",") } : {}) }
-      : { checkin, checkout, guests: n });
+      ? { checkin, checkout, adults, children, ...(children ? { ages: ages.join(",") } : {}), ...mealQs }
+      : { checkin, checkout, guests: n, ...mealQs });
     if (!checkin && !checkout) {
       clearResults();
       document.body.classList.add("has-search");
-      const people = { adults, children, ...(children ? { ages: ages.join(",") } : {}) };
+      const people = { adults, children, ...(children ? { ages: ages.join(",") } : {}), ...mealQs };
       let fits = 0;
       for (const [slug, card] of cards) {
         const cap = capacities.get(slug);

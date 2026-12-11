@@ -10,9 +10,9 @@ intrebari:
 - q: Cât costă demipensiunea?
   a: '120 lei de persoană pe noapte, pentru mic dejun și cină. Copiii sub 2 ani nu plătesc.'
 - q: Cum rezerv cazare cu demipensiune în Sinaia?
-  a: 'La Studio Dandelion alegi datele în calendar și bifezi „Demipensiune” la Opțional. Totalul se actualizează imediat.'
+  a: 'La Studio Dandelion alegi datele în calendar și bifezi „Mic dejun” și „Cină” la Opțional. Împreună sunt demipensiunea, iar totalul se actualizează imediat.'
 - q: Pot lua doar micul dejun?
-  a: 'Da, la 55 lei de persoană pe noapte. Alegi fie micul dejun, fie demipensiunea, nu amândouă.'
+  a: 'Da, la 55 lei de persoană pe noapte. Poți lua doar micul dejun, doar cina (65 lei) sau amândouă, adică demipensiune (120 lei).'
 ---
 După o zi pe pârtie sau pe traseu, ultimul lucru pe care vrei să-l faci e să cauți un restaurant. Cu **demipensiune**, micul dejun și cina sunt rezolvate de la rezervare.
 
@@ -37,7 +37,7 @@ Copiii **sub 2 ani nu plătesc**. De la 2 ani, prețul e cel de adult.
 
 1. Deschide [Studio Dandelion](/apartamente/studio-dandelion/#rezervare) și alege sosirea și plecarea.
 2. Setează adulții și copiii (cu vârsta fiecăruia).
-3. La **Opțional**, bifează **Demipensiune (mic dejun + cină)**.
+3. La **Opțional**, bifează **Mic dejun** și **Cină**. Împreună fac demipensiunea, 120 lei de persoană pe noapte.
 4. Trimite rezervarea. Rezervi direct, fără comisionul platformelor.
 
 Ora mesei și detaliile ți le confirmă gazda după rezervare.

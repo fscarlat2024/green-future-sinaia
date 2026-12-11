@@ -1697,3 +1697,20 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 .foot-map-load { position: absolute; inset: 0; display: grid; place-content: center; gap: .3rem; width: 100%; border: 0; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; }
 .foot-map-load small { font-weight: 400; font-size: .75rem; color: var(--ink-soft); }
 .foot-map-load:hover { background: color-mix(in srgb, var(--surface) 50%, transparent); }
+
+/* Editare apartament: lista de setari, ca la Booking */
+.pn-prop-head { display: grid; justify-items: center; gap: .5rem; text-align: center; margin-bottom: 1.2rem; }
+.pn-prop-cover { width: 100%; max-height: 190px; object-fit: cover; border-radius: var(--radius); }
+.pn-prop-head h1 { margin: .4rem 0 0; }
+.pn-prop-head p { margin: 0; }
+.pn-prop-link { color: var(--accent); font-weight: 600; }
+.pn-menu-title { margin: 0 0 .6rem; font-size: 1.15rem; }
+.pn-menu { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.pn-menu-row { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1rem 1.1rem; background: none; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); font: inherit; text-align: left; cursor: pointer; }
+.pn-menu-row:last-child { border-bottom: 0; }
+.pn-menu-row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.pn-menu-row svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-soft); }
+.pn-menu-row > span { flex: 1; display: grid; gap: .15rem; min-width: 0; }
+.pn-menu-row b { font-weight: 500; font-size: 1.02rem; }
+.pn-menu-row small { color: var(--muted); }
+.pn-menu-row i { font-style: normal; font-size: 1.5rem; color: var(--muted); }

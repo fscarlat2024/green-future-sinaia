@@ -185,9 +185,10 @@ async function quote(env, p, checkin, checkout, guests, deal, opts = {}) {
   // taxe alese de oaspete (pe sejur sau pe noapte); nu intra la reducere
   const fees = extraFeesOf(p);
   let chosen = [...new Set((Array.isArray(opts.extras) ? opts.extras : []).map(Number))].filter((i) => Number.isInteger(i) && fees[i]);
-  // mesele (pe persoana / noapte, ex. mic dejun sau demipensiune) se exclud intre ele: ramane ultima aleasa
-  const meals = chosen.filter((i) => fees[i].per === "person_night");
-  if (meals.length > 1) chosen = chosen.filter((i) => fees[i].per !== "person_night" || i === meals[meals.length - 1]);
+  // mesele simple (mic dejun, cina) se pot lua impreuna; un pachet (demipensiune, pensiune completa) le exclude pe celelalte
+  const isPkg = (x) => x.per === "person_night" && /pensiune|all.?inclusive/i.test(x.name);
+  const pkgs = chosen.filter((i) => isPkg(fees[i]));
+  if (pkgs.length) chosen = chosen.filter((i) => fees[i].per !== "person_night" || i === pkgs[pkgs.length - 1]);
   // la mese platesc toti oaspetii, mai putin copiii sub 2 ani
   const eaters = adults + ages.filter((a) => a >= 2).length + Math.max(0, guests - adults - ages.length);
   const feeAmount = (x) => (x.per === "night" ? x.amount * nights : x.per === "person_night" ? x.amount * nights * eaters : x.amount);

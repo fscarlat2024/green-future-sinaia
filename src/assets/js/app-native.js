@@ -1,6 +1,13 @@
 // Ruleaza doar in aplicatia iOS: inregistreaza telefonul pentru notificari si pune bara de jos.
 (function () {
   if (!window.GF_NATIVE) return;
+  // proprietarul logat: la deschiderea aplicatiei mergem direct in panou, la Acasa (nu pe prima pagina a site-ului)
+  try {
+    if (!sessionStorage.getItem("gf_launched")) {
+      sessionStorage.setItem("gf_launched", "1");
+      if (localStorage.getItem("gf_admin_token") && /^\/(en\/)?$/.test(location.pathname) && !location.search && !location.hash) { location.replace("/admin/"); return; }
+    }
+  } catch {}
   const root = document.documentElement;
   const en = root.lang === "en";
   root.classList.add("gf-app");

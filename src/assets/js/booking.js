@@ -267,7 +267,9 @@
       ...fees.map((x, i) => h("label", null,
         h("input", { type: "checkbox", checked: state.extras.includes(i), on: { change: (ev) => {
           // mesele (mic dejun, demipensiune) se exclud: bifarea uneia o debifeaza pe cealalta
-          const keep = x.per === "person_night" ? state.extras.filter((k) => fees[k]?.per !== "person_night") : state.extras;
+          // mic dejun si cina se pot lua impreuna; un pachet (demipensiune) le exclude pe celelalte mese
+          const meal = (y) => y?.per === "person_night", pkg = (y) => meal(y) && /pensiune|all.?inclusive/i.test(y.name);
+          const keep = !meal(x) ? state.extras : pkg(x) ? state.extras.filter((k) => !meal(fees[k])) : state.extras.filter((k) => !pkg(fees[k]));
           state.extras = ev.target.checked ? [...keep, i] : state.extras.filter((k) => k !== i);
           if (state.checkout) loadQuote(); else renderSide();
         } } }),
@@ -539,6 +541,16 @@
       const qAges = (q.get("ages") || "").split(",").map((a) => (a === "0" || (Number(a) >= 2 && Number(a) <= 14) ? String(Number(a)) : ""));
       state.ages = Array.from({ length: state.children }, (_, i) => qAges[i] || "");
     } else if (guests > 0) state.adults = Math.max(1, Math.min(guests, state.property.capacity));
+    // masa aleasa in cautare: mic dejun sau mic dejun + cina, daca apartamentul le ofera
+    const qm = q.get("meals");
+    if (qm === "breakfast" || qm === "half") {
+      const fees = state.property.extraFees || [];
+      const find = (re) => fees.findIndex((x) => x.per === "person_night" && re.test(x.name) && !/pensiune/i.test(x.name));
+      const pkg = fees.findIndex((x) => x.per === "person_night" && /demipensiune|half.?board/i.test(x.name));
+      const bf = find(/mic dejun|breakfast/i), din = find(/cin[aă]|dinner/i);
+      if (qm === "breakfast" && bf >= 0) state.extras = [bf];
+      else if (qm === "half") state.extras = bf >= 0 && din >= 0 ? [bf, din] : pkg >= 0 ? [pkg] : bf >= 0 ? [bf] : [];
+    }
     if (state.days.has(inD) && canCheckIn(inD)) {
       state.checkin = inD;
       state.month = monthKey(inD);

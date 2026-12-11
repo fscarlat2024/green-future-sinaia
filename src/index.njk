@@ -31,6 +31,7 @@ eleventyComputed:
       <label><span>{{ t.bk_checkout }}</span><input type="date" name="checkout" required></label>
       <label><span>{{ t.bk_adults }}</span><select name="adults">{% for n in [1,2,3,4,5,6,7,8] %}<option value="{{ n }}"{% if n == 2 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
       <label><span>{{ t.bk_children }}</span><select name="children">{% for n in [0,1,2,3,4,5,6] %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+      <label><span>{{ "Masă" if lang == "ro" else "Meals" }}</span><select name="meals"><option value="">{{ "Fără masă" if lang == "ro" else "No meals" }}</option><option value="breakfast">{{ "Mic dejun" if lang == "ro" else "Breakfast" }}</option><option value="half">{{ "Mic dejun + cină" if lang == "ro" else "Breakfast + dinner" }}</option></select></label>
       <button class="btn btn-ochre btn-lg" type="submit">{{ t.bk_search }}</button>
       <p class="search-msg" id="search-msg" role="status"></p>
     </form>
