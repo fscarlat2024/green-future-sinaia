@@ -1781,10 +1781,29 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 }
 .vg-top .vg { margin: 1.4rem 0 2rem; }
 .vg-top .vg-title { display: none; }
-/* spa si sala: titlu, film, apoi descrierea, anuntul si butoanele, toate centrate */
-.pass-title { text-align: center; margin: 0; padding-top: 2.6rem; font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.1; }
-.pool-video { margin-top: 1.4rem !important; margin-bottom: 1.6rem !important; }
-.pass-intro { text-align: center; max-width: 52rem; margin: 0 auto 2.5rem; }
+/* spa si sala: filmul sus, pe toata latimea, cu titlul scris peste film care apare si apoi se stinge */
+section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
+.pass-hero { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(360px, 56.25vw, 80vh); overflow: hidden; background: #000; }
+.pass-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); animation: phZoom 9s cubic-bezier(.2,.6,.2,1) forwards; }
+.pass-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 32%; background: linear-gradient(to top, var(--ground), transparent); pointer-events: none; }
+.pass-hero-cap { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 1.5rem; text-align: center; color: #fff;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.62) 0%, rgba(0,0,0,.34) 45%, rgba(0,0,0,.08) 80%);
+  animation: phCapOut 1.4s cubic-bezier(.6,0,.3,1) 4.6s forwards; }
+.ph-eyebrow { font-size: clamp(.68rem, 1.1vw, .82rem); letter-spacing: .42em; text-transform: uppercase; color: #F0D48F; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 2px 18px rgba(0,0,0,.6); opacity: 0; animation: phUp 1s ease .35s forwards; }
+.ph-title { margin: 0; font-size: clamp(2.8rem, 7.4vw, 6.4rem); font-weight: 500; line-height: 1; letter-spacing: -.01em; color: #fff; text-shadow: 0 6px 40px rgba(0,0,0,.45); opacity: 0; filter: blur(14px); animation: phTitle 1.6s cubic-bezier(.2,.7,.2,1) .6s forwards; }
+.ph-line { display: block; width: clamp(80px, 12vw, 160px); height: 1px; background: linear-gradient(90deg, transparent, #E6C77D, transparent); transform: scaleX(0); animation: phLine 1.1s ease 1.4s forwards; }
+@keyframes phZoom { to { transform: scale(1); } }
+@keyframes phUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes phTitle { from { opacity: 0; filter: blur(14px); letter-spacing: .14em; transform: scale(1.04); } to { opacity: 1; filter: blur(0); letter-spacing: -.01em; transform: none; } }
+@keyframes phLine { to { transform: scaleX(1); } }
+@keyframes phCapOut { to { opacity: 0; filter: blur(8px); transform: translateY(-18px); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .pass-hero video { animation: none; transform: none; }
+  .ph-eyebrow, .ph-title, .ph-line { animation: none; opacity: 1; filter: none; transform: none; }
+  .pass-hero-cap { animation: phFade .6s ease 4s forwards; }
+  @keyframes phFade { to { opacity: 0; visibility: hidden; } }
+}
+.pass-intro { text-align: center; max-width: 52rem; margin: 1.8rem auto 2.5rem; }
 .pass-intro p { margin-inline: auto; white-space: normal; }
 .pass-intro .status-note { margin-top: 1rem; display: inline-block; border-left: 0; border-top: 2px solid var(--accent); padding: .7rem 1.4rem; }
 .pass-intro .spa-actions { justify-content: center; margin-top: 1.4rem; }
