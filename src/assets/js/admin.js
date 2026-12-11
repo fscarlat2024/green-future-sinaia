@@ -1265,7 +1265,7 @@ Contact gazdă: `;
         const plans = h("div", { class: "pass-edit-list" }, g.plans.map((p, idx) => h("div", { class: "adm-card pass-edit" },
           h("div", { class: "adm-row" }, inp(p, "name_ro", "Nume"), inp(p, "name_en", "Nume în engleză")),
           h("div", { class: "adm-row" }, inp(p, "period_ro", "Perioadă (ex. luni – joi)"), inp(p, "period_en", "Perioadă în engleză")),
-          h("div", { class: "adm-row" }, inp(p, "adult", "Preț adulți (lei)", { type: "number", min: 0 }), inp(p, "other", `Preț ${SECOND[g.id]} (lei)`, { type: "number", min: 0 })),
+          h("div", { class: "adm-row" }, inp(p, "adult", "Preț adulți (lei)", { type: "number", min: 0 }), inp(p, "other", `Preț ${SECOND[g.id]} (lei, 0 = nu se afișează)`, { type: "number", min: 0 })),
           h("div", { class: "adm-actions" },
             h("label", { class: "bk-check" }, h("input", { type: "checkbox", checked: !!p.featured, on: { change: (e) => { p.featured = e.target.checked; } } }), h("span", null, "Evidențiat")),
             h("button", { type: "button", class: "btn btn-ghost", on: { click: () => { if (confirm("Ștergi abonamentul?")) { g.plans.splice(idx, 1); draw(); } } } }, "Șterge")))));

@@ -1557,7 +1557,7 @@ function passesFromDefault() {
   return {
     groups: d.groups.map((g) => ({
       id: g.id, desc_ro: g.ro.desc, desc_en: g.en.desc, status_ro: g.ro.status || "", status_en: g.en.status || "",
-      plans: g.plans.map((p) => ({ id: p.id, adult: p.adult, other: p.other, featured: !!p.featured, name_ro: p.ro.name, name_en: p.en.name, period_ro: p.ro.period, period_en: p.en.period })),
+      plans: g.plans.map((p) => ({ id: p.id, adult: p.adult, other: p.other, featured: !!p.featured, second: p.second || "", name_ro: p.ro.name, name_en: p.en.name, period_ro: p.ro.period, period_en: p.en.period })),
     })),
     extras: d.extras.map((e) => ({ price: e.price, ro: e.ro, en: e.en })),
   };
@@ -1576,7 +1576,7 @@ function cleanPasses(b) {
     plans: (Array.isArray(g.plans) ? g.plans : []).slice(0, 20).map((p, i) => {
       const name_ro = str(p.name_ro, 80);
       if (!name_ro) fail(400, "invalid_name");
-      return { id: str(p.id, 40) || `${g.id}-${i}`, adult: price(p.adult), other: price(p.other), featured: !!p.featured,
+      return { id: str(p.id, 40) || `${g.id}-${i}`, adult: price(p.adult), other: price(p.other), featured: !!p.featured, second: ["children", "students"].includes(p.second) ? p.second : "",
         name_ro, name_en: str(p.name_en, 80) || name_ro, period_ro: str(p.period_ro, 80), period_en: str(p.period_en, 80) || str(p.period_ro, 80) };
     }),
   }));

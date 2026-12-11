@@ -21,11 +21,12 @@
       box.replaceChildren(...g.plans.map((p) => {
         const a = el("article", `plan${p.featured ? " is-featured" : ""}`);
         const price = el("div", "plan-price");
-        price.append(el("b", null, String(p.adult)), ` ${L.unit} `, el("small", null, L.adults));
+        price.append(el("b", null, String(p.adult)), ` ${L.unit} `, el("small", null, p.other ? L.adults : (lang === "en" ? "per person" : "de persoană")));
         const btn = el("button", "btn btn-pay", L.pay);
         btn.type = "button"; btn.disabled = true; btn.setAttribute("aria-describedby", soonId);
-        a.append(el("h3", null, p[`name_${lang}`] || p.name_ro), el("span", "plan-period", p[`period_${lang}`] || p.period_ro), price,
-          el("div", "plan-other", `${p.other} ${L.unit} ${second}`), btn, el("span", "plan-soon", L.soon));
+        a.append(el("h3", null, p[`name_${lang}`] || p.name_ro), el("span", "plan-period", p[`period_${lang}`] || p.period_ro), price);
+        if (p.other) a.append(el("div", "plan-other", `${p.other} ${L.unit} ${L[p.second] || second}`));
+        a.append(btn, el("span", "plan-soon", L.soon));
         return a;
       }));
     }

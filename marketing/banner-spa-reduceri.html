@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Cormorant;src:url(cormorant-garamond-normal-latin-ext.woff2),url(cormorant-garamond-normal-latin.woff2);font-weight:300 700}
+@font-face{font-family:CormorantI;src:url(cormorant-garamond-italic-latin-ext.woff2),url(cormorant-garamond-italic-latin.woff2);font-style:italic}
+@font-face{font-family:Figtree;src:url(figtree-normal-latin-ext.woff2),url(figtree-normal-latin.woff2);font-weight:300 900}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:#0c130e;font-family:Figtree;color:#F1EDE3}
+.photo{position:absolute;inset:0 0 auto 0;height:760px;background:url(hero-pool.jpg) center/cover}
+.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,19,14,.6) 0%,rgba(12,19,14,.05) 30%,rgba(12,19,14,.15) 55%,#0c130e 100%)}
+.logo{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:230px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.5))}
+.content{position:absolute;top:600px;left:70px;right:70px;text-align:center}
+.eyebrow{display:inline-block;font-size:19px;letter-spacing:.32em;text-transform:uppercase;color:#D8B870;border:1px solid rgba(216,184,112,.55);padding:10px 22px;border-radius:40px;background:rgba(12,19,14,.55)}
+h1{font-family:Cormorant;font-weight:500;font-size:86px;line-height:1.02;margin:26px 0 8px}
+h1 em{font-family:CormorantI;font-style:italic;color:#D8B870}
+.sub{font-size:25px;color:#C4C2B5;font-weight:300}
+.cards{display:flex;gap:26px;margin-top:48px}
+.card{flex:1;border:1px solid rgba(216,184,112,.4);border-radius:22px;padding:38px 28px 36px;background:linear-gradient(160deg,rgba(216,184,112,.13),rgba(216,184,112,.03))}
+.pct{font-family:Cormorant;font-weight:600;font-size:140px;line-height:.9;color:#E3C27A}
+.pct small{font-size:60px}
+.who{font-size:29px;font-weight:600;margin-top:12px}
+.det{font-size:20px;color:#B9B7AA;margin-top:8px;line-height:1.4}
+.foot{position:absolute;bottom:46px;left:70px;right:70px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(241,237,227,.14);padding-top:26px}
+.foot b{display:block;font-size:24px;font-weight:600}
+.foot span{font-size:19px;color:#9a9c90}
+.qr{display:flex;align-items:center;gap:16px;text-align:right}
+.qr img{width:92px;height:92px;background:#fff;padding:7px;border-radius:12px}
+</style></head><body>
+<div class="photo"></div>
+<img class="logo" src="logo-full.png">
+<div class="content">
+ <span class="eyebrow">Attitude Wellness · Piscină &amp; Spa</span>
+ <h1>Reduceri la <em>piscină și spa</em></h1>
+ <p class="sub">Piscina interioară, saunele și cada cu hidromasaj din Green Future Sinaia</p>
+ <div class="cards">
+  <div class="card"><div class="pct">15<small>%</small></div><div class="who">Proprietari fideli</div><div class="det">care au folosit centrul spa în 2026, aplicată la recepție pe baza istoricului de vizite</div></div>
+  <div class="card"><div class="pct">10<small>%</small></div><div class="who">Turiști prin aplicație</div><div class="det">pentru oaspeții care vin prin aplicația nouă Green Future Sinaia</div></div>
+ </div>
+</div>
+<div class="foot"><div><b>greenfuturesinaia.com</b><span>Str. Walter Mărăcineanu nr. 20, Sinaia</span></div>
+<div class="qr"><div><b>Descarcă aplicația</b><span>iPhone &amp; Android</span></div><img src="qr-app.png"></div></div>
+</body></html>

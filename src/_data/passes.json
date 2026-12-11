@@ -14,9 +14,9 @@
     "children": "copii",
     "students": "elevi",
     "unit": "lei",
-    "extrasTitle": "Masaj și închirieri",
+    "extrasTitle": "Masaj, închirieri și accesorii",
     "massageNote": "Programare cu cel puțin 24 de ore înainte.",
-    "childNote": "Copiii peste 4 ani au acces însoțiți de un adult."
+    "childNote": "Prețul pentru copii se aplică sub 10 ani. Copiii peste 4 ani au acces însoțiți de un adult."
   },
   "en": {
     "eyebrow": "Attitude Wellness · Passes",
@@ -30,44 +30,237 @@
     "children": "children",
     "students": "students",
     "unit": "lei",
-    "extrasTitle": "Massage and rentals",
+    "extrasTitle": "Massage, rentals and accessories",
     "massageNote": "Book at least 24 hours in advance.",
-    "childNote": "Children over 4 have access with an adult."
+    "childNote": "Children’s prices apply under 10 years old. Children over 4 have access with an adult."
   },
   "groups": [
     {
       "id": "spa",
       "img": "/assets/img/complex/pool.jpg",
       "second": "children",
-      "ro": { "name": "Piscină și spa", "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață.", "status": "Spa-ul este închis temporar pentru reparații." },
-      "en": { "name": "Pool and spa", "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, a hydromassage tub and an ice fountain.", "status": "The spa is temporarily closed for repairs." },
+      "ro": {
+        "name": "Piscină și spa",
+        "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață. Deschis zilnic, între 9 și 21. Papucii sunt incluși în preț.",
+        "status": "Spa-ul este închis temporar pentru reparații."
+      },
+      "en": {
+        "name": "Pool and spa",
+        "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, a hydromassage tub and an ice fountain. Open daily, from 9 to 21. Slippers are included in the price.",
+        "status": "The spa is temporarily closed for repairs."
+      },
       "plans": [
-        { "id": "spa-zi", "adult": 90, "other": 60, "ro": { "name": "Intrare", "period": "luni – joi" }, "en": { "name": "Single entry", "period": "Monday – Thursday" } },
-        { "id": "spa-weekend", "adult": 120, "other": 80, "ro": { "name": "Intrare", "period": "vineri – duminică" }, "en": { "name": "Single entry", "period": "Friday – Sunday" } },
-        { "id": "spa-8-lj", "adult": 550, "other": 480, "ro": { "name": "Abonament 8 intrări", "period": "pe lună, luni – joi" }, "en": { "name": "8-entry pass", "period": "per month, Monday – Thursday" } },
-        { "id": "spa-8", "adult": 800, "other": 700, "featured": true, "ro": { "name": "Abonament 8 intrări", "period": "pe lună, luni – duminică" }, "en": { "name": "8-entry pass", "period": "per month, Monday – Sunday" } }
+        {
+          "id": "spa-zi",
+          "adult": 100,
+          "other": 70,
+          "ro": {
+            "name": "Intrare 4 ore",
+            "period": "luni – joi"
+          },
+          "en": {
+            "name": "4-hour entry",
+            "period": "Monday – Thursday"
+          }
+        },
+        {
+          "id": "spa-weekend",
+          "adult": 120,
+          "other": 90,
+          "ro": {
+            "name": "Intrare 4 ore",
+            "period": "vineri – duminică"
+          },
+          "en": {
+            "name": "4-hour entry",
+            "period": "Friday – Sunday"
+          }
+        },
+        {
+          "id": "spa-8-lj",
+          "adult": 640,
+          "other": 500,
+          "ro": {
+            "name": "Abonament 8 intrări",
+            "period": "pe lună, luni – joi"
+          },
+          "en": {
+            "name": "8-entry pass",
+            "period": "per month, Monday – Thursday"
+          }
+        },
+        {
+          "id": "spa-8",
+          "adult": 700,
+          "other": 570,
+          "featured": true,
+          "ro": {
+            "name": "Abonament 8 intrări",
+            "period": "pe lună, luni – duminică"
+          },
+          "en": {
+            "name": "8-entry pass",
+            "period": "per month, Monday – Sunday"
+          }
+        },
+        {
+          "id": "inot-ora",
+          "adult": 70,
+          "other": 0,
+          "ro": {
+            "name": "Înot",
+            "period": "o oră"
+          },
+          "en": {
+            "name": "Swimming",
+            "period": "one hour"
+          }
+        },
+        {
+          "id": "sauna-ora",
+          "adult": 50,
+          "other": 0,
+          "ro": {
+            "name": "Saună",
+            "period": "o oră"
+          },
+          "en": {
+            "name": "Sauna",
+            "period": "one hour"
+          }
+        },
+        {
+          "id": "inot-8",
+          "adult": 450,
+          "other": 350,
+          "second": "students",
+          "ro": {
+            "name": "Abonament înot",
+            "period": "8 ședințe de o oră"
+          },
+          "en": {
+            "name": "Swimming pass",
+            "period": "8 one-hour sessions"
+          }
+        }
       ]
     },
     {
       "id": "sala",
       "img": "/assets/img/complex/gym.jpg",
       "second": "students",
-      "ro": { "name": "Sală de fitness", "desc": "Zonă de greutăți libere, aparate pentru toate grupele musculare și zonă cardio. Deschisă zilnic, între 8 și 21.", "status": "" },
-      "en": { "name": "Fitness room", "desc": "Free weights, machines for every muscle group and a cardio area. Open daily, from 8 to 21.", "status": "" },
+      "ro": {
+        "name": "Sală de fitness",
+        "desc": "Zonă de greutăți libere, aparate pentru toate grupele musculare și zonă cardio. Deschisă zilnic, între 9 și 21. Accesul în sală este permis de la 14 ani.",
+        "status": ""
+      },
+      "en": {
+        "name": "Fitness room",
+        "desc": "Free weights, machines for every muscle group and a cardio area. Open daily, from 9 to 21. Access to the gym is from age 14.",
+        "status": ""
+      },
       "plans": [
-        { "id": "sala-zi", "adult": 50, "other": 40, "ro": { "name": "Intrare o zi", "period": "acces pentru o zi" }, "en": { "name": "Day entry", "period": "one day of access" } },
-        { "id": "sala-luna", "adult": 300, "other": 250, "featured": true, "ro": { "name": "Abonament fitness", "period": "pe lună" }, "en": { "name": "Fitness pass", "period": "per month" } },
-        { "id": "combo-lj", "adult": 800, "other": 750, "ro": { "name": "Fitness + spa", "period": "abonament, luni – joi" }, "en": { "name": "Fitness + spa", "period": "pass, Monday – Thursday" } },
-        { "id": "combo", "adult": 1050, "other": 1000, "ro": { "name": "Fitness + spa", "period": "abonament, luni – duminică" }, "en": { "name": "Fitness + spa", "period": "pass, Monday – Sunday" } }
+        {
+          "id": "sala-zi",
+          "adult": 50,
+          "other": 40,
+          "ro": {
+            "name": "Intrare o zi",
+            "period": "acces pentru o zi"
+          },
+          "en": {
+            "name": "Day entry",
+            "period": "one day of access"
+          }
+        },
+        {
+          "id": "sala-luna",
+          "adult": 300,
+          "other": 250,
+          "featured": true,
+          "ro": {
+            "name": "Abonament fitness",
+            "period": "pe lună, luni – duminică"
+          },
+          "en": {
+            "name": "Fitness pass",
+            "period": "per month, Monday – Sunday"
+          }
+        },
+        {
+          "id": "combo-lj",
+          "adult": 850,
+          "other": 750,
+          "ro": {
+            "name": "Spa 8 intrări + fitness",
+            "period": "pe lună, luni – joi"
+          },
+          "en": {
+            "name": "Spa 8 entries + fitness",
+            "period": "per month, Monday – Thursday"
+          }
+        },
+        {
+          "id": "combo",
+          "adult": 1050,
+          "other": 950,
+          "ro": {
+            "name": "Spa 8 intrări + fitness",
+            "period": "pe lună, luni – duminică"
+          },
+          "en": {
+            "name": "Spa 8 entries + fitness",
+            "period": "per month, Monday – Sunday"
+          }
+        }
       ]
     }
   ],
   "extras": [
-    { "price": 250, "ro": "Masaj de relaxare, 50 min", "en": "Relaxation massage, 50 min" },
-    { "price": 300, "ro": "Masaj terapeutic, 1 h 30 min", "en": "Therapeutic massage, 1 h 30 min" },
-    { "price": 10, "ro": "Prosop", "en": "Towel" },
-    { "price": 20, "ro": "Halat", "en": "Bathrobe" },
-    { "price": 35, "ro": "Ochelari de înot", "en": "Swimming goggles" },
-    { "price": 10, "ro": "Cască de înot", "en": "Swim cap" }
+    {
+      "price": 250,
+      "ro": "Masaj de relaxare, 50 min",
+      "en": "Relaxation massage, 50 min"
+    },
+    {
+      "price": 300,
+      "ro": "Masaj terapeutic, 1 h 30 min",
+      "en": "Therapeutic massage, 1 h 30 min"
+    },
+    {
+      "price": 10,
+      "ro": "Prosop, închiriere",
+      "en": "Towel, rental"
+    },
+    {
+      "price": 20,
+      "ro": "Halat, închiriere",
+      "en": "Bathrobe, rental"
+    },
+    {
+      "price": 5,
+      "ro": "Cască de înot, închiriere",
+      "en": "Swim cap, rental"
+    },
+    {
+      "price": 10,
+      "ro": "Ochelari de înot, închiriere",
+      "en": "Swimming goggles, rental"
+    },
+    {
+      "price": 80,
+      "ro": "Cască de înot, de vânzare",
+      "en": "Swim cap, for sale"
+    },
+    {
+      "price": 35,
+      "ro": "Ochelari de înot, de vânzare",
+      "en": "Swimming goggles, for sale"
+    },
+    {
+      "price": 35,
+      "ro": "Aripioare de înot, de vânzare",
+      "en": "Swim fins, for sale"
+    }
   ]
 }
