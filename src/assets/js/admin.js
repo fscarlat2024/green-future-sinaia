@@ -989,6 +989,7 @@
     people: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 15.2c.9-.6 1.900-.9 3-.9 2.3 0 4 1.400 4.500 4.200"/>',
     rules: '<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.500 2.600 3.500 5.300 3.500 8.500S14.5 17.900 12 20.500C9.500 17.900 8.500 15.200 8.500 12S9.500 6.100 12 3.500z"/>',
   };
   // apartament: intai alegi ce faci (editare sau calendar), apoi ecranul respectiv
@@ -1000,17 +1001,6 @@
     const p = data.property;
     const STATUS_LABEL = { draft: "Ciornă, nu apare pe site", pending: "Așteaptă aprobarea", published: "Publicat" };
     const statusLine = p.dynamic ? h("p", null, h("span", { class: `mg-status ${p.status === "published" ? "is-confirmed" : "is-pending"}` }, STATUS_LABEL[p.status])) : null;
-    if (!view) {
-      fill(h("div", { class: "adm-head" }, h("h1", null, p.name)), statusLine,
-        h("div", { class: "pn-apts" },
-          h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "edit")) } },
-            h("span", null, h("b", null, "Editare apartament"), h("small", null, p.dynamic ? "Poze, descriere, prețuri și persoane, regulament" : "Poze, facilități, prețuri și persoane, regulament")),
-            h("i", { "aria-hidden": "true" }, "›")),
-          h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "calendar")) } },
-            h("span", null, h("b", null, "Calendar și rezervări"), h("small", null, "Calendar, prețuri pe perioade, rezervările apartamentului")),
-            h("i", { "aria-hidden": "true" }, "›"))));
-      return;
-    }
     const input = (label, name, value, attrs) => h("label", { class: "bk-field" }, h("span", null, label), h("input", { name, value: value ?? "", ...attrs }));
     const check = (label, name, on) => h("label", { class: "bk-check" }, h("input", { type: "checkbox", name, checked: !!on }), h("span", null, label));
     const reload = () => renderSettings(slug, view, sub);
@@ -1151,16 +1141,33 @@ Contact gazdă: `;
         !p.guestInfo ? h("button", { type: "button", class: "btn btn-ghost", on: { click: () => { if (!infoText.value.trim() || confirm("Înlocuiești textul cu modelul?")) { infoText.value = INFO_MODEL; infoText.focus(); } } } }, "Folosește modelul") : null,
         h("button", { class: "btn btn-primary", type: "submit" }, "Salvează informațiile"), infoSay));
 
-    if (view === "edit") {
+    if (view !== "calendar") {
       // ca la Booking: o lista de sectiuni, fiecare se deschide pe pagina ei
       const listing = p.dynamic ? listingEditor(p, slug, reload) : null;
       const en = window.gfAdminLang === "en";
       const pub = p.dynamic ? `${en ? "/en/apartment/" : "/apartament/"}?p=${encodeURIComponent(p.slug)}` : `${en ? "/en/apartments/" : "/apartamente/"}${p.slug}/`;
+      // descrierea paginii fixe (Studio Dandelion): textul inlocuieste pe cel din pagina, in romana si (tradus automat) in engleza
+      const descCard = () => {
+        const say = h("p", { role: "status" });
+        const tag = h("input", { name: "tagline", maxlength: 160, value: p.tagline || "" });
+        const desc = h("textarea", { name: "description", rows: 12, maxlength: 4000 });
+        desc.value = p.description || "";
+        return h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
+          ev.preventDefault();
+          await api(`properties/${slug}/text`, "PUT", { tagline: tag.value, description: desc.value });
+          say.textContent = "Descrierea a fost salvată. Apare pe pagina apartamentului; în engleză se traduce singură în câteva minute.";
+        }) } },
+          h("label", { class: "bk-field" }, h("span", null, "O frază scurtă (sub numele apartamentului)"), tag),
+          h("label", { class: "bk-field" }, h("span", null, "Descrierea (un rând gol între paragrafe)"), desc),
+          h("button", { class: "btn btn-primary", type: "submit" }, "Salvează descrierea"), say);
+      };
       const SECTIONS = [
+        { key: "calendar", icon: "cal", label: "Calendar și rezervări", hint: "Zile libere, prețuri pe perioade, rezervări" },
         { key: "photos", icon: "photo", label: "Poze", hint: "Adaugă, șterge, alege prima poză", card: () => photoEditor(p, slug, reload) },
         p.dynamic
           ? { key: "listing", icon: "pen", label: "Nume, descriere și facilități", hint: "Ce citește oaspetele despre apartament", card: () => listing.details }
-          : { key: "amenities", icon: "amen", label: "Facilități", hint: "Ce are apartamentul", card: () => amenCard },
+          : { key: "desc", icon: "pen", label: "Descriere", hint: "Ce citește oaspetele despre apartament", card: descCard },
+        p.dynamic ? null : { key: "amenities", icon: "amen", label: "Facilități", hint: "Ce are apartamentul", card: () => amenCard },
         { key: "prices", icon: "people", label: "Prețuri, persoane și copii", hint: "Preț pe noapte, câte persoane, mese și taxe", card: () => settings },
         { key: "rules", icon: "rules", label: "Regulamentul casei", hint: "Check-in online și regulament", card: () => checkin },
         { key: "info", icon: "info", label: "Informații pentru oaspeți", hint: "Wi-Fi, chei, parcare, după check-in", card: () => infoCard },
@@ -1178,7 +1185,7 @@ Contact gazdă: `;
           h("a", { class: "pn-prop-link", href: pub, target: "_blank", rel: "noopener" }, "Vezi pagina pe site")),
         h("h2", { class: "pn-menu-title" }, "Setările apartamentului"),
         h("div", { class: "pn-menu" }, SECTIONS.map((x) => {
-          const b = h("button", { type: "button", class: "pn-menu-row", on: { click: () => go(() => renderSettings(slug, "edit", x.key)) } });
+          const b = h("button", { type: "button", class: "pn-menu-row", on: { click: () => go(() => (x.key === "calendar" ? renderSettings(slug, "calendar") : renderSettings(slug, "edit", x.key))) } });
           b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MENU_ICON[x.icon]}</svg>`;
           b.append(h("span", null, h("b", null, x.label), h("small", null, x.hint)), h("i", { "aria-hidden": "true" }, "›"));
           return b;

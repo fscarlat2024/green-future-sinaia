@@ -948,6 +948,16 @@ async function adminRoutes(req, env, ctx, parts) {
       ctx.waitUntil(translateListing(env, p.slug).catch((e) => console.error("traducere", e)));
       return json({ ok: true });
     }
+    // descrierea paginilor fixe (Studio Dandelion): inlocuieste textul din pagina; engleza se traduce automat
+    if (third === "text" && req.method === "PUT") {
+      if (p.dynamic) fail(409, "dynamic_property");
+      const b = await readJson(req);
+      const tagline = String(b.tagline || "").trim().slice(0, 160);
+      const description = String(b.description || "").replace(/\r/g, "").trim().slice(0, 4000);
+      await env.DB.prepare("UPDATE properties SET tagline = ?, description = ? WHERE slug = ?").bind(tagline || null, description || null, p.slug).run();
+      ctx.waitUntil(translateListing(env, p.slug).catch((e) => console.error("traducere", e)));
+      return json({ ok: true });
+    }
     // informatii pentru oaspeti (Wi-Fi, acces, parcare...): pleaca pe email dupa check-in
     if (third === "guest-info" && req.method === "PUT") {
       const text = String((await readJson(req)).text || "").trim().slice(0, 6000);
@@ -3079,6 +3089,27 @@ async function icalExport(env, token) {
   });
 }
 
+// pagina fixa a unui apartament (Studio Dandelion): fraza scurta si descrierea scrise din panou inlocuiesc textul din pagina
+async function staticApartment(req, env, slug, en) {
+  const page = await env.ASSETS.fetch(req);
+  if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
+  let p = null;
+  try { p = await getProperty(env, slug); } catch {}
+  if (!p || p.dynamic) return page;
+  let t = { tagline: p.tagline, description: p.description };
+  if (en) { try { const x = JSON.parse(p.text_en || "null"); t = { tagline: x?.tagline, description: x?.description }; } catch { t = {}; } }
+  if (!t.tagline && !t.description) return page;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const paras = String(t.description || "").split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("");
+  let rw = new HTMLRewriter();
+  if (t.tagline) rw = rw.on(".ap-tag", { element(e) { e.setInnerContent(t.tagline); } });
+  if (paras) rw = rw.on("#despre .rich", { element(e) { e.setInnerContent(paras, { html: true }); } });
+  const out = rw.transform(page);
+  const headers = new Headers(out.headers);
+  headers.set("cache-control", "no-cache");
+  return new Response(out.body, { status: out.status, headers });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -3087,6 +3118,8 @@ export default {
     if (url.pathname === "/sitemap.xml") return seoSitemap(req, env);
     if ((url.pathname === "/apartament/" || url.pathname === "/en/apartment/") && url.searchParams.get("p")) return seoApartment(req, env, url);
     if (url.pathname === "/llms.txt") return llmsTxt(env);
+    const fixed = url.pathname.match(/^\/(?:apartamente|en\/apartments)\/([a-z0-9-]+)\/$/);
+    if (fixed) return staticApartment(req, env, fixed[1], url.pathname.startsWith("/en/"));
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     try {
