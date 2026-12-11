@@ -894,6 +894,24 @@
     return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
   }
   async function listingEditor(p, slug, reload) {
+    const photosCard = await photoEditor(p, slug, reload);
+    const details = h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
+      ev.preventDefault();
+      await api(`properties/${slug}/listing`, "PATCH", listingBody(ev.currentTarget));
+      await reload();
+    }) } }, h("h2", null, "Prezentare"), listingFields(p), h("button", { class: "btn btn-primary", type: "submit" }, "Salvează prezentarea"));
+    const act = (path, label, cls) => h("button", { type: "button", class: `btn ${cls}`, on: { click: guarded(async () => { await api(`properties/${slug}/${path}`, "POST"); await reload(); }) } }, label);
+    const publish = h("section", { class: "adm-card" }, h("h2", null, "Publicare"),
+      h("p", null, "Ai nevoie de cel puțin 3 poze, descriere și preț pe noapte. Pentru rezervări, bifează și „Rezervările sunt active pe site”."),
+      h("div", { class: "adm-actions" },
+        p.status === "published" ? null : act("submit", isAdmin ? "Publică" : p.status === "pending" ? "Trimis, așteaptă aprobarea" : "Trimite spre aprobare", "btn-primary"),
+        isAdmin && p.status === "pending" ? act("approve", "Aprobă", "btn-primary") : null,
+        isAdmin && p.status === "published" ? act("unpublish", "Scoate de pe site", "btn-ghost") : null));
+    return h("div", { class: "adm-main pn-listing" }, photosCard, details, publish);
+  }
+
+  // pozele apartamentului: adaugi, stergi, alegi prima (si la paginile fixe, ca Studio Dandelion)
+  async function photoEditor(p, slug, reload) {
     const { photos } = await api(`properties/${slug}/photos`);
     const say = h("p", { role: "status" });
     const input = h("input", { type: "file", accept: "image/*", multiple: true, "aria-label": "Alege poze", on: { change: guarded(async (ev) => {
@@ -923,19 +941,8 @@
       h("figcaption", null,
         i === 0 ? h("span", null, "Prima") : h("button", { type: "button", on: { click: guarded(async () => { await api(`photos/${ph.id}/first`, "POST"); await reload(); }) } }, "Prima"),
         h("button", { type: "button", on: { click: guarded(async () => { if (confirm("Ștergi poza?")) { await api(`photos/${ph.id}`, "DELETE"); await reload(); } }) } }, "Șterge")))));
-    const details = h("form", { class: "adm-card adm-form", on: { submit: guarded(async (ev) => {
-      ev.preventDefault();
-      await api(`properties/${slug}/listing`, "PATCH", listingBody(ev.currentTarget));
-      await reload();
-    }) } }, h("h2", null, "Prezentare"), listingFields(p), h("button", { class: "btn btn-primary", type: "submit" }, "Salvează prezentarea"));
-    const act = (path, label, cls) => h("button", { type: "button", class: `btn ${cls}`, on: { click: guarded(async () => { await api(`properties/${slug}/${path}`, "POST"); await reload(); }) } }, label);
-    const publish = h("section", { class: "adm-card" }, h("h2", null, "Publicare"),
-      h("p", null, "Ai nevoie de cel puțin 3 poze, descriere și preț pe noapte. Pentru rezervări, bifează și „Rezervările sunt active pe site”."),
-      h("div", { class: "adm-actions" },
-        p.status === "published" ? null : act("submit", isAdmin ? "Publică" : p.status === "pending" ? "Trimis, așteaptă aprobarea" : "Trimite spre aprobare", "btn-primary"),
-        isAdmin && p.status === "pending" ? act("approve", "Aprobă", "btn-primary") : null,
-        isAdmin && p.status === "published" ? act("unpublish", "Scoate de pe site", "btn-ghost") : null));
-    return h("div", { class: "adm-main pn-listing" }, h("section", { class: "adm-card" }, h("h2", null, `Poze (${photos.length}/20)`), h("p", null, "Prima poză apare în listă."), grid, input, say), details, publish);
+    return h("section", { class: "adm-card" }, h("h2", null, `Poze (${photos.length}/20)`),
+      h("p", null, p.dynamic ? "Prima poză apare în listă." : "Pozele apar pe pagina apartamentului, în ordinea de aici. Prima e poza mare."), grid, input, say);
   }
 
   // ---------- apartamente ----------
@@ -988,7 +995,7 @@
       fill(h("div", { class: "adm-head" }, h("h1", null, p.name)), statusLine,
         h("div", { class: "pn-apts" },
           h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "edit")) } },
-            h("span", null, h("b", null, "Editare apartament"), h("small", null, p.dynamic ? "Poze, descriere, facilități, regulament, informații pentru oaspeți" : "Facilități, regulament, informații pentru oaspeți")),
+            h("span", null, h("b", null, "Editare apartament"), h("small", null, p.dynamic ? "Poze, descriere, facilități, regulament, informații pentru oaspeți" : "Poze, facilități, regulament, informații pentru oaspeți")),
             h("i", { "aria-hidden": "true" }, "›")),
           h("button", { type: "button", class: "pn-pick", on: { click: () => go(() => renderSettings(slug, "calendar")) } },
             h("span", null, h("b", null, "Calendar și rezervări"), h("small", null, "Calendar, prețuri, reguli de rezervare, rezervările apartamentului")),
@@ -1067,7 +1074,7 @@
       data.blocks.length ? null : h("p", { class: "adm-sub" }, "Nicio perioadă închisă."));
     const calendar = ownerCalendar(p, data, slug, reload);
 
-    const presentation = p.dynamic ? await listingEditor(p, slug, reload) : null;
+    const presentation = view !== "edit" ? null : p.dynamic ? await listingEditor(p, slug, reload) : await photoEditor(p, slug, reload);
     // apartamentele cu pagina fixa (ex. Studio Dandelion) isi schimba aici doar facilitatile
     let amenCard = null;
     if (!p.dynamic) {

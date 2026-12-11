@@ -187,6 +187,12 @@
   document.querySelectorAll("[data-photo-grid][data-photos]").forEach((box) => {
     let d = {};
     try { d = JSON.parse(decodeURIComponent(box.dataset.photos)); } catch { return; }
-    build(box, d);
+    // pozele puse de proprietar din panou au prioritate; daca serverul nu raspunde, raman cele din pagina
+    if (!d.slug) { build(box, d); return; }
+    const ctl = new AbortController();
+    const stop = setTimeout(() => ctl.abort(), 2500);
+    fetch(`/api/properties/${encodeURIComponent(d.slug)}/photos`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((r) => { clearTimeout(stop); if (r && r.photos && r.photos.length) d.photos = r.photos; build(box, d); });
   });
 })();

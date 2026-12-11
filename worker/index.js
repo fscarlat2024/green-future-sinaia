@@ -1901,6 +1901,11 @@ function cleanBooking(b) {
 // ---------- apartamente adaugate din panou ----------
 const MIN_PHOTOS = 3, MAX_PHOTOS = 20, MAX_PHOTO_BYTES = 1500000;
 const photoUrl = (id) => `/api/photos/${id}`;
+// pozele cu id si adresa: cele din site (src) se servesc direct, cele incarcate prin /api/photos
+async function photoList(env, slug) {
+  return (await env.DB.prepare("SELECT id, src FROM property_photos WHERE property_slug = ? ORDER BY position, id").bind(slug).all()).results
+    .map((r) => ({ id: r.id, url: r.src || photoUrl(r.id) }));
+}
 async function photoIds(env, slug) {
   return (await env.DB.prepare("SELECT id FROM property_photos WHERE property_slug = ? ORDER BY position, id").bind(slug).all()).results.map((r) => r.id);
 }
@@ -1930,7 +1935,8 @@ async function createListing(env, a, b) {
   return slug;
 }
 async function listingRoutes(req, env, ctx, a, p, action) {
-  if (!p.dynamic) fail(409, "static_property");
+  // la paginile fixe (Studio Dandelion) proprietarul schimba doar pozele
+  if (!p.dynamic && action !== "photos") fail(409, "static_property");
   if (action === "listing" && req.method === "PATCH") {
     const b = await readJson(req);
     const l = cleanListing(b);
@@ -1945,7 +1951,7 @@ async function listingRoutes(req, env, ctx, a, p, action) {
     return json({ ok: true });
   }
   if (action === "photos" && req.method === "GET") {
-    return json({ photos: (await photoIds(env, p.slug)).map((id) => ({ id, url: photoUrl(id) })) });
+    return json({ photos: await photoList(env, p.slug) });
   }
   if (action === "photos" && req.method === "POST") {
     const data = new Uint8Array(await req.arrayBuffer());
@@ -2563,8 +2569,9 @@ async function api(req, env, ctx, url) {
     return new Response(new Uint8Array(row.photo), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
   }
   if (first === "photos" && second && req.method === "GET") {
-    const row = await env.DB.prepare("SELECT data FROM property_photos WHERE id = ?").bind(Number(second)).first();
+    const row = await env.DB.prepare("SELECT data, src FROM property_photos WHERE id = ?").bind(Number(second)).first();
     if (!row) return new Response("Not found", { status: 404, headers: CORS });
+    if (row.src) return new Response(null, { status: 302, headers: { location: new URL(row.src, url).href, "cache-control": "public, max-age=86400", ...CORS } });
     return new Response(new Uint8Array(row.data), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", ...CORS } });
   }
   if (first === "apartments" && req.method === "GET") {
@@ -2634,6 +2641,12 @@ ${q.message.slice(0, 600)}`));
     return json({ ok: true });
   }
   if (first === "properties" && req.method === "GET") {
+    // pagina fixa (Studio Dandelion): pozele puse din panou
+    if (third === "photos") {
+      const p = await getProperty(env, second);
+      if (!p || p.dynamic) fail(404, "not_found");
+      return json({ photos: (await photoList(env, p.slug)).map((x) => x.url) });
+    }
     if (third === "details") {
       const p = await getProperty(env, second);
       if (!p || !p.dynamic || p.status !== "published") fail(404, "not_found");
