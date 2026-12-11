@@ -105,9 +105,12 @@
         <div class="brand foot-brand">
           <img class="foot-logo" src="/assets/img/brand/logo-full.png?v=2" width="190" height="116" alt="{{ site.name }}" loading="lazy">
           <small style="display:block;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)">{{ site.address }}</small>
+          <div class="foot-social">
+            <a href="https://www.facebook.com/greenfuture.apartaments" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.2h2.4l.4-2.9h-2.8V9.1c0-.8.2-1.4 1.4-1.4h1.5V5.1c-.3 0-1.1-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8v2.9h2.5V21h3z"/></svg></a>
+          </div>
         </div>
         <nav style="display:flex;gap:1.3rem;flex-wrap:wrap">
-          <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a><a href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}">Bistro</a><a href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ "Piscină & Spa" if lang == "ro" else "Pool & Spa" }}</a><a href="{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}">Fitness</a><a href="{{ home }}#sinaia">{{ t.nav_sinaia }}</a><a href="{{ home }}#proprietari">{{ t.nav_owners }}</a>{% if lang == "ro" %}<a href="/ghid/">Ghid Sinaia</a>{% endif %}<a href="https://www.facebook.com/greenfuture.apartaments" target="_blank" rel="noopener">Facebook</a>
+          <a href="{{ home }}#apartamente">{{ t.nav_apartments }}</a><a href="{{ '/restaurant/' if lang == 'ro' else '/en/restaurant/' }}">Bistro</a><a href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}">{{ "Piscină & Spa" if lang == "ro" else "Pool & Spa" }}</a><a href="{{ '/abonamente/#sala' if lang == 'ro' else '/en/passes/#sala' }}">Fitness</a><a href="{{ home }}#sinaia">{{ t.nav_sinaia }}</a><a href="{{ home }}#proprietari">{{ t.nav_owners }}</a>{% if lang == "ro" %}<a href="/ghid/">Ghid Sinaia</a>{% endif %}
         </nav>
       </div>
       <nav class="foot-legal" style="display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:1rem;font-size:.78rem">
