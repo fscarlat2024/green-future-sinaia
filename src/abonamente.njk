@@ -28,7 +28,7 @@ eleventyComputed:
         {% if g.id == "spa" or g.id == "sala" %}<div class="spa-actions"><a class="btn btn-ghost spa-call" href="tel:{{ passes.phoneTel }}" aria-label="{{ p.contact }} {{ passes.phone }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span>{{ "Sună" if lang == "ro" else "Call" }}</span><b>{{ passes.phone }}</b></a></div>{% endif %}
       </div>
     </div>
-    {% if g.id == "spa" %}{% set v = venues.spa %}<div class="vg-top">{% include "venue-gallery.njk" %}</div>{% endif %}
+    {% if g.id == "spa" %}<div class="pool-video"><video src="/assets/video/piscina.mp4" poster="/assets/video/piscina-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="{{ 'Film cu piscina, saunele și zona de relaxare' if lang == 'ro' else 'Video of the pool, saunas and relaxation area' }}"></video></div>{% endif %}
     <div class="plans" data-pass-plans="{{ g.id }}" data-second="{{ g.second }}">
       {% for plan in g.plans %}
       <article class="plan{% if plan.featured %} is-featured{% endif %}">
@@ -47,7 +47,7 @@ eleventyComputed:
     <p class="plans-note" id="soon-{{ g.id }}">{{ p.soonNote }}{% if g.id == "spa" %} {{ p.childNote }}{% endif %}</p>
     {% if g.id == "spa" %}<div class="spa-book" id="programare" data-spa-book hidden></div>{% endif %}
     {% if g.id == "sala" %}<div data-gym-book></div>{% endif %}
-    {% if g.id != "spa" %}{% set v = venues[g.id] %}{% include "venue-gallery.njk" %}{% endif %}
+    {% set v = venues[g.id] %}{% include "venue-gallery.njk" %}
   </div>
 </section>
 {% endfor %}

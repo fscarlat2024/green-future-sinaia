@@ -1789,3 +1789,7 @@ button.pn-apt-link { display: grid; width: 100%; color: inherit; text-align: lef
 #spa .pass-head .sec-head p { margin-inline: auto; white-space: normal; max-width: 52rem; }
 #spa .status-note { margin-top: 1rem; display: inline-block; border-left: 0; border-top: 2px solid var(--accent); padding: .7rem 1.4rem; }
 #spa .spa-actions { justify-content: center; }
+/* filmul cu piscina, sus in sectiunea spa */
+.pool-video { margin: 1.6rem auto 2.2rem; max-width: 1200px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; aspect-ratio: 16 / 9; }
+.pool-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .pool-video video { animation: none; } }
