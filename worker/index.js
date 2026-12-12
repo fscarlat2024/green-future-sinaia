@@ -1737,13 +1737,14 @@ async function spaRoutes(req, env, ctx, url, parts) {
        WHERE (SELECT COALESCE(SUM(people), 0) FROM spa_bookings WHERE day = ?3 AND slot = ?4 AND area = 'spa' AND status IN ('pending','confirmed')) + ?5 <= ?12`
     ).bind(code, token, day, slot.time, people, name, phone, email, note, lang, now, s.capacity).run();
     if (!r.meta.changes) fail(409, "spa_full");
-    const sb = { code, token, day, slot: slot.time, end: slot.end, people, name, phone, email, note, lang, area: "spa" };
+    const sb = { id: r.meta.last_row_id, code, token, day, slot: slot.time, end: slot.end, people, name, phone, email, note, lang, area: "spa", status: "pending" };
     const when = `${day} ${slot.time}-${slot.end}`;
     ctx.waitUntil(Promise.allSettled([
       mailSpa(env, sb, "requested"),
       mailSpaStaff(env, sb, "booked"),
       pushToBistro(env, { title: "Programare spa de confirmat", body: `${when}, ${people} pers., ${name}`, url: "/admin/" }),
-      telegram(env, `Programare spa de confirmat: ${when}, ${people} pers., ${name}, ${phone} (${code})`),
+      // botul piscinei, daca e legat; altfel anuntul vechi
+      spaTgAnnounce(env, sb).then((sent) => sent || telegram(env, `Programare spa de confirmat: ${when}, ${people} pers., ${name}, ${phone} (${code})`)),
     ]));
     return json({ code, token, status: "pending", day, time: slot.time, end: slot.end, people }, 201);
   }
@@ -1769,16 +1770,16 @@ async function spaRoutes(req, env, ctx, url, parts) {
     const code = spaCode();
     const token = randomHex(16);
     const note = String(b.note || "").trim().slice(0, 300);
-    await env.DB.prepare(
+    const gr = await env.DB.prepare(
       `INSERT INTO spa_bookings (code, token, day, slot, people, name, phone, email, note, lang, status, area, pay_method, created_at, updated_at)
        VALUES (?1, ?2, ?3, '', ?4, ?5, ?6, ?7, ?8, ?9, 'confirmed', 'gym', 'cash', ?10, ?10)`
     ).bind(code, token, day, people, name, phone, email, note, lang, now).run();
-    const sb = { code, token, day, slot: "", people, name, phone, email, note, lang, area: "gym", pay_method: "cash" };
+    const sb = { id: gr.meta.last_row_id, code, token, day, slot: "", people, name, phone, email, note, lang, area: "gym", pay_method: "cash", status: "confirmed" };
     ctx.waitUntil(Promise.allSettled([
       mailSpa(env, sb, "booked"),
       mailSpaStaff(env, sb, "booked"),
       pushToBistro(env, { title: "Programare nouă la fitness", body: `${day}, ${people} pers., ${name}`, url: "/admin/" }),
-      telegram(env, `Programare fitness: ${day}, ${people} pers., ${name}, ${phone}, cash (${code})`),
+      spaTgAnnounce(env, sb).then((sent) => sent || telegram(env, `Programare fitness: ${day}, ${people} pers., ${name}, ${phone}, cash (${code})`)),
     ]));
     return json({ code, token, status: "confirmed", day, people }, 201);
   }
@@ -1810,7 +1811,10 @@ async function spaRoutes(req, env, ctx, url, parts) {
       mailSpa(env, sb, "cancelled"),
       mailSpaStaff(env, sb, "cancelled"),
       pushToBistro(env, { title: `Programare ${row.area === "gym" ? "fitness" : "spa"} anulată`, body: `${row.day} ${row.slot}, ${row.people} pers., ${row.name}`, url: "/admin/" }),
-      telegram(env, `Programare ${row.area === "gym" ? "fitness" : "spa"} ANULATA de client: ${row.day} ${row.slot}, ${row.people} pers., ${row.name} (${row.code})`),
+      spaTgOn(env)
+        ? spaTgRefresh(env, { ...row, status: "cancelled" }, "anulată de oaspete").then(() => env.DB.prepare("SELECT chat_id FROM spa_tg_chats").all()).then(({ results }) => Promise.all(results.map((c) =>
+            tgApi(env, "sendMessage", { chat_id: c.chat_id, text: `❌ Oaspetele a anulat: ${row.area === "gym" ? "fitness" : "spa"}, ${roDay(row.day)}${row.slot ? ` ${row.slot}` : ""}, ${row.people} pers., ${row.name} (${row.code})` }))))
+        : telegram(env, `Programare ${row.area === "gym" ? "fitness" : "spa"} ANULATA de client: ${row.day} ${row.slot}, ${row.people} pers., ${row.name} (${row.code})`),
     ]));
     return json({ ok: true });
   }
@@ -1829,25 +1833,123 @@ async function spaAdminRoutes(req, env, ctx, parts) {
     await env.DB.prepare("INSERT INTO site_texts (key, value, updated_at) VALUES ('spa_schedule', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?1, updated_at = ?2").bind(JSON.stringify(s), Date.now()).run();
     return json(s);
   }
-  if (second && third === "confirm" && req.method === "POST") {
-    const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(Number(second)).first();
-    if (!row) fail(404, "not_found");
-    if (row.status !== "pending") fail(409, "wrong_status");
-    await env.DB.prepare("UPDATE spa_bookings SET status = 'confirmed', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
-    const s = await loadSpa(env);
-    ctx.waitUntil(mailSpa(env, { ...row, end: row.slot ? toTime(toMin(row.slot) + s.length) : "" }, "confirmed"));
-    return json({ ok: true });
-  }
-  if (second && third === "cancel" && req.method === "POST") {
-    const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(Number(second)).first();
-    if (!row) fail(404, "not_found");
-    if (row.status !== "confirmed" && row.status !== "pending") fail(409, "wrong_status");
-    await env.DB.prepare("UPDATE spa_bookings SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
-    const s = await loadSpa(env);
-    ctx.waitUntil(mailSpa(env, { ...row, end: row.slot ? toTime(toMin(row.slot) + s.length) : "" }, row.status === "pending" ? "declined" : "cancelled_by_spa"));
+  if (second && (third === "confirm" || third === "cancel") && req.method === "POST") {
+    await spaSetStatus(env, ctx, Number(second), third, "panou");
     return json({ ok: true });
   }
   fail(404, "not_found");
+}
+// confirmare / refuz / anulare, din panou sau din botul Telegram: acelasi drum, acelasi email catre oaspete
+async function spaSetStatus(env, ctx, id, action, by) {
+  const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(id).first();
+  if (!row) fail(404, "not_found");
+  if (action === "confirm" ? row.status !== "pending" : !["pending", "confirmed"].includes(row.status)) fail(409, "wrong_status");
+  const status = action === "confirm" ? "confirmed" : "cancelled";
+  await env.DB.prepare("UPDATE spa_bookings SET status = ?, updated_at = ? WHERE id = ?").bind(status, Date.now(), row.id).run();
+  const s = await loadSpa(env);
+  const kind = action === "confirm" ? "confirmed" : row.status === "pending" ? "declined" : "cancelled_by_spa";
+  ctx.waitUntil(Promise.allSettled([
+    mailSpa(env, { ...row, end: row.slot ? toTime(toMin(row.slot) + s.length) : "" }, kind),
+    spaTgRefresh(env, { ...row, status }, by),
+  ]));
+  return { ...row, status };
+}
+
+// ---------- botul Telegram al piscinei ----------
+// Personalul intra cu /start <cod> (codul e secretul SPA_TG_JOIN). Fiecare programare noua la spa vine cu
+// butoane Confirma / Refuza; dupa apasare, mesajul se schimba la toti cei din personal.
+const tgApi = (env, method, body) => fetch(`https://api.telegram.org/bot${env.SPA_TG_TOKEN}/${method}`, {
+  method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+}).then((r) => r.json()).catch(() => null);
+const spaTgOn = (env) => !!env.SPA_TG_TOKEN;
+const RO_DAYS = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
+const RO_MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+const roDay = (d) => { const x = new Date(`${d}T12:00:00Z`); return `${RO_DAYS[x.getUTCDay()]} ${x.getUTCDate()} ${RO_MONTHS[x.getUTCMonth()]}`; };
+const esc = (t) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+function spaTgText(b, len, by) {
+  const head = b.area === "gym" ? "🏋️ <b>Fitness</b>" : "🏊 <b>Spa</b>";
+  const when = b.area === "gym" ? roDay(b.day) : `${roDay(b.day)}, ${b.slot}–${toTime(toMin(b.slot) + len)}`;
+  const st = { pending: "⏳ <b>De confirmat</b>", confirmed: "✅ <b>Confirmată</b>", cancelled: "❌ <b>Anulată / refuzată</b>" }[b.status] || b.status;
+  return [`${head} · ${st}${by ? ` <i>(${esc(by)})</i>` : ""}`, `📅 ${when}`, `👥 ${b.people} pers. · ${esc(b.name)}`,
+    `📞 ${esc(b.phone)}`, `✉️ ${esc(b.email)}`, b.note ? `📝 ${esc(b.note)}` : "", b.pay_method ? `💳 ${b.pay_method === "cash" ? "plată la recepție" : "card"}` : "", `<code>${b.code}</code>`]
+    .filter(Boolean).join("\n");
+}
+function spaTgKeys(b) {
+  if (b.status === "pending") return { inline_keyboard: [[{ text: "✅ Confirmă", callback_data: `c:${b.id}` }, { text: "❌ Refuză", callback_data: `r:${b.id}` }]] };
+  if (b.status === "confirmed") return { inline_keyboard: [[{ text: "Anulează programarea", callback_data: `x:${b.id}` }]] };
+  return { inline_keyboard: [] };
+}
+// anunt nou catre tot personalul
+async function spaTgAnnounce(env, b) {
+  if (!spaTgOn(env)) return false;
+  const { results } = await env.DB.prepare("SELECT chat_id FROM spa_tg_chats").all();
+  const len = (await loadSpa(env)).length;
+  for (const c of results) {
+    const r = await tgApi(env, "sendMessage", { chat_id: c.chat_id, text: spaTgText(b, len), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
+    if (r?.ok) await env.DB.prepare("INSERT OR REPLACE INTO spa_tg_msgs (booking_id, chat_id, message_id) VALUES (?, ?, ?)").bind(b.id, c.chat_id, r.result.message_id).run();
+  }
+  return results.length > 0;
+}
+// dupa o schimbare (din bot, din panou sau anulata de oaspete), mesajul se actualizeaza la toti
+async function spaTgRefresh(env, b, by) {
+  if (!spaTgOn(env)) return;
+  const { results } = await env.DB.prepare("SELECT chat_id, message_id FROM spa_tg_msgs WHERE booking_id = ?").bind(b.id).all();
+  const len = (await loadSpa(env)).length;
+  for (const m of results) await tgApi(env, "editMessageText", { chat_id: m.chat_id, message_id: m.message_id, text: spaTgText(b, len, by), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
+}
+async function spaTgList(env, chat, title, where, binds) {
+  const { results } = await env.DB.prepare(`SELECT * FROM spa_bookings WHERE ${where} ORDER BY day, area DESC, slot, created_at LIMIT 40`).bind(...binds).all();
+  const len = (await loadSpa(env)).length;
+  if (!results.length) return tgApi(env, "sendMessage", { chat_id: chat, text: `${title}: nicio programare.` });
+  await tgApi(env, "sendMessage", { chat_id: chat, text: `<b>${title}</b> · ${results.length}`, parse_mode: "HTML" });
+  for (const b of results) await tgApi(env, "sendMessage", { chat_id: chat, text: spaTgText(b, len), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
+}
+const SPA_TG_MENU = { keyboard: [[{ text: "Azi" }, { text: "Mâine" }], [{ text: "De confirmat" }, { text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
+async function spaTelegramWebhook(req, env, ctx) {
+  if (!spaTgOn(env) || !env.SPA_TG_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== env.SPA_TG_SECRET) return new Response("forbidden", { status: 403 });
+  const u = await req.json().catch(() => ({}));
+  const member = async (chat) => !!(await env.DB.prepare("SELECT 1 FROM spa_tg_chats WHERE chat_id = ?").bind(String(chat)).first());
+  if (u.callback_query) {
+    const q = u.callback_query, chat = String(q.message?.chat?.id || "");
+    const answer = (text) => tgApi(env, "answerCallbackQuery", { callback_query_id: q.id, text, show_alert: false });
+    if (!(await member(chat))) { await answer("Nu ai acces."); return new Response("ok"); }
+    const [k, id] = String(q.data || "").split(":");
+    const action = { c: "confirm", r: "cancel", x: "cancel" }[k];
+    const who = [q.from?.first_name, q.from?.last_name].filter(Boolean).join(" ") || "Telegram";
+    try {
+      const b = await spaSetStatus(env, ctx, Number(id), action, who);
+      await answer(action === "confirm" ? "Confirmată. Oaspetele primește email." : "Anulată. Oaspetele primește email.");
+      if (!(await env.DB.prepare("SELECT 1 FROM spa_tg_msgs WHERE booking_id = ? AND chat_id = ?").bind(b.id, chat).first()))
+        await tgApi(env, "editMessageText", { chat_id: chat, message_id: q.message.message_id, text: spaTgText(b, (await loadSpa(env)).length, who), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
+    } catch (e) {
+      await answer(e.status === 409 ? "Programarea a fost deja schimbată." : "Nu a mers. Încearcă din panou.");
+      const b = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(Number(id)).first();
+      if (b) await tgApi(env, "editMessageText", { chat_id: chat, message_id: q.message.message_id, text: spaTgText(b, (await loadSpa(env)).length), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
+    }
+    return new Response("ok");
+  }
+  const m = u.message;
+  if (!m?.chat?.id || typeof m.text !== "string") return new Response("ok");
+  const chat = String(m.chat.id), text = m.text.trim();
+  const say = (t, extra = {}) => tgApi(env, "sendMessage", { chat_id: chat, text: t, parse_mode: "HTML", ...extra });
+  if (text.startsWith("/start")) {
+    const code = text.split(/\s+/)[1] || "";
+    if (await member(chat)) { await say("Ești deja în lista personalului piscinei.", { reply_markup: SPA_TG_MENU }); return new Response("ok"); }
+    await rateLimit(env, `spatg:${chat}`, 8, 3600000).catch(() => null);
+    if (!env.SPA_TG_JOIN || code !== env.SPA_TG_JOIN) { await say("Botul programărilor la spa Green Future. Pentru acces scrie /start urmat de codul primit de la administrator."); return new Response("ok"); }
+    const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.chat.title || "";
+    await env.DB.prepare("INSERT OR REPLACE INTO spa_tg_chats (chat_id, name, created_at) VALUES (?, ?, ?)").bind(chat, name, Date.now()).run();
+    await say(`Bun venit${name ? `, ${esc(name)}` : ""}! De acum primești aici fiecare programare la spa și la sală.\nLa spa apeși <b>Confirmă</b> sau <b>Refuză</b>, iar oaspetele primește automat emailul.`, { reply_markup: SPA_TG_MENU });
+    return new Response("ok");
+  }
+  if (!(await member(chat))) { await say("Pentru acces scrie /start urmat de codul primit de la administrator."); return new Response("ok"); }
+  const t = text.toLowerCase().replace(/^\//, "");
+  if (t === "azi") await spaTgList(env, chat, `Azi, ${roDay(today())}`, "day = ? AND status IN ('pending','confirmed')", [today()]);
+  else if (t === "mâine" || t === "maine") await spaTgList(env, chat, `Mâine, ${roDay(addDays(today(), 1))}`, "day = ? AND status IN ('pending','confirmed')", [addDays(today(), 1)]);
+  else if (t === "de confirmat" || t === "deconfirmat") await spaTgList(env, chat, "De confirmat", "day >= ? AND status = 'pending' AND area = 'spa'", [today()]);
+  else if (t === "stop") { await env.DB.prepare("DELETE FROM spa_tg_chats WHERE chat_id = ?").bind(chat).run(); await say("Nu mai primești anunțuri. Pentru a reveni, scrie /start și codul.", { reply_markup: { remove_keyboard: true } }); }
+  else await say("Butoanele de jos:\n• <b>Azi</b> / <b>Mâine</b> – programările zilei\n• <b>De confirmat</b> – programările la spa care așteaptă răspuns\n• /stop – nu mai primești anunțuri", { reply_markup: SPA_TG_MENU });
+  return new Response("ok");
 }
 
 // ---------- check-in online: buletin + regulament ----------
@@ -2625,6 +2727,9 @@ async function api(req, env, ctx, url) {
     if (!b) return json({ error: "not_found" }, 404);
     return json({ code: b.code, status: b.status, paymentStatus: b.payment_status });
   }
+
+  // botul Telegram al piscinei (verificat cu secretul webhook-ului)
+  if (first === "tg" && second === "spa" && req.method === "POST") return spaTelegramWebhook(req, env, ctx);
 
   await maintain(env, ctx);
 
