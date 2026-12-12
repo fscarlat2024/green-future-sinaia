@@ -1843,3 +1843,6 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 
 .spa-stay { margin: .8rem 0 0; font-size: .95rem; }
 .spa-stay a { color: var(--accent, #C9A24A); text-decoration: underline; text-underline-offset: 3px; }
+
+.spa-move { flex-basis: 100%; display: grid; gap: .5rem; margin-top: .5rem; }
+.spa-move .adm-row { display: flex; gap: .5rem; flex-wrap: wrap; }

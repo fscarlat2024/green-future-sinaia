@@ -266,7 +266,7 @@ export function mailConflict(env, p, b, event) {
 const spaWhen = (s, lang) => (s.area === "gym" ? fmt(s.day, lang) : `${fmt(s.day, lang)}, ${s.slot}–${s.end}`);
 // pagina programarii: starea, alegerea platii, anularea
 const spaPage = (env, s) => `${env.SITE_URL}${s.lang === "en" ? "/en/passes/booked/" : "/abonamente/programare-facuta/"}?code=${encodeURIComponent(s.code)}&t=${encodeURIComponent(s.token)}`;
-export function mailSpa(env, s, kind) {
+export function mailSpa(env, s, kind, before) {
   const en = s.lang === "en";
   const gym = s.area === "gym";
   const place = gym ? (en ? "fitness room" : "sala de fitness") : (en ? "pool & spa" : "piscină și spa");
@@ -277,6 +277,7 @@ export function mailSpa(env, s, kind) {
     cancelled: en ? `Your ${place} booking is cancelled` : `Programarea la ${place} a fost anulată`,
     cancelled_by_spa: en ? `Your ${place} booking was cancelled` : `Programarea la ${place} a fost anulată`,
     declined: en ? `Your ${place} booking could not be accepted` : `Programarea la ${place} nu a putut fi acceptată`,
+    moved: en ? `Your ${place} booking was moved` : `Programarea la ${place} a fost mutată`,
   };
   const title = T[kind];
   const row = (k, v) => `<tr><td style="padding:5px 12px 5px 0;color:#C4C2B5">${k}</td><td style="padding:5px 0;color:#F1EDE3"><b>${esc(v)}</b></td></tr>`;
@@ -287,6 +288,11 @@ export function mailSpa(env, s, kind) {
     body = `<p>${en ? `Thank you, ${esc(s.name)}! Your request was sent.` : `Mulțumim, ${esc(s.name)}! Cererea ta a fost trimisă.`}</p>${table}
       <p>${en ? "The pool staff will confirm it shortly. You will get an email when it is accepted, and then you can choose how to pay." : "Echipa piscinei o confirmă în scurt timp. Primești un email când e acceptată, iar atunci alegi cum plătești."}</p>
       ${btn(spaPage(env, s), en ? "See the booking" : "Vezi programarea")}`;
+  } else if (kind === "moved") {
+    body = `<p>${en ? `Hello, ${esc(s.name)}! As agreed, your booking was moved to a new time.` : `Bună, ${esc(s.name)}! Așa cum am stabilit, programarea ta a fost mutată.`}</p>${table}
+      ${before ? `<p style="color:#C4C2B5;font-size:13px">${en ? "Previously" : "Înainte"}: ${esc(fmt(before.day, s.lang))}${before.slot ? `, ${esc(before.slot)}` : ""}</p>` : ""}
+      <p>${en ? "Your place is reserved. Please arrive a few minutes early." : "Locul tău este rezervat. Te rugăm să ajungi cu câteva minute înainte."}</p>
+      ${btn(spaPage(env, s), s.pay_method ? (en ? "See the booking" : "Vezi programarea") : (en ? "Choose the payment" : "Alege plata"))}`;
   } else if (kind === "confirmed" || kind === "booked") {
     body = `<p>${en ? `Good news, ${esc(s.name)}! Your place is reserved.` : `Vești bune, ${esc(s.name)}! Locul tău este rezervat.`}</p>${table}
       <p>${s.pay_method === "cash" ? (en ? "Payment: cash at the reception." : "Plata: cash, la recepție.") : (en ? "Choose how you pay: card or cash at the reception." : "Alege cum plătești: cu cardul sau cash, la recepție.")} ${en ? "Please arrive a few minutes early." : "Te rugăm să ajungi cu câteva minute înainte."}</p>

@@ -1828,6 +1828,11 @@ async function spaAdminRoutes(req, env, ctx, parts) {
     await env.DB.prepare("INSERT INTO site_texts (key, value, updated_at) VALUES ('spa_schedule', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?1, updated_at = ?2").bind(JSON.stringify(s), Date.now()).run();
     return json(s);
   }
+  if (second && third === "move" && req.method === "POST") {
+    const b = await readJson(req);
+    await spaMove(env, ctx, Number(second), String(b.day || ""), String(b.time || ""), "panou");
+    return json({ ok: true });
+  }
   if (second && (third === "confirm" || third === "cancel") && req.method === "POST") {
     await spaSetStatus(env, ctx, Number(second), third, "panou");
     return json({ ok: true });
@@ -1848,6 +1853,30 @@ async function spaSetStatus(env, ctx, id, action, by) {
     spaTgRefresh(env, { ...row, status }, by),
   ]));
   return { ...row, status };
+}
+
+// mutare pe alta zi / alt interval: locul se verifica in aceeasi instructiune SQL, fara programarea insasi
+async function spaMove(env, ctx, id, day, time, by) {
+  const row = await env.DB.prepare("SELECT * FROM spa_bookings WHERE id = ?").bind(id).first();
+  if (!row) fail(404, "not_found");
+  if (!["pending", "confirmed"].includes(row.status)) fail(409, "wrong_status");
+  const s = await loadSpa(env);
+  let slot = "", end = "";
+  if (row.area === "gym") {
+    if (!(/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= today() && day <= addDays(today(), 60)) || spaClosedDay(s, day)) fail(400, "invalid_dates");
+  } else {
+    const x = spaSlots(s, day).find((z) => z.time === time);
+    if (!spaDayOk(s, day) || !x || (day === today() && toMin(x.time) <= nowMinutes())) fail(400, "invalid_dates");
+    slot = x.time; end = x.end;
+  }
+  const r = await env.DB.prepare(
+    `UPDATE spa_bookings SET day = ?1, slot = ?2, status = 'confirmed', updated_at = ?3 WHERE id = ?4
+     AND (area = 'gym' OR (SELECT COALESCE(SUM(people), 0) FROM spa_bookings WHERE day = ?1 AND slot = ?2 AND area = 'spa' AND status IN ('pending','confirmed') AND id != ?4) + ?5 <= ?6)`
+  ).bind(day, slot, Date.now(), id, row.people, s.capacity).run();
+  if (!r.meta.changes) fail(409, "spa_full");
+  const moved = { ...row, day, slot, end, status: "confirmed" };
+  ctx.waitUntil(Promise.allSettled([mailSpa(env, moved, "moved", row), spaTgRefresh(env, moved, by ? `mutată, ${by}` : "mutată")]));
+  return moved;
 }
 
 // ---------- botul Telegram al piscinei ----------
