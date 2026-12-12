@@ -238,7 +238,7 @@
       "en": "Bathrobe, rental"
     },
     {
-      "price": 10,
+      "price": 35,
       "ro": "Ochelari de înot, închiriere",
       "en": "Swimming goggles, rental"
     },
@@ -246,11 +246,6 @@
       "price": 10,
       "ro": "Cască de înot, de vânzare (obligatorie pentru părul lung)",
       "en": "Swim cap, for sale (required for long hair)"
-    },
-    {
-      "price": 35,
-      "ro": "Ochelari de înot, de vânzare",
-      "en": "Swimming goggles, for sale"
     },
     {
       "price": 35,
