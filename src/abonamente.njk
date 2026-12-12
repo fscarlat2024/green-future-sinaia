@@ -94,7 +94,7 @@ eleventyComputed:
     "telephone": "+40726251778",
     "image": "{{ site.url }}/assets/img/complex/gym.jpg",
     "priceRange": "50–300 RON",
-    "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "08:00", "closes": "21:00" },
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "08:00", "closes": "21:00" }, { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "09:00", "closes": "16:00" }],
     "address": { "@type": "PostalAddress", "streetAddress": "Str. Walter Mărăcineanu nr. 20", "addressLocality": "Sinaia", "addressRegion": "Prahova", "postalCode": "106100", "addressCountry": "RO" },
     "geo": { "@type": "GeoCoordinates", "latitude": 45.3297259, "longitude": 25.5608087 },
     "containedInPlace": { "@id": "{{ site.url }}/#complex" }

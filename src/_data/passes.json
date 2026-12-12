@@ -41,12 +41,12 @@
       "second": "children",
       "ro": {
         "name": "Piscină și spa",
-        "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață. Deschis zilnic, între 9 și 21. Papucii sunt incluși în preț.",
+        "desc": "Piscină interioară de 140 m², cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj și fântână de gheață. Program: luni între 10 și 21, marți–duminică între 9 și 21. Închis pe 25 decembrie și 1 ianuarie. Papucii sunt incluși în preț.",
         "status": "Piscina și spa-ul se deschid pe 20 decembrie."
       },
       "en": {
         "name": "Pool and spa",
-        "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, a hydromassage tub and an ice fountain. Open daily, from 9 to 21. Slippers are included in the price.",
+        "desc": "A 140 m² indoor pool with water at 29–30 °C, wet and dry saunas, a hydromassage tub and an ice fountain. Hours: Monday 10–21, Tuesday–Sunday 9–21. Closed on 25 December and 1 January. Slippers are included in the price.",
         "status": "The pool and spa open on 20 December."
       },
       "plans": [
@@ -151,12 +151,12 @@
       "second": "students",
       "ro": {
         "name": "Sală de fitness",
-        "desc": "Zonă de greutăți libere, aparate pentru toate grupele musculare și zonă cardio. Deschisă zilnic, între 9 și 21. Accesul în sală este permis de la 14 ani.",
+        "desc": "Zonă de greutăți libere, aparate pentru toate grupele musculare și zonă cardio. Program: luni–sâmbătă între 8 și 21, duminică între 9 și 16. Închisă pe 25 decembrie și 1 ianuarie. Accesul în sală este permis de la 14 ani.",
         "status": ""
       },
       "en": {
         "name": "Fitness room",
-        "desc": "Free weights, machines for every muscle group and a cardio area. Open daily, from 9 to 21. Access to the gym is from age 14.",
+        "desc": "Free weights, machines for every muscle group and a cardio area. Hours: Monday–Saturday 8–21, Sunday 9–16. Closed on 25 December and 1 January. Access to the gym is from age 14.",
         "status": ""
       },
       "plans": [

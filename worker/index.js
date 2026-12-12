@@ -1644,7 +1644,10 @@ function cleanPasses(b) {
 // ---------- programari online la piscina si spa ----------
 // Ziua e impartita in intervale egale (ex. 10:00-12:00), fiecare cu un numar de locuri.
 // Locul se ocupa in aceeasi instructiune SQL care verifica capacitatea, ca doua programari sa nu depaseasca limita.
-const SPA_DEFAULT = { enabled: true, open: "10:00", close: "20:00", length: 120, capacity: 10, maxPeople: 6, days: 30, note_ro: "", note_en: "" };
+// openMon: ora de deschidere lunea (gol = ca in restul zilelor); closed: zile fara programari, "LL-ZZ" in fiecare an sau "AAAA-LL-ZZ"
+const SPA_DEFAULT = { enabled: true, open: "09:00", close: "21:00", openMon: "10:00", closed: ["12-25", "01-01"], length: 120, capacity: 10, maxPeople: 6, days: 30, note_ro: "", note_en: "" };
+const isMonday = (day) => new Date(`${day}T12:00:00Z`).getUTCDay() === 1;
+const spaClosedDay = (s, day) => (s.closed || []).some((c) => c === day || c === day.slice(5));
 const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
 const toTime = (n) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
 async function loadSpa(env) {
@@ -1656,24 +1659,41 @@ function cleanSpa(b) {
   const int = (v, min, max) => { const n = Number(v); if (!Number.isInteger(n) || n < min || n > max) fail(400, "invalid_value"); return n; };
   const s = { enabled: !!b.enabled, open: t(b.open), close: t(b.close), length: int(b.length, 15, 600), capacity: int(b.capacity, 1, 200),
     maxPeople: int(b.maxPeople, 1, 50), days: int(b.days, 1, 365), note_ro: String(b.note_ro || "").trim().slice(0, 300), note_en: String(b.note_en || "").trim().slice(0, 300) };
-  if (toMin(s.open) + s.length > toMin(s.close)) fail(400, "invalid_hours");
+  s.openMon = b.openMon ? t(b.openMon) : "";
+  // zilele inchise: "25.12", "25 decembrie" nu; acceptam ZZ.LL sau ZZ.LL.AAAA, separate prin virgula sau rand nou
+  const raw = Array.isArray(b.closed) ? b.closed : String(b.closed || "").split(/[,;\n]+/);
+  s.closed = [...new Set(raw.map((x) => String(x).trim()).filter(Boolean).map((x) => {
+    let m = x.match(/^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{4}))?$/);
+    if (m) { const d = m[1].padStart(2, "0"), mo = m[2].padStart(2, "0"); return m[3] ? `${m[3]}-${mo}-${d}` : `${mo}-${d}`; }
+    m = x.match(/^(\d{4}-)?(\d{2})-(\d{2})$/);
+    if (m) return x;
+    fail(400, "invalid_closed");
+  }))].slice(0, 60);
+  for (const o of [s.open, s.openMon].filter(Boolean)) if (toMin(o) + s.length > toMin(s.close) && toMin(o) + 60 > toMin(s.close)) fail(400, "invalid_hours");
   return s;
 }
-function spaSlots(s) {
+// intervalele unei zile; lunea poate incepe mai tarziu. Ultimul interval poate fi mai scurt (cel putin o ora), pana la inchidere.
+function spaSlots(s, day) {
   const out = [];
-  for (let m = toMin(s.open); m + s.length <= toMin(s.close); m += s.length) out.push({ time: toTime(m), end: toTime(m + s.length) });
+  const open = day && isMonday(day) && s.openMon ? s.openMon : s.open;
+  const close = toMin(s.close);
+  for (let m = toMin(open); m < close; m += s.length) {
+    const end = Math.min(m + s.length, close);
+    if (end - m < Math.min(60, s.length)) break;
+    out.push({ time: toTime(m), end: toTime(end) });
+  }
   return out;
 }
 const nowMinutes = () => toMin(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()));
 function spaDayOk(s, day) {
   const t = today();
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= t && day <= addDays(t, s.days);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= t && day <= addDays(t, s.days) && !spaClosedDay(s, day);
 }
 async function spaDay(env, s, day) {
   const { results } = await env.DB.prepare("SELECT slot, SUM(people) n FROM spa_bookings WHERE day = ? AND area = 'spa' AND status IN ('pending','confirmed') GROUP BY slot").bind(day).all();
   const taken = new Map(results.map((r) => [r.slot, r.n]));
   const past = day === today() ? nowMinutes() : -1;
-  return spaSlots(s).filter((x) => toMin(x.time) > past).map((x) => ({ ...x, free: Math.max(0, s.capacity - (taken.get(x.time) || 0)) }));
+  return spaSlots(s, day).filter((x) => toMin(x.time) > past).map((x) => ({ ...x, free: Math.max(0, s.capacity - (taken.get(x.time) || 0)) }));
 }
 function spaCode() {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1684,8 +1704,9 @@ async function spaRoutes(req, env, ctx, url, parts) {
   const [, second] = parts;
   if (!second && req.method === "GET") {
     const day = url.searchParams.get("day") || today();
-    const pub = { enabled: s.enabled, open: s.open, close: s.close, length: s.length, maxPeople: s.maxPeople, days: s.days, today: today(), note_ro: s.note_ro, note_en: s.note_en };
+    const pub = { enabled: s.enabled, open: s.open, openMon: s.openMon, close: s.close, closed: s.closed, length: s.length, maxPeople: s.maxPeople, days: s.days, today: today(), note_ro: s.note_ro, note_en: s.note_en };
     if (!s.enabled) return json(pub);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && spaClosedDay(s, day)) return json({ ...pub, day, closedDay: true, slots: [] });
     if (!spaDayOk(s, day)) fail(400, "invalid_dates");
     return json({ ...pub, day, slots: await spaDay(env, s, day) });
   }
@@ -1694,7 +1715,7 @@ async function spaRoutes(req, env, ctx, url, parts) {
     if (b.website) return json({ code: "SPA-000000", demo: true }, 201); // capcana pentru boti
     if (!s.enabled) fail(409, "spa_closed");
     const day = String(b.day || "");
-    const slot = spaSlots(s).find((x) => x.time === String(b.time || ""));
+    const slot = spaSlots(s, day).find((x) => x.time === String(b.time || ""));
     const people = Number(b.people);
     const name = String(b.name || "").trim();
     const phone = String(b.phone || "").trim();
@@ -1737,6 +1758,7 @@ async function spaRoutes(req, env, ctx, url, parts) {
     const email = String(b.email || "").trim().toLowerCase();
     const lang = b.lang === "en" ? "en" : "ro";
     if (!(/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= today() && day <= addDays(today(), 60))) fail(400, "invalid_dates");
+    if (spaClosedDay(s, day)) fail(400, "closed_day");
     if (!Number.isInteger(people) || people < 1 || people > 6) fail(400, "invalid_guests");
     if (name.length < 2 || name.length > 100) fail(400, "invalid_name");
     if (phone.replace(/\D/g, "").length < 6 || phone.length > 30) fail(400, "invalid_phone");

@@ -11,7 +11,7 @@
     owner_push_wait: "Ai trimis deja o notificare săptămâna aceasta. Poți trimite din nou după data afișată.", schedule_time: "Alege o dată și o oră din viitor, în următorul an.", schedule_limit: "Poți avea cel mult 5 notificări programate. Anulează una ca să adaugi alta.", no_audience: "Niciun oaspete al acestui apartament nu are încă aplicația cu notificările pornite.", push_off: "Notificările nu sunt pornite pe server.",
     bad_login: "Email sau parolă greșită.", code_invalid: "Codul nu este corect.", code_expired: "Codul a expirat. Cere altul.", mail_failed: "Nu am putut trimite emailul cu codul. Încearcă din nou peste câteva minute.", wrong_password: "Parola actuală nu e corectă.", weak_password: "Parola nouă trebuie să aibă cel puțin 8 caractere, cu cel puțin o literă mare, o literă mică și o cifră.", same_password: "Parola nouă trebuie să fie diferită de cea actuală.", invalid_iban: "IBAN-ul nu pare corect. Verifică cifrele.", invalid_revolut: "Linkul Revolut nu pare corect. Scrie de exemplu revolut.me/numele-tau.", holder_required: "Scrie titularul contului.", too_many_requests: "Prea multe încercări. Reîncearcă în 15 minute.",
     calendar_conflict: "Perioada se suprapune cu o rezervare sau cu un calendar extern.", wrong_status: "Rezervarea și-a schimbat deja starea.",
-    invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
+    invalid_hours: "Completează ambele ore, diferite între ele, sau lasă-le goale pe amândouă.", invalid_closed: "Scrie zilele închise ca 25.12, 01.01 (zi.lună), separate prin virgulă.", category_not_empty: "Mută sau șterge întâi produsele din această categorie.", invalid_name: "Scrie numele.", need_photos: "Adaugă cel puțin 3 poze.", need_description: "Scrie descrierea apartamentului și salveaz-o.", too_many_photos: "Poți avea cel mult 20 de poze.", invalid_photo: "Fișierul nu e o poză validă.", photo_too_large: "Poza e prea mare.",
     invalid_phone: "Numărul de telefon nu pare corect.", invalid_dates: "Verifică datele: sfârșitul trebuie să fie după început, iar oferta valabilă cel puțin azi.", invalid_value: "Verifică valorile introduse.",
     price_required: "Pune un preț pe noapte înainte de a activa rezervările.", invalid_ical_url: "Linkul calendarului trebuie să înceapă cu https://.",
     forbidden: "Nu ai acces la acest apartament.", push_off: "Cheia pentru notificări nu e pusă pe server.",
@@ -1344,10 +1344,14 @@ Contact gazdă: `;
       h("h2", null, "Program și locuri"),
       h("label", { class: "bk-check" }, h("input", { type: "checkbox", name: "enabled", checked: !!s.enabled }), h("span", null, "Programările online sunt pornite")),
       h("div", { class: "adm-row" }, time("Deschide la", "open"), time("Închide la", "close")),
+      h("div", { class: "adm-row" },
+        h("label", { class: "bk-field" }, h("span", null, "Lunea deschide la (gol = ca în restul zilelor)"), h("input", { name: "openMon", type: "time", value: s.openMon || "" })),
+        h("label", { class: "bk-field" }, h("span", null, "Zile închise (ZZ.LL, separate prin virgulă)"), h("input", { name: "closed", value: (s.closed || []).map((c) => { const p = c.split("-"); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : `${p[1]}.${p[0]}`; }).join(", "), placeholder: "25.12, 01.01" }))),
+      h("p", { class: "pn-note" }, "Zilele închise se aplică în fiecare an, la piscină și spa și la sală. Pentru un singur an scrie și anul, ex. 15.08.2027."),
       h("div", { class: "adm-row" }, len, num("Locuri într-un interval", "capacity", 1, 200)),
       h("div", { class: "adm-row" }, num("Cel mult persoane la o programare", "maxPeople", 1, 50), num("Cu câte zile înainte se poate programa", "days", 1, 365)),
       txt("Mesaj pe site (opțional), ex. Prosoapele se primesc la recepție", "note_ro"), txt("Mesaj în engleză", "note_en"),
-      h("p", { class: "pn-note" }, `Intervalele de acum: ${d.slots.map((x) => `${x.time}–${x.end}`).join(", ") || "niciunul (programul e prea scurt pentru durata aleasă)"}.`),
+      h("p", { class: "pn-note" }, `Intervalele de acum${s.openMon ? " (marți–duminică)" : ""}: ${d.slots.map((x) => `${x.time}–${x.end}`).join(", ") || "niciunul (programul e prea scurt pentru durata aleasă)"}.`),
       h("button", { class: "btn btn-primary", type: "submit" }, "Salvează programul"), say);
 
     const active = d.bookings.filter((b) => b.status === "confirmed" || b.status === "pending");
