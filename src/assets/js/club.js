@@ -17,7 +17,7 @@
       }
       root.classList.add("is-ok");
       const pct = Math.max(d.appPct || 0, d.bistroPct || 0);
-      if (pct) { const b = document.createElement("div"); b.className = "club-discount"; b.innerHTML = `<b>${pct}%</b><span>reducere prin aplicație</span>`; $("lead").after(b); }
+      if (pct) { const b = document.createElement("div"); b.className = "club-discount"; b.innerHTML = `<b>${pct}%</b><span>${d.owner ? "reducere proprietar" : "reducere prin aplicație"}</span>`; $("lead").after(b); }
       $("icon").textContent = "✓";
       $("title").textContent = d.name || "Membru";
       $("lead").textContent = d.owner

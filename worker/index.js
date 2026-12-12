@@ -2585,6 +2585,7 @@ async function memberCard(env, g) {
 
 // Codul QR al contului: numarul de membru + o semnatura, ca sa nu poata fi inventat. Apare doar in aplicatie, cu notificarile pornite.
 const APP_DISCOUNT = 10; // reducerea pentru membrii cu aplicatia, afisata la scanarea codului
+const OWNER_DISCOUNT = 15; // reducerea proprietarilor din complex
 const memberNo = (id) => `GF-${String(id).padStart(6, "0")}`;
 const memberSig = async (env, no) => (await sha256(`${env.CLUB_QR_KEY || env.SPA_TG_SECRET || "gf"}:club:${no}`)).slice(0, 12);
 async function memberQr(env, g) {
@@ -3125,13 +3126,13 @@ ${q.message.slice(0, 600)}`));
     const no = String(url.searchParams.get("c") || "");
     const m = no.match(/^G([FP])-(\d{6})$/);
     if (!m || url.searchParams.get("s") !== (await memberSig(env, no))) return json({ valid: false });
-    if (no === "GP-000000") return json({ valid: true, test: true, owner: true, number: no, name: "Proprietar de test", apartments: ["Apartament de test"], appPct: APP_DISCOUNT });
+    if (no === "GP-000000") return json({ valid: true, test: true, owner: true, number: no, name: "Proprietar de test", apartments: ["Apartament de test"], appPct: OWNER_DISCOUNT });
     if (m[1] === "P") {
       const o = await env.DB.prepare("SELECT id, email, display_name, role FROM admins WHERE id = ? AND role IN ('owner','admin')").bind(Number(m[2])).first();
       if (!o) return json({ valid: false });
       const { results } = await env.DB.prepare("SELECT p.name FROM admin_properties ap JOIN properties p ON p.slug = ap.property_slug WHERE ap.admin_id = ? ORDER BY p.name").bind(o.id).all();
       const nm = String(o.display_name || "").trim().split(/\s+/).filter(Boolean);
-      return json({ valid: true, owner: true, number: no, name: nm.length > 1 ? `${nm[0]} ${nm[nm.length - 1][0]}.` : nm[0] || "Proprietar", apartments: results.map((r) => r.name), appPct: APP_DISCOUNT });
+      return json({ valid: true, owner: true, number: no, name: nm.length > 1 ? `${nm[0]} ${nm[nm.length - 1][0]}.` : nm[0] || "Proprietar", apartments: results.map((r) => r.name), appPct: OWNER_DISCOUNT });
     }
     // cod de proba pentru personal (GF-000000): arata cum se vede o scanare reusita
     if (no === "GF-000000") return json({ valid: true, test: true, number: no, name: "Cont de test", level: "member", since: 2026, bistroPct: 0, appPct: APP_DISCOUNT });

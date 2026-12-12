@@ -1440,11 +1440,11 @@ Contact gazdă: `;
       const box = h("div", { class: "acc-qr-img", role: "img", "aria-label": `Codul de proprietar ${mq.number}` });
       box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
       qrCard = h("section", { class: "adm-card acc-qr" }, h("h2", null, "Codul tău de proprietar"), box, h("b", { class: "acc-qr-no" }, mq.number),
-        h("p", null, "Arată codul la recepție, la bistro sau la spa. Personalul îl scanează și vede că ești proprietar în complex, cu 10% reducere prin aplicație."));
+        h("p", null, "Arată codul la recepție, la bistro sau la spa. Personalul îl scanează și vede că ești proprietar în complex, cu 15% reducere."));
     } else if (mq && mq.needPush) {
       qrCard = h("section", { class: "adm-card acc-qr" }, h("h2", null, "Codul tău de proprietar (QR)"),
         h("p", null, window.GF_NATIVE
-          ? "Pornește notificările pentru aplicația Green Future și primești aici un cod QR de proprietar, cu 10% reducere la recepție, bistro și spa. Pe iPhone: Setări → Notificări → Green Future → Permite notificări. Pe Android: Setări → Aplicații → Green Future → Notificări. Apoi redeschide aplicația."
+          ? "Pornește notificările pentru aplicația Green Future și primești aici un cod QR de proprietar, cu 15% reducere la recepție, bistro și spa. Pe iPhone: Setări → Notificări → Green Future → Permite notificări. Pe Android: Setări → Aplicații → Green Future → Notificări. Apoi redeschide aplicația."
           : "Codul QR de proprietar e disponibil în aplicația Green Future, cu notificările pornite. Descarcă aplicația, intră în panou și pornește notificările."),
         window.GF_NATIVE ? null : h("a", { class: "btn btn-outline", href: "/app/" }, "Descarcă aplicația"));
     }
