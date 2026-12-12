@@ -1905,6 +1905,19 @@ async function spaTgList(env, chat, title, where, binds) {
   for (const b of results) await tgApi(env, "sendMessage", { chat_id: chat, text: spaTgText(b, len), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
 }
 const SPA_TG_MENU = { keyboard: [[{ text: "Azi" }, { text: "Mâine" }], [{ text: "De confirmat" }, { text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
+// verificare: starea webhook-ului la Telegram si cine e in lista; ?test=1 trimite un mesaj de proba (cheie SPA_TG_DIAG)
+async function spaTelegramDiag(req, env, url) {
+  if (!env.SPA_TG_DIAG || url.searchParams.get("k") !== env.SPA_TG_DIAG) return new Response("forbidden", { status: 403 });
+  const me = await tgApi(env, "getMe", {});
+  const wh = await tgApi(env, "getWebhookInfo", {});
+  const { results } = await env.DB.prepare("SELECT chat_id, name FROM spa_tg_chats").all();
+  const out = { bot: me?.result?.username || me?.description || null, webhook: wh?.result ? { url: wh.result.url, pending: wh.result.pending_update_count, lastError: wh.result.last_error_message || null, lastErrorAt: wh.result.last_error_date ? new Date(wh.result.last_error_date * 1000).toISOString() : null } : wh, members: results.map((r) => r.name) };
+  if (url.searchParams.get("test") === "1") {
+    out.sent = [];
+    for (const c of results) { const r = await tgApi(env, "sendMessage", { chat_id: c.chat_id, text: "✅ Mesaj de test: botul programărilor la spa funcționează. De acum primești aici fiecare programare la spa și la sală.", reply_markup: SPA_TG_MENU }); out.sent.push(!!r?.ok); }
+  }
+  return json(out);
+}
 async function spaTelegramWebhook(req, env, ctx) {
   if (!spaTgOn(env) || !env.SPA_TG_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== env.SPA_TG_SECRET) return new Response("forbidden", { status: 403 });
   const u = await req.json().catch(() => ({}));
@@ -1932,17 +1945,20 @@ async function spaTelegramWebhook(req, env, ctx) {
   if (!m?.chat?.id || typeof m.text !== "string") return new Response("ok");
   const chat = String(m.chat.id), text = m.text.trim();
   const say = (t, extra = {}) => tgApi(env, "sendMessage", { chat_id: chat, text: t, parse_mode: "HTML", ...extra });
-  if (text.startsWith("/start")) {
-    const code = text.split(/\s+/)[1] || "";
+  // intrare: "/start COD" din link sau doar codul trimis ca mesaj (butonul Start trimite uneori doar "/start")
+  const clean = (x) => String(x || "").replace(/[`'"\u00a0\s<>]/g, "");
+  const joinTry = !!env.SPA_TG_JOIN && (clean(text) === clean(env.SPA_TG_JOIN) || clean(text.replace(/^\/start/, "")) === clean(env.SPA_TG_JOIN));
+  if (text.startsWith("/start") || joinTry) {
+    const code = joinTry ? env.SPA_TG_JOIN : text.split(/\s+/)[1] || "";
     if (await member(chat)) { await say("Ești deja în lista personalului piscinei.", { reply_markup: SPA_TG_MENU }); return new Response("ok"); }
     await rateLimit(env, `spatg:${chat}`, 8, 3600000).catch(() => null);
-    if (!env.SPA_TG_JOIN || code !== env.SPA_TG_JOIN) { await say("Botul programărilor la spa Green Future. Pentru acces scrie /start urmat de codul primit de la administrator."); return new Response("ok"); }
+    if (!env.SPA_TG_JOIN || code !== env.SPA_TG_JOIN) { await say("Botul programărilor la spa Green Future. Pentru acces trimite aici, ca mesaj, codul primit de la administrator."); return new Response("ok"); }
     const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.chat.title || "";
     await env.DB.prepare("INSERT OR REPLACE INTO spa_tg_chats (chat_id, name, created_at) VALUES (?, ?, ?)").bind(chat, name, Date.now()).run();
     await say(`Bun venit${name ? `, ${esc(name)}` : ""}! De acum primești aici fiecare programare la spa și la sală.\nLa spa apeși <b>Confirmă</b> sau <b>Refuză</b>, iar oaspetele primește automat emailul.`, { reply_markup: SPA_TG_MENU });
     return new Response("ok");
   }
-  if (!(await member(chat))) { await say("Pentru acces scrie /start urmat de codul primit de la administrator."); return new Response("ok"); }
+  if (!(await member(chat))) { await say("Pentru acces trimite aici, ca mesaj, codul primit de la administrator."); return new Response("ok"); }
   const t = text.toLowerCase().replace(/^\//, "");
   if (t === "azi") await spaTgList(env, chat, `Azi, ${roDay(today())}`, "day = ? AND status IN ('pending','confirmed')", [today()]);
   else if (t === "mâine" || t === "maine") await spaTgList(env, chat, `Mâine, ${roDay(addDays(today(), 1))}`, "day = ? AND status IN ('pending','confirmed')", [addDays(today(), 1)]);
@@ -2729,7 +2745,8 @@ async function api(req, env, ctx, url) {
   }
 
   // botul Telegram al piscinei (verificat cu secretul webhook-ului)
-  if (first === "tg" && second === "spa" && req.method === "POST") return spaTelegramWebhook(req, env, ctx);
+  if (first === "tg" && second === "spa" && third === "diag") return spaTelegramDiag(req, env, url);
+  if (first === "tg" && second === "spa" && !third && req.method === "POST") return spaTelegramWebhook(req, env, ctx);
 
   await maintain(env, ctx);
 
