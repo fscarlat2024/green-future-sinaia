@@ -2583,6 +2583,16 @@ async function memberCard(env, g) {
   return { state: "active", number: `GF-${String(g.id).padStart(6, "0")}`, since: new Date(g.created_at).getUTCFullYear() };
 }
 
+// Codul QR al contului: numarul de membru + o semnatura, ca sa nu poata fi inventat. Apare doar in aplicatie, cu notificarile pornite.
+const memberNo = (id) => `GF-${String(id).padStart(6, "0")}`;
+const memberSig = async (env, no) => (await sha256(`${env.CLUB_QR_KEY || env.SPA_TG_SECRET || "gf"}:club:${no}`)).slice(0, 12);
+async function memberQr(env, g) {
+  const push = await env.DB.prepare("SELECT 1 FROM push_devices WHERE guest_id = ? LIMIT 1").bind(g.id).first();
+  if (!push) return { needPush: true };
+  const no = memberNo(g.id);
+  return { number: no, url: `${env.SITE_URL}/club/?c=${no}&s=${await memberSig(env, no)}` };
+}
+
 async function requireGuest(req, env) {
   const g = await optionalGuest(req, env);
   if (!g) fail(401, "unauthorized");
@@ -2753,7 +2763,7 @@ async function guestRoutes(req, env, ctx, parts) {
        ) ORDER BY o.created_at DESC LIMIT 50`
     ).bind(g.id).all();
     return json({
-      name: g.name, email: g.email, phone: g.phone, level, card, bookings: results, orders: orders.results.map(orderView), bistro: { pct: bistro.pct, title: bistro.title, key: bistro.key },
+      name: g.name, email: g.email, phone: g.phone, level, card, qr: await memberQr(env, g), bookings: results, orders: orders.results.map(orderView), bistro: { pct: bistro.pct, title: bistro.title, key: bistro.key },
       offers: offers.map((o) => ({ id: o.id, title: personal(o.title, g), body: personal(o.body, g), kind: o.kind, pct: o.pct, validTo: o.valid_to })),
     });
   }
@@ -3099,6 +3109,19 @@ ${q.message.slice(0, 600)}`));
     return json({ ok: true });
   }
 
+  // verificarea codului QR de membru, cand personalul il scaneaza
+  if (first === "club" && second === "verify" && req.method === "GET") {
+    await rateLimit(env, `club:${clientIp(req)}`, 120, 3600000);
+    const no = String(url.searchParams.get("c") || "");
+    const m = no.match(/^GF-(\d{6})$/);
+    if (!m || url.searchParams.get("s") !== (await memberSig(env, no))) return json({ valid: false });
+    const g = await env.DB.prepare("SELECT * FROM guests WHERE id = ?").bind(Number(m[1])).first();
+    if (!g) return json({ valid: false });
+    const level = await guestLevel(env, g);
+    const bistro = await guestDeal(env, g, "bistro");
+    const parts = String(g.name || "").trim().split(/\s+/);
+    return json({ valid: true, number: no, name: parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0] || "", level: level.key, since: new Date(g.created_at).getUTCFullYear(), bistroPct: bistro.pct || 0 });
+  }
   if (first === "checkin" && !second) return checkinRoutes(req, env, ctx, url);
   if (first === "passes" && !second && req.method === "GET") return json(await loadPasses(env));
   if (first === "spa") return spaRoutes(req, env, ctx, url, parts);

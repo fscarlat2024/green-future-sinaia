@@ -14,11 +14,11 @@
 
   function register() {
     const push = window.GF_NATIVE_PUSH;
-    if (!push) return;
+    if (!push) return Promise.resolve();
     let admin = null;
     let guest = null;
     try { admin = localStorage.getItem("gf_admin_token"); guest = localStorage.getItem("gf_guest_token"); } catch {}
-    fetch("/api/push/register", {
+    return fetch("/api/push/register", {
       method: "POST",
       headers: { "content-type": "application/json", ...(admin ? { authorization: `Bearer ${admin}` } : {}) },
       body: JSON.stringify({ platform: push.platform, token: push.token, lang: en ? "en" : "ro", guestToken: guest }),

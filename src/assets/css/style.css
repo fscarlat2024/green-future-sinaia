@@ -1846,3 +1846,16 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 
 .spa-move { flex-basis: 100%; display: grid; gap: .5rem; margin-top: .5rem; }
 .spa-move .adm-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* codul QR din cont */
+.acc-qr { text-align: center; }
+.acc-qr-img { width: min(240px, 70vw); margin: .8rem auto .4rem; background: #fff; padding: 10px; border-radius: 14px; }
+.acc-qr-img svg { display: block; width: 100%; height: auto; }
+.acc-qr-no { display: block; letter-spacing: .08em; font-size: 1.05rem; margin-bottom: .4rem; }
+
+/* verificarea codului de membru */
+.club-check .club-icon { width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; background: rgba(255,255,255,.08); }
+.club-check.is-ok .club-icon { background: #2f7d4f; color: #fff; }
+.club-check.is-bad .club-icon { background: #9b2c2c; color: #fff; }
+.club-facts { display: grid; grid-template-columns: auto auto; gap: .4rem 1.2rem; justify-content: center; margin: 1.2rem auto 0; text-align: left; }
+.club-facts dt { opacity: .7; } .club-facts dd { margin: 0; font-weight: 600; }

@@ -6,7 +6,7 @@ pagination:
 permalink: "{{ '/cont/index.html' if lang == 'ro' else '/en/account/index.html' }}"
 layout: base.njk
 noindex: true
-scripts: ["/assets/js/account.js"]
+scripts: ["/assets/js/qrcode.js", "/assets/js/account.js"]
 eleventyComputed:
   title: "{{ 'Contul meu' if lang == 'ro' else 'My account' }} - {{ site.name }}"
   urlRo: "/cont/"

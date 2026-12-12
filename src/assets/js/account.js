@@ -12,6 +12,9 @@
       forgotTitle: "Parolă uitată", forgotSub: "Îți trimitem pe email un link pentru o parolă nouă.", sendLink: "Trimite linkul", back: "Înapoi",
       sent: "Dacă există un cont cu această adresă, emailul ajunge în câteva minute. Verifică și folderul Spam.",
       resetTitle: "Parolă nouă", savePassword: "Salvează parola", saved: "Parola a fost schimbată. Poți intra în cont.",
+      qrTitle: "Codul tău de membru", qrText: "Arată codul la recepție, la bistro sau la spa. Personalul îl scanează și vede că ești membru Green Future Club.",
+      qrPushTitle: "Codul tău de membru (QR)", qrPushApp: "Pornește notificările pentru aplicația Green Future și primești aici un cod QR al contului, pe care îl arăți la recepție, la bistro sau la spa. Pe iPhone: Setări → Notificări → Green Future → Permite notificări. Pe Android: Setări → Aplicații → Green Future → Notificări. Apoi redeschide aplicația.",
+      qrPushWeb: "Codul QR al contului e disponibil în aplicația Green Future, cu notificările pornite. Descarcă aplicația, intră în cont și pornește notificările.", qrGetApp: "Descarcă aplicația",
       club: "Green Future Club", levels: { member: "Membru", silver: "Silver", gold: "Gold" }, hello: (n) => `Bună, ${n}!`,
       perks: (p) => (p ? `Ai ${p}% reducere la apartamentele participante și la bistro.` : "Rezervă din cont și urci în nivel."),
       next: (n, l, p) => `Încă ${n === 1 ? "1 sejur" : `${n} sejururi`} până la ${l} (${p}% reducere).`, top: "Ai ajuns la cel mai înalt nivel.",
@@ -39,6 +42,9 @@
       forgotTitle: "Forgot password", forgotSub: "We will email you a link to choose a new password.", sendLink: "Send link", back: "Back",
       sent: "If an account exists for this address, the email arrives within minutes. Check your Spam folder too.",
       resetTitle: "New password", savePassword: "Save password", saved: "Your password was changed. You can sign in now.",
+      qrTitle: "Your member code", qrText: "Show the code at the reception, the bistro or the spa. The staff scan it and see that you are a Green Future Club member.",
+      qrPushTitle: "Your member code (QR)", qrPushApp: "Turn on notifications for the Green Future app and you get a QR code for your account here, to show at the reception, the bistro or the spa. On iPhone: Settings → Notifications → Green Future → Allow Notifications. On Android: Settings → Apps → Green Future → Notifications. Then reopen the app.",
+      qrPushWeb: "The account QR code is available in the Green Future app, with notifications turned on. Download the app, sign in and turn on notifications.", qrGetApp: "Get the app",
       club: "Green Future Club", levels: { member: "Member", silver: "Silver", gold: "Gold" }, hello: (n) => `Hello, ${n}!`,
       perks: (p) => (p ? `You get ${p}% off at participating apartments and at the bistro.` : "Book from your account to move up a level."),
       next: (n, l, p) => `${n === 1 ? "1 more stay" : `${n} more stays`} until ${l} (${p}% off).`, top: "You have reached the highest level.",
@@ -209,7 +215,25 @@
           }))));
   }
 
-  async function dashboard() {
+  // codul QR al contului (numar de membru semnat); doar in aplicatie, cu notificarile pornite
+  function qrBlock(me) {
+    const q = me.qr || {};
+    if (q.url && window.qrcode) {
+      const qr = window.qrcode(0, "M");
+      qr.addData(q.url);
+      qr.make();
+      const box = h("div", { class: "acc-qr-img", role: "img", "aria-label": `${T.qrTitle}: ${q.number}` });
+      box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      return h("section", { class: "acc-card acc-qr" }, h("h3", null, T.qrTitle), box, h("b", { class: "acc-qr-no" }, q.number), h("p", null, T.qrText));
+    }
+    if (!window.GF_NATIVE) {
+      return h("section", { class: "acc-card acc-qr" }, h("h3", null, T.qrPushTitle), h("p", null, T.qrPushWeb),
+        h("a", { class: "btn btn-outline", href: "/app/" }, T.qrGetApp));
+    }
+    return h("section", { class: "acc-card acc-qr" }, h("h3", null, T.qrPushTitle), h("p", null, T.qrPushApp));
+  }
+
+  async function dashboard(again) {
     const token = store.get(KEY);
     let me;
     try { me = await call("me", "GET", null, token); }
@@ -217,6 +241,10 @@
       if (e.status === 401) { store.del(KEY); showLogin(); return; }
       fill(h("p", { class: "bk-err", role: "alert" }, e.message));
       return;
+    }
+    if (me.qr?.needPush && window.GF_NATIVE_PUSH?.token && !again && window.gfRegisterPush) {
+      await Promise.resolve(window.gfRegisterPush()).catch(() => {});
+      return dashboard(true);
     }
     const chats = (await call("chats", "GET", null, token).catch(() => ({ chats: [] }))).chats;
     const lv = me.level;
@@ -239,6 +267,7 @@
 
     fill(
       cardBlock(me, token),
+      qrBlock(me),
       h("section", { class: "club-card" }, me.card?.state === "active" ? null : [h("small", null, T.club), h("h2", null, T.levels[lv.key])],
         h("p", null, T.hello(first), " ", T.perks(lv.pct)),
         h("p", null, lv.nextKey ? T.next(lv.staysToNext, T.levels[lv.nextKey], lv.nextPct) : T.top),
