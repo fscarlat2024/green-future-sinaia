@@ -22,7 +22,7 @@ Green Future e un [aparthotel în Sinaia cu piscină](/) interioară, saune și 
 
 Un aparthotel e un compromis inteligent: dormi într-un **apartament complet**, cu bucătărie, living și uneori balcon, dar în aceeași clădire ai **facilitățile unui hotel**, precum piscină, saune, sală de fitness și restaurant.
 
-Green Future Sinaia funcționează așa: e un complex rezidențial nou, cu apartamente private ale mai multor proprietari, iar la parter sunt piscina interioară, saunele, cada cu hidromasaj, sala de forță și bistro-ul Attitude.
+Green Future Sinaia funcționează așa: e un complex rezidențial nou, cu apartamente private ale mai multor proprietari, iar la parter sunt piscinele interioare, saunele, dușul de gheață, sala de forță și bistro-ul Attitude.
 
 ## Hotel, apartament închiriat sau aparthotel?
 

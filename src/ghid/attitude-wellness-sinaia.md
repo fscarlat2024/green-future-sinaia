@@ -1,7 +1,7 @@
 ---
-titlu: 'Attitude Wellness Sinaia: piscină, saune, hidromasaj și sală'
+titlu: 'Attitude Wellness Sinaia: piscine, saune, duș de gheață și sală'
 seoTitle: 'Attitude Wellness Sinaia: piscină, spa, sală, prețuri | Green Future'
-rezumat: 'Tot ce trebuie să știi despre Attitude Wellness din Sinaia: unde e, ce are (piscină de 140 m², saune, cadă cu hidromasaj, fântână de gheață, sală), program, prețuri și Attitude Bistro.'
+rezumat: 'Tot ce trebuie să știi despre Attitude Wellness din Sinaia: unde e, ce are (piscină de 140 m², saune, duș de gheață, piscină pentru copii, sală), program, prețuri și Attitude Bistro.'
 eticheta: Spa
 imagine: /assets/img/complex/complex-spa.jpg
 imagineAlt: Attitude Wellness în complexul Green Future Sinaia
@@ -10,7 +10,7 @@ intrebari:
 - q: Unde este Attitude Wellness Sinaia?
   a: În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20.
 - q: Ce are Attitude Wellness?
-  a: Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă și uscată, cadă cu hidromasaj, fântână de gheață, sală de fitness și masaj.
+  a: Piscină interioară de 140 m² cu apa la 29–30 °C, saună umedă și uscată, duș de gheață, piscină mică pentru copii, sală de fitness și masaj.
 - q: Care e telefonul?
   a: 0726 251 778, iar emailul este contact@attitudesinaia.ro.
 - q: Ce e Attitude Bistro?
@@ -28,14 +28,16 @@ Str. Walter Mărăcineanu nr. 20, Sinaia, în clădirea complexului Green Future
 
 - piscină interioară de **140 m²**, cu apa la **29–30 °C**;
 - **saună umedă** și **saună uscată**;
-- **cadă cu hidromasaj** și **fântână de gheață**;
+- **duș de gheață** pentru contrastul cald-rece;
+- **piscină mică pentru copii**;
+- în piscina mare, un **buton pornește două jeturi de apă**;
 - **masaj** de relaxare sau terapeutic, cu programare.
 
-O intrare costă 90 de lei de luni până joi și 120 de lei în weekend, pentru adulți. Prețurile complete, cu abonamente și tarife pentru copii, sunt în [cât costă abonamentul la piscină și sală](/ghid/cat-costa-abonamentul-piscina-sala-sinaia/). Poți veni și [fără să fii cazat](/ghid/spa-piscina-sinaia-fara-cazare/).
+O intrare de 4 ore costă 100 de lei de luni până joi și 120 de lei de vineri până duminică, pentru adulți. Prețurile complete, cu abonamente și tarife pentru copii, sunt în [cât costă abonamentul la piscină și sală](/ghid/cat-costa-abonamentul-piscina-sala-sinaia/). Poți veni și [fără să fii cazat](/ghid/spa-piscina-sinaia-fara-cazare/).
 
 ## Sala de fitness
 
-Greutăți libere, aparate pentru toate grupele musculare și zonă cardio, deschisă zilnic între 8 și 21. Intrare de o zi: 50 de lei; abonament lunar: 300 de lei. Detalii în [ghidul sălii de fitness](/ghid/sala-fitness-sinaia/).
+Greutăți libere, aparate pentru toate grupele musculare și zonă cardio, deschisă luni–sâmbătă între 8 și 21, duminică între 9 și 16. Intrare de o zi: 50 de lei; abonament lunar: 300 de lei. Detalii în [ghidul sălii de fitness](/ghid/sala-fitness-sinaia/).
 
 ## Attitude Bistro
 

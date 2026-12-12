@@ -22,7 +22,7 @@
   "exteriorImage": "/assets/img/complex/exterior.jpg",
   "ro": {
     "tagline": "Cazare în Sinaia, cu piscină și sală de forță.",
-    "intro": "Aparthotel liniștit la poalele Bucegilor: apartamente moderne, cu piscină interioară, saune, cadă cu hidromasaj, sală de forță și bistro în complex. Rezervi direct de la proprietari, fără comision.",
+    "intro": "Aparthotel liniștit la poalele Bucegilor: apartamente moderne, cu piscină interioară, saune, duș de gheață, sală de forță și bistro în complex. Rezervi direct de la proprietari, fără comision.",
     "about_title": "Aici, timpul începe să treacă mai încet",
     "about_p1": "Îți lași bagajul, deschizi ușa balconului și, pentru prima dată în ziua aceea, nu te mai grăbește nimic. Afară sunt Bucegii, iar centrul Sinaiei și pârtiile rămân la câțiva pași, pentru când ai chef de ele.",
     "about_p2": "Seara, după schi sau după drumeții, te așteaptă apa caldă a piscinei, căldura saunei și o masă la bistro. Le alegi doar pe cele de care ai nevoie, contra cost, la Attitude Wellness, chiar în complex.",
@@ -33,7 +33,7 @@
   },
   "en": {
     "tagline": "Accommodation in Sinaia, with a pool and a gym.",
-    "intro": "A quiet aparthotel at the foot of the Bucegi mountains: modern apartments with an indoor pool, saunas, hydromassage tub, gym and bistro in the complex. Book directly from the owners, with no commission.",
+    "intro": "A quiet aparthotel at the foot of the Bucegi mountains: modern apartments with an indoor pool, saunas, an ice shower, gym and bistro in the complex. Book directly from the owners, with no commission.",
     "about_title": "Here, time starts to slow down",
     "about_p1": "You put down your bags, open the balcony door and, for the first time that day, nothing is rushing you. The Bucegi are right outside, and the centre of Sinaia and the slopes stay a few steps away, for whenever you feel like them.",
     "about_p2": "In the evening, after skiing or hiking, the warm water of the pool, the heat of the sauna and a table at the bistro are waiting. You choose only what you need, at extra cost, at Attitude Wellness, right in the complex.",
@@ -46,23 +46,23 @@
     {
       "img": "/assets/img/complex/pool.jpg",
       "ro": {
-        "title": "Piscina interioară",
-        "note": "140 m², apa la 29–30 °C"
+        "title": "Piscina mare",
+        "note": "140 m², apa la 29–30 °C, cu jeturi de apă"
       },
       "en": {
-        "title": "Indoor pool",
-        "note": "140 m², water at 29–30 °C"
+        "title": "Large pool",
+        "note": "140 m², water at 29–30 °C, with water jets"
       }
     },
     {
       "img": "/assets/img/complex/jacuzzi.jpg",
       "ro": {
-        "title": "Cadă cu hidromasaj",
-        "note": "și fântână de gheață"
+        "title": "Piscina mică",
+        "note": "pentru copii, plus duș de gheață"
       },
       "en": {
-        "title": "Hydromassage tub",
-        "note": "and an ice fountain"
+        "title": "Small pool",
+        "note": "for children, plus an ice shower"
       }
     },
     {
@@ -80,11 +80,11 @@
       "img": "/assets/img/complex/gym.jpg",
       "ro": {
         "title": "Sala de forță și fitness",
-        "note": "deschisă zilnic, 8–21"
+        "note": "L–S 8–21, duminică 9–16"
       },
       "en": {
         "title": "Gym and fitness room",
-        "note": "open daily, 8–21"
+        "note": "Mon–Sat 8–21, Sunday 9–16"
       }
     }
   ],
@@ -323,21 +323,21 @@
     {
       "ro": [
         "Unde găsesc cazare în Sinaia cu piscină?",
-        "În Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Complexul are piscină interioară de 140 m², cu apa la 29–30 °C, plus saune, cadă cu hidromasaj și fântână de gheață, la Attitude Wellness, chiar în clădire. Accesul se plătește separat, cu intrare sau abonament."
+        "În Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Complexul are piscină interioară de 140 m², cu apa la 29–30 °C, plus saune, duș de gheață și piscină pentru copii, la Attitude Wellness, chiar în clădire. Accesul se plătește separat, cu intrare sau abonament."
       ],
       "en": [
         "Where can I find accommodation in Sinaia with a pool?",
-        "At Green Future Sinaia, 20 Walter Mărăcineanu St. The complex has a 140 m² indoor pool with water at 29–30 °C, plus saunas, a hydromassage tub and an ice fountain at Attitude Wellness, right in the building. Access is paid separately, with a single entry or a pass."
+        "At Green Future Sinaia, 20 Walter Mărăcineanu St. The complex has a 140 m² indoor pool with water at 29–30 °C, plus saunas, an ice shower and a children's pool at Attitude Wellness, right in the building. Access is paid separately, with a single entry or a pass."
       ]
     },
     {
       "ro": [
         "Există sală de forță?",
-        "Da. În complex este o sală de forță și fitness, deschisă zilnic între 8 și 21, la câțiva pași de apartament. Intrarea se plătește separat sau prin abonament."
+        "Da. În complex este o sală de forță și fitness, deschisă luni–sâmbătă între 8 și 21, duminică între 9 și 16, la câțiva pași de apartament. Intrarea se plătește separat sau prin abonament."
       ],
       "en": [
         "Is there a gym?",
-        "Yes. The complex has a gym and fitness room, open daily from 8 to 21, a few steps from your apartment. Entry is paid separately or with a pass."
+        "Yes. The complex has a gym and fitness room, open Monday–Saturday 8–21 and Sunday 9–16, a few steps from your apartment. Entry is paid separately or with a pass."
       ]
     },
     {

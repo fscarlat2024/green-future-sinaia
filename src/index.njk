@@ -8,7 +8,7 @@ layout: base.njk
 scripts: ["/assets/js/search.js", "/assets/js/trails.js"]
 eleventyComputed:
   title: "{{ site[lang].seoTitle }}"
-  description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, cadă cu hidromasaj, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, a hydromassage tub, gym and a bistro. You book directly with no commission.' }}"
+  description: "{{ 'Aparthotel liniștit la poalele Bucegilor: apartamente moderne cu piscină interioară, saune, duș de gheață, sală de forță și bistro. Rezervi direct, fără comision.' if lang == 'ro' else 'Quiet aparthotel at the foot of the Bucegi: modern apartments with indoor pool, saunas, an ice shower, gym and a bistro. You book directly with no commission.' }}"
   urlRo: "/"
   urlEn: "/en/"
 ---
@@ -108,7 +108,7 @@ eleventyComputed:
       </a>
       <a class="exp-card" href="{{ '/abonamente/#spa' if lang == 'ro' else '/en/passes/#spa' }}" style="background-image:url('/assets/img/complex/pool.jpg')">
         <span class="exp-kicker">Spa</span>
-        <b>{{ "Piscină, saune, hidromasaj" if lang == "ro" else "Pool, saunas, hydromassage" }}</b>
+        <b>{{ "Piscine, saune, duș de gheață" if lang == "ro" else "Pools, saunas, ice shower" }}</b>
         <span>{{ "Intrări și abonamente." if lang == "ro" else "Single entries and passes." }}</span>
         <em>{{ "Vezi tarifele" if lang == "ro" else "See the prices" }} →</em>
       </a>

@@ -8,7 +8,7 @@
     "en": { "title": "A look at the pool and spa", "label": "Pool and spa photo gallery" },
     "photos": [
       { "src": "piscina-1", "ro": "Piscina interioară", "en": "The indoor pool" },
-      { "src": "jacuzzi", "ro": "Cada cu hidromasaj", "en": "The hydromassage tub" },
+      { "src": "jacuzzi", "ro": "Piscina mică pentru copii", "en": "The small children's pool" },
       { "src": "sauna-sare", "ro": "Sauna cu perete de sare", "en": "The sauna with a salt wall" },
       { "src": "piscina-2", "ro": "Piscina, spre ferestre", "en": "The pool, towards the windows" },
       { "src": "saune", "ro": "Saunele, lângă piscină", "en": "The saunas, next to the pool" },

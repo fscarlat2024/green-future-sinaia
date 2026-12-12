@@ -35,7 +35,7 @@ Apartamentele din Green Future sunt apartamente private, într-un complex rezide
 
 ## După program
 
-- **[Sala de forță](/ghid/sala-fitness-sinaia/)**, deschisă zilnic între 8 și 21, în clădire;
+- **[Sala de forță](/ghid/sala-fitness-sinaia/)**, deschisă luni–sâmbătă între 8 și 21, duminică între 9 și 16, în clădire;
 - **[piscina și saunele](/ghid/spa-in-sinaia/)**, contra cost;
 - o plimbare de seară prin centru.
 

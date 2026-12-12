@@ -48,7 +48,7 @@ amenities_ro:
   - Boxă de schiuri
   - Depozit de bagaje
   - Decor cald, inspirat din natură
-  - Piscină interioară, cadă cu hidromasaj și saune (contra cost)
+  - Piscine interioare, saune și duș de gheață (contra cost)
   - Sală de fitness (contra cost)
 amenities_en:
   - Balcony with mountain view
@@ -60,7 +60,7 @@ amenities_en:
   - Modern bathroom
   - Linens & towels included
   - Warm, nature-inspired decor
-  - Indoor pool, hydromassage tub and saunas (extra fee)
+  - Indoor pools and saunas (extra fee)
   - Fitness room (extra fee)
   - Ski storage room
   - Luggage storage

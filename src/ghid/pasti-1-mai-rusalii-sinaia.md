@@ -35,7 +35,7 @@ La Rusalii e deja aproape vară. E momentul pentru drumeții mai lungi, pe plato
 
 ## Seara
 
-După o zi pe munte, [piscina caldă, sauna și cada cu hidromasaj](/ghid/spa-in-sinaia/) din complex sunt cel mai bun mod de a încheia ziua. Accesul se plătește separat, cu intrare sau abonament.
+După o zi pe munte, [piscina caldă, sauna și dușul de gheață](/ghid/spa-in-sinaia/) din complex sunt cel mai bun mod de a încheia ziua. Accesul se plătește separat, cu intrare sau abonament.
 
 ## Rezervă din timp
 

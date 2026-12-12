@@ -1463,7 +1463,7 @@ async function llmsTxt(env) {
   try { const r = await env.ASSETS.fetch(new Request(S + "/llms-extra.txt")); if (r.ok) extra = "\n" + (await r.text()).trim() + "\n"; } catch {}
   const body = `# Green Future Sinaia
 
-> Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, cadă cu hidromasaj, saune, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
+> Aparthotel în Sinaia (Str. Walter Mărăcineanu nr. 20, județul Prahova, România), la poalele munților Bucegi. Apartamente în regim hotelier ale mai multor proprietari, rezervabile direct pe site, fără comision. În complex: piscină interioară, saune, duș de gheață, sală de forță și bistro (accesul la wellness se plătește separat de cazare).
 
 ## Rezervare și contact
 - Rezervări directe: ${S}/#apartamente (plata se face direct proprietarului, prin transfer bancar sau Revolut)
@@ -1532,8 +1532,8 @@ async function translateListing(env, slug) {
 // textele pentru pagina in engleza; ce nu s-a tradus inca ramane in romana
 // facilitatile complexului apar la toate apartamentele, chiar daca proprietarul nu le-a scris
 const COMPLEX_AMEN = {
-  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi|hidromasaj/i, "Spa: saune și cadă cu hidromasaj (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"], [/schi|\bski/i, "Boxă de schiuri"], [/bagaj/i, "Depozit de bagaje"]],
-  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub|hydromassage/i, "Spa: saunas and hydromassage tub (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"], [/\bski/i, "Ski storage room"], [/luggage|baggage/i, "Luggage storage"]],
+  ro: [[/piscin/i, "Piscină interioară (contra cost)"], [/(^|\s)spa(\s|:|,|$)|saun|jacuzzi|hidromasaj/i, "Spa: saune și duș de gheață (contra cost)"], [/fitness|sal[aă] de for/i, "Sală de fitness (contra cost)"], [/schi|\bski/i, "Boxă de schiuri"], [/bagaj/i, "Depozit de bagaje"]],
+  en: [[/pool/i, "Indoor pool (extra fee)"], [/(^|\s)spa(\s|:|,|$)|sauna|jacuzzi|hot tub|hydromassage/i, "Spa: saunas and ice shower (extra fee)"], [/fitness|gym/i, "Fitness room (extra fee)"], [/\bski/i, "Ski storage room"], [/luggage|baggage/i, "Luggage storage"]],
 };
 function withComplex(list, lang) {
   const out = [...(list || [])];

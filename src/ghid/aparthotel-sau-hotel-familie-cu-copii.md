@@ -44,7 +44,7 @@ La hotel, toate mesele se iau în oraș sau la restaurant, iar la o familie de p
 Avantajul unui aparthotel față de un apartament oarecare de închiriat e că **facilitățile sunt în clădire**. La Green Future Sinaia, la parter găsiți:
 
 - [piscina interioară](/ghid/cazare-sinaia-cu-piscina-interioara/), cu apa la 29–30 °C, utilă și când plouă sau ninge;
-- saune și cadă cu hidromasaj, pentru părinți, după ce copiii adorm;
+- saune și duș de gheață, pentru părinți, după ce copiii adorm;
 - [Attitude Bistro](/ghid/attitude-bistro-sinaia/), pentru zilele în care nu vreți să gătiți;
 - sală de forță.
 

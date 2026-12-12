@@ -30,7 +30,7 @@ Nu toată lumea vine iarna la Sinaia pentru pârtie. Dacă nu schiezi, ai totuș
 
 ## Ce faci când e prea frig
 
-Iarna, zilele scurte cer un plan pentru după-amiază. Aici intervine [spa-ul](/ghid/spa-in-sinaia/): piscina interioară, cu apa la 29–30 °C, saunele și cada cu hidromasaj sunt chiar în clădirea complexului Green Future. Ieși din apartament și ajungi la apă caldă fără să treci prin frig.
+Iarna, zilele scurte cer un plan pentru după-amiază. Aici intervine [spa-ul](/ghid/spa-in-sinaia/): piscina interioară, cu apa la 29–30 °C, saunele și dușul de gheață sunt chiar în clădirea complexului Green Future. Ieși din apartament și ajungi la apă caldă fără să treci prin frig.
 
 ## Dacă vrei totuși să încerci schiul
 

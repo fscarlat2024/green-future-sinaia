@@ -31,7 +31,7 @@ Un teambuilding bun nu înseamnă jocuri forțate într-o sală de conferințe. 
 - ture pe [bicicletă](/ghid/unde-mergem-cu-bicicleta-in-sinaia/) și o vizită la [Castelul Peleș](/ghid/castelul-peles-ghid/).
 
 **Tot anul**
-- seara la [piscină, saună și hidromasaj](/ghid/spa-in-sinaia/), în aceeași clădire cu apartamentele;
+- seara la [piscină și saună](/ghid/spa-in-sinaia/), în aceeași clădire cu apartamentele;
 - o cină de echipă la [Attitude Bistro](/ghid/attitude-bistro-sinaia/), la parter.
 
 ## De ce contează cazarea împreună

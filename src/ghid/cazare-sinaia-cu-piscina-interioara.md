@@ -1,14 +1,14 @@
 ---
 titlu: "Cazare în Sinaia cu piscină interioară: ce să verifici înainte să rezervi"
 seoTitle: "Cazare Sinaia cu piscină interioară: ghid de alegere | Green Future"
-rezumat: "Cum alegi o cazare în Sinaia cu piscină interioară: temperatura apei, saune și cadă cu hidromasaj, cât costă accesul și de ce contează ca piscina să fie chiar în clădire."
+rezumat: "Cum alegi o cazare în Sinaia cu piscină interioară: temperatura apei, saune și duș de gheață, cât costă accesul și de ce contează ca piscina să fie chiar în clădire."
 eticheta: "Cazare cu piscină"
 imagine: /assets/img/complex/pool.jpg
 imagineAlt: "Piscina interioară din complexul Green Future Sinaia, cu vedere spre munte"
 date: 2026-11-26
 intrebari:
   - q: "Unde găsesc cazare în Sinaia cu piscină interioară?"
-    a: "În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt saune, cadă cu hidromasaj și fântână de gheață, la Attitude Wellness."
+    a: "În complexul Green Future Sinaia, pe Str. Walter Mărăcineanu nr. 20. Piscina interioară are 140 m² și apa la 29–30 °C, iar lângă ea sunt saune, duș de gheață și piscină pentru copii, la Attitude Wellness."
   - q: "Accesul la piscină e inclus în prețul cazării?"
     a: "Nu. Accesul la piscină și spa se plătește separat, cu intrare de o zi sau cu abonament. Prețurile actuale sunt pe pagina Piscină & Spa a site-ului."
   - q: "Pot merge la piscină și copiii?"
@@ -33,8 +33,9 @@ Diferența dintre 26 °C și 30 °C se simte. Pentru relaxare, mai ales cu copii
 O piscină bună devine o după-amiază întreagă de relaxare dacă are în jur și restul:
 
 - **saună uscată și saună umedă**, pentru încălzit mușchii după schi;
-- **cadă cu hidromasaj**;
-- **fântână de gheață**, pentru contrastul cald-rece;
+- **duș de gheață**, pentru contrastul cald-rece;
+- **piscină mică pentru copii**;
+- **două jeturi de apă** în piscina mare, pornite dintr-un buton;
 - prosoape și halate de închiriat, dacă nu vrei să le cari după tine.
 
 Toate acestea sunt în complex, la **Attitude Wellness**. Prosopul costă 10 lei, halatul 20 de lei.
@@ -49,10 +50,10 @@ Multe locuri afișează „cu piscină”, iar abia la sosire afli că accesul s
 
 | Acces piscină și spa | Adulți | Copii și elevi |
 |---|---|---|
-| Intrare luni – joi | 90 lei | 60 lei |
-| Intrare vineri – duminică | 120 lei | 80 lei |
-| 8 intrări pe lună, luni – joi | 550 lei | 480 lei |
-| 8 intrări pe lună, luni – duminică | 800 lei | 700 lei |
+| Intrare luni – joi | 100 lei | 70 lei |
+| Intrare vineri – duminică | 120 lei | 90 lei |
+| 8 intrări pe lună, luni – joi | 640 lei | 500 lei |
+| 8 intrări pe lună, luni – duminică | 700 lei | 570 lei |
 
 Prețurile se pot schimba, iar programul și eventualele închideri pentru întreținere sunt pe pagina [Piscină & Spa](/abonamente/#spa). Tot acolo îți poți programa ora la spa.
 
@@ -62,4 +63,4 @@ Piscina contează, dar dormi în apartament. Uită-te la poze reale, la recenzii
 
 ## Pe scurt
 
-Pentru o cazare în Sinaia cu piscină care chiar să merite, caută o piscină interioară, cu apă caldă, aflată în aceeași clădire, cu saune și cadă cu hidromasaj lângă ea și cu prețuri afișate clar. Apoi alege apartamentul după poze și recenzii.
+Pentru o cazare în Sinaia cu piscină care chiar să merite, caută o piscină interioară, cu apă caldă, aflată în aceeași clădire, cu saune și duș de gheață lângă ea și cu prețuri afișate clar. Apoi alege apartamentul după poze și recenzii.

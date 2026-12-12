@@ -28,7 +28,7 @@ Pentru ofertă, sunați-o pe **Valentina la [0725 230 373](tel:+40725230373)** s
 ## Cum arată o petrecere de firmă la Green Future Sinaia
 
 1. **Sosire după-amiaza**, cazare în apartamente din aceeași clădire.
-2. **Piscină, saune și hidromasaj** înainte de cină, la [spa-ul din complex](/ghid/spa-in-sinaia/).
+2. **Piscină, saune și duș de gheață** înainte de cină, la [spa-ul din complex](/ghid/spa-in-sinaia/).
 3. **Cina de Crăciun** împreună, la [Attitude Bistro](/ghid/attitude-bistro-sinaia/).
 4. **A doua zi:** mic dejun fără grabă, apoi pârtie, Peleș sau o plimbare prin Sinaia.
 

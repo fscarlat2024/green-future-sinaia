@@ -10,7 +10,7 @@ intrebari:
 - q: Pot merge la spa în Sinaia fără cazare?
   a: Da. Attitude Wellness, din complexul Green Future Sinaia, e deschis și vizitatorilor care nu sunt cazați, cu intrare sau abonament.
 - q: Cât costă intrarea la piscină fără cazare?
-  a: 90 de lei de luni până joi și 120 de lei de vineri până duminică pentru adulți; 60, respectiv 80 de lei pentru copii.
+  a: 100 de lei de luni până joi și 120 de lei de vineri până duminică pentru adulți, pentru 4 ore; 70, respectiv 90 de lei pentru copii sub 10 ani.
 - q: Unde este?
   a: Pe Str. Walter Mărăcineanu nr. 20, în Sinaia, în clădirea complexului Green Future.
 - q: E deschis acum?
@@ -26,16 +26,16 @@ Ești în Sinaia la prieteni, stai la altă pensiune sau ai venit doar pentru o 
 
 - **piscină interioară** de 140 m², cu apa la 29–30 °C;
 - **saună umedă și saună uscată**;
-- **cadă cu hidromasaj**;
-- **fântână de gheață**, între două ture de saună;
-- **sală de fitness**, deschisă zilnic între 8 și 21.
+- **duș de gheață**, între două ture de saună;
+- **piscină mică pentru copii**;
+- **sală de fitness**, deschisă luni–sâmbătă între 8 și 21, duminică între 9 și 16.
 
 ## Cât costă fără cazare
 
 | | Adulți | Copii |
 |---|---|---|
-| Intrare piscină și spa, luni – joi | 90 lei | 60 lei |
-| Intrare piscină și spa, vineri – duminică | 120 lei | 80 lei |
+| Intrare piscină și spa, luni – joi | 100 lei | 70 lei |
+| Intrare piscină și spa, vineri – duminică | 120 lei | 90 lei |
 | Intrare sală, o zi | 50 lei | 40 lei (elevi) |
 
 Pentru cine vine des există abonamente: 8 intrări pe lună la spa sau abonament de fitness. Toate prețurile sunt în [cât costă abonamentul la piscină și sală](/ghid/cat-costa-abonamentul-piscina-sala-sinaia/).

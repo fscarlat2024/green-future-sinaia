@@ -8,7 +8,7 @@ imagineAlt: "Sala de forță și fitness din complexul Green Future Sinaia"
 date: 2026-11-23
 intrebari:
   - q: "Care e programul sălii de fitness?"
-    a: "Sala de forță și fitness din Green Future Sinaia e deschisă zilnic, între 8 și 21."
+    a: "Sala de forță și fitness din Green Future Sinaia e deschisă luni–sâmbătă între 8 și 21, duminică între 9 și 16."
   - q: "Cât costă o intrare la sală?"
     a: "La data scrierii, 50 de lei pentru o zi pentru adulți și 40 de lei pentru copii și elevi. Abonamentul lunar costă 300 de lei pentru adulți."
   - q: "Pot veni la sală dacă nu sunt cazat în complex?"
@@ -24,7 +24,7 @@ Sala de forță și fitness din complexul Green Future Sinaia are:
 - **aparate pentru toate grupele musculare**;
 - **zonă cardio**, pentru încălzire sau pentru zilele în care nu urci pe munte.
 
-E deschisă **zilnic, între 8 și 21**, deci prinzi o oră de antrenament dimineața, înainte de pârtie, sau seara, după.
+E deschisă **luni–sâmbătă între 8 și 21, duminică între 9 și 16**, deci în zilele lucrătoare prinzi o oră de antrenament dimineața, înainte de pârtie, sau seara, după.
 
 ## Cât costă
 
@@ -34,8 +34,8 @@ La data scrierii:
 |---|---|---|
 | Intrare pentru o zi | 50 lei | 40 lei |
 | Abonament fitness, pe lună | 300 lei | 250 lei |
-| Fitness + spa, luni – joi | 800 lei | 750 lei |
-| Fitness + spa, luni – duminică | 1.050 lei | 1.000 lei |
+| Fitness + spa, luni – joi | 850 lei | 750 lei |
+| Fitness + spa, luni – duminică | 1.050 lei | 950 lei |
 
 Prețurile se pot schimba; pe cele actuale le vezi pe pagina [Fitness](/abonamente/#sala).
 

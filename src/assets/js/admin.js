@@ -742,7 +742,7 @@
   // tine lista intr-un textarea ascuns (name="amenities"), ca formularele sa o citeasca la fel ca inainte
   // facilitatile cele mai des intalnite: se bifeaza; restul se scriu in campul de jos
   const COMMON_AMEN = [
-    "Piscină interioară (contra cost)", "Spa: saune și cadă cu hidromasaj (contra cost)", "Sală de fitness (contra cost)",
+    "Piscină interioară (contra cost)", "Spa: saune și duș de gheață (contra cost)", "Sală de fitness (contra cost)",
     "Wi-Fi", "Smart TV", "Bucătărie complet utilată", "Espressor", "Mașină de spălat vase", "Mașină de spălat rufe",
     "Uscător de rufe", "Fier de călcat", "Uscător de păr", "Aer condiționat", "Balcon", "Terasă", "Vedere la munte",
     "Parcare gratuită", "Parcare subterană", "Lift", "Lenjerie și prosoape incluse", "Pat matrimonial", "Canapea extensibilă",
