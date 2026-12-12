@@ -732,14 +732,8 @@ async function adminRoutes(req, env, ctx, parts) {
       return json({ orders: results.map((o) => ({ ...o, items: JSON.parse(o.items) })) });
     }
     if (second && req.method === "POST") {
-      const next = { confirm: ["new", "confirmed"], deliver: ["confirmed", "delivered"], cancel: [null, "cancelled"] }[third];
-      if (!next) fail(404, "not_found");
-      const o = await env.DB.prepare("SELECT status, code, lang, push_token FROM orders WHERE id = ?").bind(Number(second)).first();
-      if (!o) fail(404, "not_found");
-      if (next[0] ? o.status !== next[0] : !["new", "confirmed"].includes(o.status)) fail(409, "wrong_status");
-      await env.DB.prepare("UPDATE orders SET status = ?, updated_at = ? WHERE id = ?").bind(next[1], Date.now(), Number(second)).run();
-      ctx.waitUntil(pushTo(env, [o.push_token], guestOrderMessage(o, next[1])));
-      return json({ ok: true, status: next[1] });
+      const o = await orderSetStatus(env, ctx, Number(second), third, "panou");
+      return json({ ok: true, status: o.status });
     }
   }
 
@@ -1193,13 +1187,14 @@ async function createOrder(req, env, ctx) {
   const demo = restaurant.demo ? 1 : 0;
   const code = orderCode();
   const note = String(b.note || "").trim().slice(0, 500);
-  await env.DB.prepare(
+  const ins = await env.DB.prepare(
     `INSERT INTO orders (code, apartment, guest_name, guest_phone, note, items, total, status, demo, lang, created_at, updated_at, push_token, guest_id, discount, offer_id)
      VALUES (?,?,?,?,?,?,?, 'new', ?,?,?,?,?,?,?,?)`
   ).bind(code, apartment, name, phone, note, JSON.stringify(items), total, demo, lang, now, now, validPushToken(b.pushToken), account ? account.id : null, discount, discount && deal.offerId ? deal.offerId : null).run();
   ctx.waitUntil(Promise.allSettled([
     mailOrder(env, { code, apartment, guest_name: name, guest_phone: phone, note, items, total, discount, demo }),
     pushToBistro(env, { title: "Comandă nouă la bistro", body: `Ap. ${apartment}: ${total} lei${demo ? " (test)" : ""}`, url: "/admin/" }),
+    bistroTgAnnounce(env, { id: ins.meta.last_row_id, code, apartment, guest_name: name, guest_phone: phone, note, items: JSON.stringify(items), total, discount, demo, status: "new", created_at: now }),
   ]));
   return json({ code, total, discount, demo: !!demo }, 201);
 }
@@ -1905,6 +1900,117 @@ async function spaTgList(env, chat, title, where, binds) {
   for (const b of results) await tgApi(env, "sendMessage", { chat_id: chat, text: spaTgText(b, len), parse_mode: "HTML", reply_markup: spaTgKeys(b) });
 }
 const SPA_TG_MENU = { keyboard: [[{ text: "Azi" }, { text: "Mâine" }], [{ text: "De confirmat" }, { text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
+// ---------- botul Telegram al bistro-ului ----------
+// La fel ca botul piscinei, cu secretele BISTRO_TG_TOKEN / BISTRO_TG_SECRET / BISTRO_TG_JOIN / BISTRO_TG_DIAG.
+// Comanda: noua -> Accepta (sau Refuza) -> Livrata; oaspetele primeste notificarea in aplicatie, ca din panou.
+async function orderSetStatus(env, ctx, id, action, by) {
+  const next = { confirm: ["new", "confirmed"], deliver: ["confirmed", "delivered"], cancel: [null, "cancelled"] }[action];
+  if (!next) fail(404, "not_found");
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
+  if (!o) fail(404, "not_found");
+  if (next[0] ? o.status !== next[0] : !["new", "confirmed"].includes(o.status)) fail(409, "wrong_status");
+  await env.DB.prepare("UPDATE orders SET status = ?, updated_at = ? WHERE id = ?").bind(next[1], Date.now(), id).run();
+  const done = { ...o, status: next[1] };
+  ctx.waitUntil(Promise.allSettled([pushTo(env, [o.push_token], guestOrderMessage(o, next[1])), bistroTgRefresh(env, done, by)]));
+  return done;
+}
+const bTg = (env, method, body) => fetch(`https://api.telegram.org/bot${env.BISTRO_TG_TOKEN}/${method}`, {
+  method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+}).then((r) => r.json()).catch(() => null);
+const bistroTgOn = (env) => !!env.BISTRO_TG_TOKEN;
+const roTime = (ms) => new Intl.DateTimeFormat("ro-RO", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+function orderTgText(o, by) {
+  const st = { new: "🆕 <b>Comandă nouă</b>", confirmed: "👨‍🍳 <b>Acceptată, în pregătire</b>", delivered: "✅ <b>Livrată</b>", cancelled: "❌ <b>Anulată / refuzată</b>" }[o.status] || o.status;
+  let items = [];
+  try { items = typeof o.items === "string" ? JSON.parse(o.items) : o.items || []; } catch {}
+  return [`${st}${o.demo ? " · <i>TEST</i>" : ""}${by ? ` <i>(${esc(by)})</i>` : ""}`, `🏠 <b>Ap. ${esc(o.apartment)}</b> · ${roTime(o.created_at || Date.now())}`,
+    ...items.map((i) => `• ${i.qty} × ${esc(i.name)} — ${i.qty * i.price} lei`),
+    o.discount ? `Reducere: −${o.discount} lei` : "", `💰 <b>Total: ${o.total} lei</b>`, `👤 ${esc(o.guest_name)} · 📞 ${esc(o.guest_phone)}`,
+    o.note ? `📝 ${esc(o.note)}` : "", `<code>${o.code}</code>`].filter(Boolean).join("\n");
+}
+function orderTgKeys(o) {
+  if (o.status === "new") return { inline_keyboard: [[{ text: "✅ Acceptă", callback_data: `a:${o.id}` }, { text: "❌ Refuză", callback_data: `r:${o.id}` }]] };
+  if (o.status === "confirmed") return { inline_keyboard: [[{ text: "🛎 Livrată", callback_data: `d:${o.id}` }, { text: "Anulează", callback_data: `r:${o.id}` }]] };
+  return { inline_keyboard: [] };
+}
+async function bistroTgAnnounce(env, o) {
+  if (!bistroTgOn(env)) return;
+  const { results } = await env.DB.prepare("SELECT chat_id FROM bistro_tg_chats").all();
+  for (const c of results) {
+    const r = await bTg(env, "sendMessage", { chat_id: c.chat_id, text: orderTgText(o), parse_mode: "HTML", reply_markup: orderTgKeys(o) });
+    if (r?.ok) await env.DB.prepare("INSERT OR REPLACE INTO bistro_tg_msgs (order_id, chat_id, message_id) VALUES (?, ?, ?)").bind(o.id, c.chat_id, r.result.message_id).run();
+  }
+}
+async function bistroTgRefresh(env, o, by) {
+  if (!bistroTgOn(env)) return;
+  const { results } = await env.DB.prepare("SELECT chat_id, message_id FROM bistro_tg_msgs WHERE order_id = ?").bind(o.id).all();
+  for (const m of results) await bTg(env, "editMessageText", { chat_id: m.chat_id, message_id: m.message_id, text: orderTgText(o, by), parse_mode: "HTML", reply_markup: orderTgKeys(o) });
+}
+const BISTRO_TG_MENU = { keyboard: [[{ text: "Comenzi active" }, { text: "Azi" }], [{ text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
+async function bistroTelegramWebhook(req, env, ctx) {
+  if (!bistroTgOn(env) || !env.BISTRO_TG_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== env.BISTRO_TG_SECRET) return new Response("forbidden", { status: 403 });
+  const u = await req.json().catch(() => ({}));
+  const member = async (chat) => !!(await env.DB.prepare("SELECT 1 FROM bistro_tg_chats WHERE chat_id = ?").bind(String(chat)).first());
+  if (u.callback_query) {
+    const q = u.callback_query, chat = String(q.message?.chat?.id || "");
+    const answer = (text) => bTg(env, "answerCallbackQuery", { callback_query_id: q.id, text });
+    if (!(await member(chat))) { await answer("Nu ai acces."); return new Response("ok"); }
+    const [k, id] = String(q.data || "").split(":");
+    const action = { a: "confirm", d: "deliver", r: "cancel" }[k];
+    const who = [q.from?.first_name, q.from?.last_name].filter(Boolean).join(" ") || "Telegram";
+    try {
+      const o = await orderSetStatus(env, ctx, Number(id), action, who);
+      await answer({ confirm: "Acceptată. Oaspetele e anunțat.", deliver: "Marcată livrată.", cancel: "Anulată. Oaspetele e anunțat." }[action]);
+      if (!(await env.DB.prepare("SELECT 1 FROM bistro_tg_msgs WHERE order_id = ? AND chat_id = ?").bind(o.id, chat).first()))
+        await bTg(env, "editMessageText", { chat_id: chat, message_id: q.message.message_id, text: orderTgText(o, who), parse_mode: "HTML", reply_markup: orderTgKeys(o) });
+    } catch (e) {
+      await answer(e.status === 409 ? "Comanda a fost deja schimbată." : "Nu a mers. Încearcă din panou.");
+      const o = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(Number(id)).first();
+      if (o) await bTg(env, "editMessageText", { chat_id: chat, message_id: q.message.message_id, text: orderTgText(o), parse_mode: "HTML", reply_markup: orderTgKeys(o) });
+    }
+    return new Response("ok");
+  }
+  const m = u.message;
+  if (!m?.chat?.id || typeof m.text !== "string") return new Response("ok");
+  const chat = String(m.chat.id), text = m.text.trim();
+  const say = (t, extra = {}) => bTg(env, "sendMessage", { chat_id: chat, text: t, parse_mode: "HTML", ...extra });
+  const clean = (x) => String(x || "").replace(/[`'"\u00a0\s<>]/g, "");
+  const joinTry = !!env.BISTRO_TG_JOIN && (clean(text) === clean(env.BISTRO_TG_JOIN) || clean(text.replace(/^\/start/, "")) === clean(env.BISTRO_TG_JOIN));
+  if (text.startsWith("/start") || joinTry) {
+    if (await member(chat)) { await say("Ești deja în lista bistro-ului.", { reply_markup: BISTRO_TG_MENU }); return new Response("ok"); }
+    if (!joinTry) { await say("Botul comenzilor Attitude Bistro. Pentru acces trimite aici, ca mesaj, codul primit de la administrator."); return new Response("ok"); }
+    const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.chat.title || "";
+    await env.DB.prepare("INSERT OR REPLACE INTO bistro_tg_chats (chat_id, name, created_at) VALUES (?, ?, ?)").bind(chat, name, Date.now()).run();
+    await say(`Bun venit${name ? `, ${esc(name)}` : ""}! De acum primești aici fiecare comandă de la bistro.\nApeși <b>Acceptă</b> când o preiei și <b>Livrată</b> când ajunge la apartament. Oaspetele e anunțat în aplicație.`, { reply_markup: BISTRO_TG_MENU });
+    return new Response("ok");
+  }
+  if (!(await member(chat))) { await say("Pentru acces trimite aici, ca mesaj, codul primit de la administrator."); return new Response("ok"); }
+  const t = text.toLowerCase().replace(/^\//, "");
+  const list = async (title, where, binds) => {
+    const { results } = await env.DB.prepare(`SELECT * FROM orders WHERE ${where} ORDER BY created_at LIMIT 30`).bind(...binds).all();
+    if (!results.length) return say(`${title}: nicio comandă.`, { reply_markup: BISTRO_TG_MENU });
+    await say(`<b>${title}</b> · ${results.length}`);
+    for (const o of results) await say(orderTgText(o), { reply_markup: orderTgKeys(o) });
+  };
+  if (t === "comenzi active" || t === "active") await list("Comenzi active", "status IN ('new','confirmed')", []);
+  else if (t === "azi") await list(`Azi, ${roDay(today())}`, "created_at >= ?", [Date.parse(`${today()}T00:00:00+02:00`)]);
+  else if (t === "stop") { await env.DB.prepare("DELETE FROM bistro_tg_chats WHERE chat_id = ?").bind(chat).run(); await say("Nu mai primești comenzi. Pentru a reveni, trimite din nou codul.", { reply_markup: { remove_keyboard: true } }); }
+  else await say("Butoanele de jos:\n• <b>Comenzi active</b> – comenzile noi și cele în pregătire\n• <b>Azi</b> – toate comenzile de azi\n• /stop – nu mai primești comenzi", { reply_markup: BISTRO_TG_MENU });
+  return new Response("ok");
+}
+async function bistroTelegramDiag(req, env, url) {
+  if (!env.BISTRO_TG_DIAG || url.searchParams.get("k") !== env.BISTRO_TG_DIAG) return new Response("forbidden", { status: 403 });
+  const me = await bTg(env, "getMe", {});
+  const wh = await bTg(env, "getWebhookInfo", {});
+  const { results } = await env.DB.prepare("SELECT chat_id, name FROM bistro_tg_chats").all();
+  const out = { bot: me?.result?.username || me?.description || null, webhook: wh?.result ? { url: wh.result.url, pending: wh.result.pending_update_count, lastError: wh.result.last_error_message || null } : wh, members: results.map((r) => r.name) };
+  if (url.searchParams.get("test") === "1") {
+    out.sent = [];
+    for (const c of results) { const r = await bTg(env, "sendMessage", { chat_id: c.chat_id, text: "✅ Mesaj de test: botul comenzilor de la bistro funcționează. De acum primești aici fiecare comandă.", reply_markup: BISTRO_TG_MENU }); out.sent.push(!!r?.ok); }
+  }
+  return json(out);
+}
+
 // verificare: starea webhook-ului la Telegram si cine e in lista; ?test=1 trimite un mesaj de proba (cheie SPA_TG_DIAG)
 async function spaTelegramDiag(req, env, url) {
   if (!env.SPA_TG_DIAG || url.searchParams.get("k") !== env.SPA_TG_DIAG) return new Response("forbidden", { status: 403 });
@@ -2745,6 +2851,8 @@ async function api(req, env, ctx, url) {
   }
 
   // botul Telegram al piscinei (verificat cu secretul webhook-ului)
+  if (first === "tg" && second === "bistro" && third === "diag") return bistroTelegramDiag(req, env, url);
+  if (first === "tg" && second === "bistro" && !third && req.method === "POST") return bistroTelegramWebhook(req, env, ctx);
   if (first === "tg" && second === "spa" && third === "diag") return spaTelegramDiag(req, env, url);
   if (first === "tg" && second === "spa" && !third && req.method === "POST") return spaTelegramWebhook(req, env, ctx);
 
