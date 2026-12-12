@@ -134,5 +134,6 @@ export function guestOrderMessage(o, status) {
   const T = en
     ? { confirmed: "Your order is confirmed", delivered: "Your order was delivered", cancelled: "Your order was cancelled" }
     : { confirmed: "Comanda ta e confirmată", delivered: "Comanda ta a fost livrată", cancelled: "Comanda ta a fost anulată" };
-  return { title: T[status], body: `Attitude Bistro, ${o.code}`, url: en ? "/en/restaurant/" : "/restaurant/" };
+  const eta = status === "confirmed" ? (en ? " · delivery in 25–50 min" : " · livrare în 25–50 min") : "";
+  return { title: T[status], body: `Attitude Bistro, ${o.code}${eta}`, url: en ? "/en/restaurant/" : "/restaurant/" };
 }

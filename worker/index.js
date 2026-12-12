@@ -1975,7 +1975,67 @@ async function bistroTgRefresh(env, o, by) {
   const { results } = await env.DB.prepare("SELECT chat_id, message_id FROM bistro_tg_msgs WHERE order_id = ?").bind(o.id).all();
   for (const m of results) await bTg(env, "editMessageText", { chat_id: m.chat_id, message_id: m.message_id, text: orderTgText(o, by), parse_mode: "HTML", reply_markup: orderTgKeys(o) });
 }
-const BISTRO_TG_MENU = { keyboard: [[{ text: "Comenzi active" }, { text: "Azi" }], [{ text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
+// ---- mesele din rezervari (mic dejun / demipensiune) pe botul bistroului ----
+const DINNER_RE = /(^|[^a-zăâîșț])cin[aă]|dinner/i; // "cină", dar nu "piscină"
+const MEAL_RE = /dejun|pensiune|breakfast|half.?board|full.?board|dinner|(^|[^a-zăâîșț])cin[aă]/i;
+// cine mananca: adultii si copiii de 2 ani si peste (ca la calculul pretului)
+function mealEaters(b) {
+  const ages = String(b.children_ages || "").split(",").filter((x) => x !== "").map(Number);
+  return (b.adults || 0) + ages.filter((a) => a >= 2).length + Math.max(0, (b.children || 0) - ages.length);
+}
+function mealKinds(b) {
+  const names = String(b.extras || "").split(";").map((x) => x.split(":")[0].trim()).filter((n) => MEAL_RE.test(n));
+  const half = names.some((n) => /pensiune|board/i.test(n));
+  return { names, breakfast: half || names.some((n) => /dejun|breakfast/i.test(n)), dinner: half || names.some((n) => DINNER_RE.test(n)) };
+}
+function mealTgText(b, cancelled) {
+  const k = mealKinds(b), n = mealEaters(b);
+  return [cancelled ? "❌ <b>Rezervare cu masă anulată</b>" : "🍳 <b>Rezervare cu masă</b>",
+    `🏠 <b>${esc(b.p_name || b.property_slug)}</b>`, `📅 ${roDay(b.checkin)} → ${roDay(b.checkout)}`,
+    `🍽 ${esc(k.names.join(", "))} · <b>${n} ${n === 1 ? "persoană" : "persoane"}</b>`,
+    k.breakfast ? `Mic dejun: ${roDay(addDays(b.checkin, 1))} – ${roDay(b.checkout)}` : "",
+    k.dinner ? `Cină: ${roDay(b.checkin)} – ${roDay(addDays(b.checkout, -1))}` : "",
+    `👤 ${esc(b.guest_name)} · 📞 ${esc(b.guest_phone)}`, b.note ? `📝 ${esc(b.note)}` : "", `<code>${b.code}</code>`].filter(Boolean).join("\n");
+}
+const MEAL_WHERE = `(b.extras LIKE '%dejun%' OR b.extras LIKE '%ensiune%' OR b.extras LIKE '%cin%' OR b.extras LIKE '%reakfast%' OR b.extras LIKE '%oard%')`;
+async function bistroTgSay(env, text) {
+  const { results } = await env.DB.prepare("SELECT chat_id FROM bistro_tg_chats").all();
+  for (const c of results) await bTg(env, "sendMessage", { chat_id: c.chat_id, text, parse_mode: "HTML" });
+}
+// anunta rezervarile confirmate cu masa (o singura data) si anularile lor
+async function announceMeals(env) {
+  if (!bistroTgOn(env)) return;
+  const sel = (where) => env.DB.prepare(`SELECT b.*, p.name AS p_name FROM bookings b JOIN properties p ON p.slug = b.property_slug
+    WHERE ${MEAL_WHERE} AND b.checkout >= ? AND ${where} ORDER BY b.id LIMIT 10`).bind(today()).all();
+  for (const b of (await sel("b.status = 'confirmed' AND b.meals_tg_at IS NULL")).results) {
+    await env.DB.prepare("UPDATE bookings SET meals_tg_at = ? WHERE id = ?").bind(Date.now(), b.id).run();
+    if (mealKinds(b).names.length) await bistroTgSay(env, mealTgText(b));
+  }
+  for (const b of (await sel("b.status IN ('cancelled','declined','expired') AND b.meals_tg_at IS NOT NULL AND b.meals_tg_cancel_at IS NULL")).results) {
+    await env.DB.prepare("UPDATE bookings SET meals_tg_cancel_at = ? WHERE id = ?").bind(Date.now(), b.id).run();
+    if (mealKinds(b).names.length) await bistroTgSay(env, mealTgText(b, true));
+  }
+}
+// lista meselor pentru o zi: mic dejun = dimineata dupa o noapte (checkin < zi <= checkout), cina = seara unei nopti (checkin <= zi < checkout)
+async function mealsForDay(env, day) {
+  const { results } = await env.DB.prepare(`SELECT b.*, p.name AS p_name FROM bookings b JOIN properties p ON p.slug = b.property_slug
+    WHERE ${MEAL_WHERE} AND b.status = 'confirmed' AND b.checkin <= ?1 AND b.checkout >= ?1 ORDER BY p.name`).bind(day).all();
+  const bf = [], dn = [];
+  for (const b of results) {
+    const k = mealKinds(b), line = `• ${esc(b.p_name)} – <b>${mealEaters(b)}</b> pers. (${esc(b.guest_name)})`;
+    if (k.breakfast && b.checkin < day && day <= b.checkout) bf.push(line);
+    if (k.dinner && b.checkin <= day && day < b.checkout) dn.push(line);
+  }
+  return `<b>Mese din rezervări, ${roDay(day)}</b>\n\n🍳 <b>Mic dejun</b>\n${bf.join("\n") || "nimeni"}\n\n🍽 <b>Cină</b>\n${dn.join("\n") || "nimeni"}`;
+}
+// in fiecare zi, de la 7:00, lista meselor de azi (o singura data pe zi)
+async function dailyMeals(env) {
+  if (!bistroTgOn(env)) return;
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  if (hour < 7 || !(await claim(env, `meals-day:${today()}`, 2 * 86400000))) return;
+  await bistroTgSay(env, await mealsForDay(env, today()));
+}
+const BISTRO_TG_MENU = { keyboard: [[{ text: "Comenzi active" }, { text: "Azi" }], [{ text: "Mese azi" }, { text: "Mese mâine" }], [{ text: "Ajutor" }]], resize_keyboard: true, is_persistent: true };
 async function bistroTelegramWebhook(req, env, ctx) {
   if (!bistroTgOn(env) || !env.BISTRO_TG_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== env.BISTRO_TG_SECRET) return new Response("forbidden", { status: 403 });
   const u = await req.json().catch(() => ({}));
@@ -2023,8 +2083,10 @@ async function bistroTelegramWebhook(req, env, ctx) {
   };
   if (t === "comenzi active" || t === "active") await list("Comenzi active", "status IN ('new','confirmed')", []);
   else if (t === "azi") await list(`Azi, ${roDay(today())}`, "created_at >= ?", [Date.parse(`${today()}T00:00:00+02:00`)]);
+  else if (t === "mese azi") await say(await mealsForDay(env, today()), { reply_markup: BISTRO_TG_MENU });
+  else if (t === "mese mâine" || t === "mese maine") await say(await mealsForDay(env, addDays(today(), 1)), { reply_markup: BISTRO_TG_MENU });
   else if (t === "stop") { await env.DB.prepare("DELETE FROM bistro_tg_chats WHERE chat_id = ?").bind(chat).run(); await say("Nu mai primești comenzi. Pentru a reveni, trimite din nou codul.", { reply_markup: { remove_keyboard: true } }); }
-  else await say("Butoanele de jos:\n• <b>Comenzi active</b> – comenzile noi și cele în pregătire\n• <b>Azi</b> – toate comenzile de azi\n• /stop – nu mai primești comenzi", { reply_markup: BISTRO_TG_MENU });
+  else await say("Butoanele de jos:\n• <b>Comenzi active</b> – comenzile noi și cele în pregătire\n• <b>Azi</b> – toate comenzile de azi\n• <b>Mese azi / mâine</b> – mic dejun și cină din rezervări\n• /stop – nu mai primești comenzi", { reply_markup: BISTRO_TG_MENU });
   return new Response("ok");
 }
 async function bistroTelegramDiag(req, env, url) {
@@ -2036,6 +2098,14 @@ async function bistroTelegramDiag(req, env, url) {
   if (url.searchParams.get("test") === "1") {
     out.sent = [];
     for (const c of results) { const r = await bTg(env, "sendMessage", { chat_id: c.chat_id, text: "✅ Mesaj de test: botul comenzilor de la bistro funcționează. De acum primești aici fiecare comandă.", reply_markup: BISTRO_TG_MENU }); out.sent.push(!!r?.ok); }
+  }
+  if (url.searchParams.get("meals") === "1") {
+    const d = today();
+    const demo = { property_slug: "studio-dandelion", p_name: "Studio Dandelion", checkin: d, checkout: addDays(d, 2), adults: 2, children: 1, children_ages: "6",
+      extras: "Demipensiune (mic dejun + cină): 720 lei", guest_name: "Oaspete de test", guest_phone: "0700 000 000", code: "TEST" };
+    await bistroTgSay(env, `🧪 <i>TEST – nu se pregătește</i>\n${mealTgText(demo)}`);
+    await bistroTgSay(env, await mealsForDay(env, d));
+    out.meals = "sent";
   }
   return json(out);
 }
@@ -2826,6 +2896,7 @@ async function maintain(env, ctx) {
   if (pushEnabled(env) && await claim(env, "owner-notices", 60000)) ctx.waitUntil(sendOwnerNotices(env).catch((e) => console.error("owner notices", e)));
   if (pushEnabled(env) && await claim(env, "owner-push-schedules", 60000)) ctx.waitUntil(sendScheduledOwnerPushes(env).catch((e) => console.error("owner push schedules", e)));
   if (env.BREVO_API_KEY && await claim(env, "brevo-keepalive", 30 * 86400000)) ctx.waitUntil(brevoKeepAlive(env));
+  if (env.BISTRO_TG_TOKEN && await claim(env, "meals-announce", 2 * 60000)) ctx.waitUntil(announceMeals(env).then(() => dailyMeals(env)).catch((e) => console.error("meals tg", e)));
   if (await claim(env, "checkin-reminders", 30 * 60000)) ctx.waitUntil(sendCheckinReminders(env).catch((e) => console.error("checkin reminders", e)));
   if (await claim(env, "review-requests", 30 * 60000)) ctx.waitUntil(sendReviewRequests(env).catch((e) => console.error("review", e)));
   if (await claim(env, "checkin-purge", 6 * 3600000)) ctx.waitUntil(purgeCheckins(env).catch((e) => console.error("checkin purge", e)));
