@@ -600,7 +600,7 @@ async function adminRoutes(req, env, ctx, parts) {
   if (first === "profile") {
     if (!second && req.method === "GET") {
       const r = await env.DB.prepare("SELECT email, display_name, phone, photo_at, pay_holder, pay_iban, pay_bank, pay_revolut, pay_note, pay_qr_at FROM admins WHERE id = ?").bind(a.id).first();
-      return json({ email: r.email, name: r.display_name || "", phone: r.phone || "", photo: r.photo_at ? `/api/hosts/${a.id}/photo?v=${r.photo_at}` : null,
+      return json({ email: r.email, name: r.display_name || "", phone: r.phone || "", photo: r.photo_at ? `/api/hosts/${a.id}/photo?v=${r.photo_at}` : null, memberQr: await ownerQr(env, a),
         payment: { holder: r.pay_holder || "", iban: ibanPretty(r.pay_iban || ""), bank: r.pay_bank || "", revolut: r.pay_revolut ? `revolut.me/${r.pay_revolut}` : "", note: r.pay_note || "",
           qr: r.pay_qr_at ? `/api/hosts/${a.id}/payqr?v=${r.pay_qr_at}` : null } });
     }
@@ -2594,6 +2594,15 @@ async function memberQr(env, g) {
   return { number: no, url: `${env.SITE_URL}/club/?c=${no}&s=${await memberSig(env, no)}` };
 }
 
+// la fel pentru proprietari (GP-000012): doar cu aplicatia si notificarile pornite pe contul de proprietar
+async function ownerQr(env, a) {
+  if (a.role === "bistro") return null;
+  const push = await env.DB.prepare("SELECT 1 FROM push_devices WHERE admin_id = ? LIMIT 1").bind(a.id).first();
+  if (!push) return { needPush: true };
+  const no = `GP-${String(a.id).padStart(6, "0")}`;
+  return { number: no, url: `${env.SITE_URL}/club/?c=${no}&s=${await memberSig(env, no)}` };
+}
+
 async function requireGuest(req, env) {
   const g = await optionalGuest(req, env);
   if (!g) fail(401, "unauthorized");
@@ -3114,11 +3123,19 @@ ${q.message.slice(0, 600)}`));
   if (first === "club" && second === "verify" && req.method === "GET") {
     await rateLimit(env, `club:${clientIp(req)}`, 120, 3600000);
     const no = String(url.searchParams.get("c") || "");
-    const m = no.match(/^GF-(\d{6})$/);
+    const m = no.match(/^G([FP])-(\d{6})$/);
     if (!m || url.searchParams.get("s") !== (await memberSig(env, no))) return json({ valid: false });
+    if (no === "GP-000000") return json({ valid: true, test: true, owner: true, number: no, name: "Proprietar de test", apartments: ["Apartament de test"], appPct: APP_DISCOUNT });
+    if (m[1] === "P") {
+      const o = await env.DB.prepare("SELECT id, email, display_name, role FROM admins WHERE id = ? AND role IN ('owner','admin')").bind(Number(m[2])).first();
+      if (!o) return json({ valid: false });
+      const { results } = await env.DB.prepare("SELECT p.name FROM admin_properties ap JOIN properties p ON p.slug = ap.property_slug WHERE ap.admin_id = ? ORDER BY p.name").bind(o.id).all();
+      const nm = String(o.display_name || "").trim().split(/\s+/).filter(Boolean);
+      return json({ valid: true, owner: true, number: no, name: nm.length > 1 ? `${nm[0]} ${nm[nm.length - 1][0]}.` : nm[0] || "Proprietar", apartments: results.map((r) => r.name), appPct: APP_DISCOUNT });
+    }
     // cod de proba pentru personal (GF-000000): arata cum se vede o scanare reusita
     if (no === "GF-000000") return json({ valid: true, test: true, number: no, name: "Cont de test", level: "member", since: 2026, bistroPct: 0, appPct: APP_DISCOUNT });
-    const g = await env.DB.prepare("SELECT * FROM guests WHERE id = ?").bind(Number(m[1])).first();
+    const g = await env.DB.prepare("SELECT * FROM guests WHERE id = ?").bind(Number(m[2])).first();
     if (!g) return json({ valid: false });
     const level = await guestLevel(env, g);
     const bistro = await guestDeal(env, g, "bistro");
