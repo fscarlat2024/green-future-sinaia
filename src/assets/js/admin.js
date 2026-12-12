@@ -1070,7 +1070,7 @@
       guestsBox(p, input),
       feesBox(p),
       h("div", { class: "adm-row" },
-        input("Email proprietar (primește rezervările)", "ownerEmail", p.ownerEmail, { type: "email" }),
+        input("Emailuri care primesc rezervările (mai multe, separate prin virgulă)", "ownerEmail", p.ownerEmail, { type: "email", multiple: true }),
         input("Telefon proprietar (îl vede oaspetele confirmat)", "ownerPhone", p.ownerPhone, { type: "tel" })),
       input("Calendar Booking.com / Airbnb (link iCal)", "icalImportUrl", p.icalImportUrl, { type: "url", placeholder: "https://..." }),
       check("Pune pe pauză preluarea din Booking / Airbnb. Atenție: rezervările noi de acolo nu mai închid perioada aici.", "icalPaused", p.icalPaused),
