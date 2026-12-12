@@ -2584,6 +2584,7 @@ async function memberCard(env, g) {
 }
 
 // Codul QR al contului: numarul de membru + o semnatura, ca sa nu poata fi inventat. Apare doar in aplicatie, cu notificarile pornite.
+const APP_DISCOUNT = 10; // reducerea pentru membrii cu aplicatia, afisata la scanarea codului
 const memberNo = (id) => `GF-${String(id).padStart(6, "0")}`;
 const memberSig = async (env, no) => (await sha256(`${env.CLUB_QR_KEY || env.SPA_TG_SECRET || "gf"}:club:${no}`)).slice(0, 12);
 async function memberQr(env, g) {
@@ -3115,12 +3116,14 @@ ${q.message.slice(0, 600)}`));
     const no = String(url.searchParams.get("c") || "");
     const m = no.match(/^GF-(\d{6})$/);
     if (!m || url.searchParams.get("s") !== (await memberSig(env, no))) return json({ valid: false });
+    // cod de proba pentru personal (GF-000000): arata cum se vede o scanare reusita
+    if (no === "GF-000000") return json({ valid: true, test: true, number: no, name: "Cont de test", level: "member", since: 2026, bistroPct: 0, appPct: APP_DISCOUNT });
     const g = await env.DB.prepare("SELECT * FROM guests WHERE id = ?").bind(Number(m[1])).first();
     if (!g) return json({ valid: false });
     const level = await guestLevel(env, g);
     const bistro = await guestDeal(env, g, "bistro");
     const parts = String(g.name || "").trim().split(/\s+/);
-    return json({ valid: true, number: no, name: parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0] || "", level: level.key, since: new Date(g.created_at).getUTCFullYear(), bistroPct: bistro.pct || 0 });
+    return json({ valid: true, number: no, name: parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0] || "", level: level.key, since: new Date(g.created_at).getUTCFullYear(), bistroPct: bistro.pct || 0, appPct: APP_DISCOUNT });
   }
   if (first === "checkin" && !second) return checkinRoutes(req, env, ctx, url);
   if (first === "passes" && !second && req.method === "GET") return json(await loadPasses(env));

@@ -16,15 +16,16 @@
         return;
       }
       root.classList.add("is-ok");
+      const pct = Math.max(d.appPct || 0, d.bistroPct || 0);
+      if (pct) { const b = document.createElement("div"); b.className = "club-discount"; b.innerHTML = `<b>${pct}%</b><span>reducere prin aplicație</span>`; $("lead").after(b); }
       $("icon").textContent = "✓";
       $("title").textContent = d.name || "Membru";
-      $("lead").textContent = "Membru Green Future Club, cod valid.";
+      $("lead").textContent = d.test ? "Cod de test: așa arată un membru valid." : "Membru Green Future Club, cod valid.";
       const facts = $("facts");
       const row = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; facts.append(dt, dd); };
       row("Număr", d.number);
       row("Nivel", LV[d.level] || d.level);
       row("Membru din", String(d.since));
-      if (d.bistroPct) row("Reducere la bistro", `${d.bistroPct}%`);
       facts.hidden = false;
     })
     .catch(() => { $("title").textContent = "Nu s-a putut verifica"; $("lead").textContent = "Verificați conexiunea și încercați din nou."; });

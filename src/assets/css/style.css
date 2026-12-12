@@ -1859,3 +1859,10 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 .club-check.is-bad .club-icon { background: #9b2c2c; color: #fff; }
 .club-facts { display: grid; grid-template-columns: auto auto; gap: .4rem 1.2rem; justify-content: center; margin: 1.2rem auto 0; text-align: left; }
 .club-facts dt { opacity: .7; } .club-facts dd { margin: 0; font-weight: 600; }
+
+.club-discount { display: inline-flex; flex-direction: column; align-items: center; margin: 1.1rem auto .2rem; padding: .9rem 1.6rem; border-radius: 16px; background: #C8A45D; color: #17120A; }
+.club-discount b { font-size: 2.6rem; line-height: 1; font-family: "Cormorant Garamond", serif; }
+.club-discount span { font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin-top: .2rem; }
+
+.club-check { text-align: center; }
+.club-check .club-discount { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
