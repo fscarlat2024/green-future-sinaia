@@ -2,7 +2,11 @@
 Pentru fiecare poza X.jpg/.png: X-480.webp, X-800.webp, X-1280.webp (doar cele mai mici decat originalul) si X.webp (marime originala, max 1920).
 Scrie src/_data/imgsizes.json: { "/assets/img/...jpg": [480, 800, 1280, <latime webp mare>] } folosit la build pentru srcset."""
 import json, os, sys
-from PIL import Image, ImageOps
+try:
+    from PIL import Image, ImageOps
+except ImportError:  # pe serverul de build nu e PIL: pozele WebP sunt deja in git
+    print("PIL lipseste, sar peste WebP (fisierele existente raman)")
+    sys.exit(0)
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src")
 IMG = os.path.join(ROOT, "assets", "img")
 SKIP_DIRS = {"brand", "qr"}

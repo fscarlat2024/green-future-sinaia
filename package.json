@@ -4,7 +4,7 @@
   "description": "Site de prezentare pentru complexul Green Future Sinaia - apartamente de inchiriat pentru turisti.",
   "scripts": {
     "start": "eleventy --serve",
-    "build": "python tools/webp.py && eleventy"
+    "build": "node tools/run-webp.js && eleventy"
   },
   "license": "UNLICENSED",
   "private": true,
