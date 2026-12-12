@@ -12,7 +12,7 @@
     "contact": "Sună la Attitude Wellness",
     "adults": "adulți",
     "children": "copii",
-    "students": "elevi",
+    "students": "elevi și studenți",
     "unit": "lei",
     "extrasTitle": "Masaj, închirieri și accesorii",
     "massageNote": "Programare cu cel puțin 24 de ore înainte.",
@@ -260,7 +260,7 @@
     {
       "price": 35,
       "ro": "Aripioare de înot, de vânzare",
-      "en": "Swim fins, for sale"
+      "en": "Swimming armbands, for sale"
     }
   ]
 }
