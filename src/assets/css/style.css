@@ -1833,3 +1833,13 @@ section.block#spa, section.block#sala { padding-top: 0; overflow-x: clip; }
 @media (min-width: 900px) { [data-bg] { background-image: var(--bg); } }
 /* galeria apartamentului se construieste din JS: ii pastram locul ca pagina sa nu sara (CLS) */
 .pg-wrap[data-photo-grid]:empty { min-height: 660px; }
+
+/* poze in paginile de cazare */
+.cz-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin: 1.2rem 0 1.6rem; }
+.cz-photos figure { margin: 0; }
+.cz-photos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; display: block; }
+.cz-photos figcaption { font-size: .8rem; opacity: .75; margin-top: .35rem; line-height: 1.35; }
+@media (max-width: 640px) { .cz-photos { grid-template-columns: 1fr 1fr; } .cz-photos figure:first-child { grid-column: 1 / -1; } }
+
+.spa-stay { margin: .8rem 0 0; font-size: .95rem; }
+.spa-stay a { color: var(--accent, #C9A24A); text-decoration: underline; text-underline-offset: 3px; }

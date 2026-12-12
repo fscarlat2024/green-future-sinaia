@@ -14,11 +14,11 @@ intrebari:
 - q: Unde este?
   a: Pe Str. Walter Mărăcineanu nr. 20, în Sinaia, în clădirea complexului Green Future.
 - q: E deschis acum?
-  a: La data scrierii, spa-ul era închis temporar pentru reparații. Sună la 0726 251 778 înainte să vii.
+  a: Piscina și spa-ul se redeschid pe 20 decembrie 2026. Sună la 0726 251 778 înainte să vii.
 ---
 Ești în Sinaia la prieteni, stai la altă pensiune sau ai venit doar pentru o zi la munte și vrei apă caldă și saună? Nu trebuie să fii cazat ca să intri la spa.
 
-> La data scrierii, **spa-ul este închis temporar pentru reparații**, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
+> **Piscina și spa-ul se redeschid pe 20 decembrie 2026**, după lucrări, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
 
 ## Attitude Wellness, deschis și vizitatorilor
 
@@ -61,3 +61,5 @@ Poți programa un **masaj de relaxare** (50 de minute, 250 lei) sau un **masaj t
 ## Și dacă vrei să rămâi peste noapte
 
 Cel mai comod e să dormi chiar în clădire: ieși din apartament și ești la piscină, fără drum prin frig. [Apartamentele Green Future](/#apartamente) se rezervă direct de la proprietari, fără comision.
+
+Dacă vrei să dormi chiar lângă piscină, vezi [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/), cu apartamentele libere și rezervare directă.

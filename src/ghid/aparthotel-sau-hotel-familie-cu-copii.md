@@ -65,3 +65,5 @@ Un hotel poate fi alegerea potrivită pentru un sejur foarte scurt, de o noapte,
 ## Apartamente pentru familii în Sinaia
 
 În complexul Green Future Sinaia sunt apartamente de 2, 4 și 6 persoane, toate cu bucătărie. Le vedeți pe cele potrivite pentru familii, cu prețul pe noapte și zilele libere, pe pagina [apartamente în Sinaia pentru familii](/apartamente-sinaia-familii/). Idei de activități cu cei mici găsiți în ghidul [Sinaia cu copiii](/ghid/sinaia-cu-copiii/), iar despre ce înseamnă un aparthotel, în articolul [aparthotel Sinaia](/ghid/aparthotel-sinaia/).
+
+Dacă vrei să dormi chiar lângă piscină, vezi [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/), cu apartamentele libere și rezervare directă.

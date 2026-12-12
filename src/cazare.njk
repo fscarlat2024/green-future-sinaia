@@ -75,7 +75,10 @@ eleventyComputed:
   <div class="wrap gh-narrow gh-body" style="margin-top:2.4rem">
     {% for s in c.body %}
     <h2>{{ s[0] }}</h2>
-    <p>{{ s[1] }}</p>
+    <p>{{ s[1] | safe }}</p>
+    {% if loop.first and c.photos %}
+    <div class="cz-photos">{% for ph in c.photos %}<figure><img src="{{ ph[0] }}" alt="{{ ph[1] }}" loading="lazy" decoding="async"><figcaption>{{ ph[1] }}</figcaption></figure>{% endfor %}</div>
+    {% endif %}
     {% endfor %}
     <p><a href="{{ c.article.url }}">{{ c.article.text }} →</a></p>
     <h2>Întrebări frecvente</h2>

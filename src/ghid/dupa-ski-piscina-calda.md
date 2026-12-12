@@ -16,7 +16,7 @@ intrebari:
 ---
 Ultima coborâre e mereu cea mai frumoasă și cea mai obositoare. Picioarele tremură puțin, obrajii sunt roșii de frig, iar când scoți în sfârșit clăparii, simți că plutești.
 
-Atunci ai nevoie de un singur lucru: **apă caldă**.
+Atunci ai nevoie de un singur lucru: **apă caldă**. Cel mai simplu e să stai chiar deasupra ei: la Green Future ai [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/) interioară în aceeași clădire.
 
 ## Seara începe în boxa de schiuri
 

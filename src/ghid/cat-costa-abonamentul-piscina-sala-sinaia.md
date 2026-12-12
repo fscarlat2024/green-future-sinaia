@@ -14,11 +14,11 @@ intrebari:
 - q: Există abonament fitness + spa?
   a: 'Da: 850 de lei pe lună de luni până joi și 1.050 de lei de luni până duminică, pentru adulți.'
 - q: E deschis spa-ul acum?
-  a: La data scrierii, spa-ul era închis temporar pentru reparații, iar sala de fitness era deschisă. Verifică pe pagina de abonamente sau sună la 0726 251 778.
+  a: Piscina și spa-ul se redeschid pe 20 decembrie 2026, iar sala de fitness e deschisă. Verifică pe pagina de abonamente sau sună la 0726 251 778.
 ---
 În complexul Green Future Sinaia funcționează **Attitude Wellness**: piscinele interioare, saunele, dușul de gheață și sala de fitness. Sunt deschise atât oaspeților din complex, cât și vizitatorilor. Iată cât costă, la data scrierii.
 
-> La data scrierii, **spa-ul este închis temporar pentru reparații**, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
+> **Piscina și spa-ul se redeschid pe 20 decembrie 2026**, după lucrări, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
 
 ## Piscină și spa
 
@@ -63,3 +63,5 @@ Masajul se programează cu cel puțin 24 de ore înainte.
 Abonamentele se cumpără de la recepție; plata online cu cardul e în pregătire. Prețurile actuale sunt mereu pe [pagina de abonamente](/abonamente/).
 
 [Vezi apartamentele disponibile](/#apartamente)
+
+Dacă vrei să dormi chiar lângă piscină, vezi [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/), cu apartamentele libere și rezervare directă.

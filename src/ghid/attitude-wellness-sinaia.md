@@ -18,7 +18,7 @@ intrebari:
 ---
 **Attitude** e numele sub care funcționează spa-ul, sala și bistro-ul din complexul Green Future Sinaia. Dacă ai căutat „Attitude Sinaia”, aici e tot ce trebuie să știi.
 
-> La data scrierii, **spa-ul este închis temporar pentru reparații**, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
+> **Piscina și spa-ul se redeschid pe 20 decembrie 2026**, după lucrări, iar sala de fitness funcționează. Verifică starea actuală pe [pagina de abonamente](/abonamente/) sau sună la **0726 251 778**.
 
 ## Unde e
 
@@ -52,3 +52,5 @@ Greutăți libere, aparate pentru toate grupele musculare și zonă cardio, desc
 ## Cazare în aceeași clădire
 
 Cine stă în [apartamentele Green Future](/#apartamente) coboară direct la piscină, la sală sau la bistro, fără să iasă afară. Accesul la wellness se plătește separat de cazare. Rezervi direct de la proprietari, fără comision.
+
+Dacă vrei să dormi chiar lângă piscină, vezi [cazare în Sinaia cu piscină](/cazare-sinaia-cu-piscina/), cu apartamentele libere și rezervare directă.
