@@ -50,7 +50,7 @@ Mai multe despre sală în [ghidul sălii de fitness](/ghid/sala-fitness-sinaia/
 
 - masaj de relaxare, 50 de minute: 250 lei;
 - masaj terapeutic, 1 oră și 30 de minute: 300 lei;
-- prosop 10 lei, halat 20 lei, ochelari de înot 35 lei, cască de înot 5 lei (închiriere).
+- prosop 10 lei, halat 20 lei, ochelari de înot 35 lei, cască de înot 10 lei (se cumpără de la recepție; e obligatorie la piscină dacă ai părul lung).
 
 Masajul se programează cu cel puțin 24 de ore înainte.
 
